@@ -230,8 +230,8 @@ $('pickGo').addEventListener('click', async () => {
   $('pick').classList.remove('on'); $('card').classList.remove('on'); $('top').style.opacity = '0';
   store.solve(task.id); collect(task.id);
   const ur = await upright(paintRect());
-  const held = await liftToCard('ticket', { from: '../img/t_ticket_final.png', rect: ur, complete: null, hold: true, onShown: () => { window.__upEl?.remove(); } });
-  setTimeout(() => window.__upEl?.remove(), 400);
+  setTimeout(() => window.__upEl?.remove(), 240);   /* 11/29 바로 선 표 위로 떠오를 표가 겹쳐 뜬 뒤(220ms) 걷음 — 예전엔 떠오르기가 다 끝난 뒤에 걷혀 뒤에 표가 하나 더 남아 있었음 */
+  const held = await liftToCard('ticket', { from: '../img/t_ticket_final.png', rect: ur, complete: null, hold: true });
   ended = true;
   try { XR8.stop(); } catch {}
   try { XR8.clearCameraPipelineModules(); } catch {}

@@ -306,10 +306,10 @@ export async function liftToCard(id, { from = '', rect = null, complete, cleanup
   const c = cimg.getBoundingClientRect();
   const T = { l: c.left, t: c.top, r: c.right, b: c.bottom };   // 큰 자리 = 같은 물건 그림(lift_<id>)이라 그 칸에 그대로
   A(bg, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 120 });
-  setTimeout(() => { cimg.style.transition = 'opacity .35s ease-out'; cimg.style.opacity = '1'; }, 560);
   await A(o, [{ ...pos(L) }, { ...pos(T) }], { duration: 760, easing: LIFT_EASE });
-  await sleep(320);
-  await A(o, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 });
+  cimg.style.transition = 'none'; cimg.style.opacity = '1';   /* 11/29 카드 그림은 날아온 그림이 제자리에 닿은 뒤에 — 날아오는 중에 카드 그림이 먼저 떠 두 장으로 보이던 것 */
+  await sleep(60);
+  await A(o, [{ opacity: 1 }, { opacity: 0 }], { duration: 160 });
   el.remove();
   return d;
 }
