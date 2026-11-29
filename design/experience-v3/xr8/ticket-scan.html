@@ -131,12 +131,14 @@ function auraMesh(pw, ph) {
       void main(){
         vec2 p = (vUv - 0.5) * size;
         float r = 0.04; vec2 q = abs(p) - hs + r; float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-        if (d < -0.02) discard;
         float ang = atan(p.y, p.x);
         float n = fbm(vec2(ang * 2.2 + t * 0.35, d * 5.0 - t * 0.9));
         float n2 = fbm(vec2(-ang * 3.1 + t * 0.22, d * 9.0 - t * 1.4));
-        float core = exp(-max(d, 0.0) * 7.5);
-        float haze = exp(-max(d, 0.0) * 2.7) * (0.35 + 0.65 * smoothstep(0.3, 0.85, n * 0.7 + n2 * 0.5)) * (1.0 - smoothstep(0.52, 0.69, d));
+        /* 11/29 사용자: 안쪽 경계가 직선 — 경계를 노이즈로 흔들고(wob) 표 안쪽으로도 같은 빛이 이어져 스며듦(물감 오라처럼) */
+        float wob = (fbm(p * 7.0 + vec2(t * 0.4, -t * 0.3)) - 0.5) * 0.08;
+        float dw = d + wob, o = max(dw, 0.0), ii = max(-dw, 0.0);
+        float core = exp(-o * 7.5) * exp(-ii * 10.0);
+        float haze = exp(-o * 2.7) * (0.35 + 0.65 * smoothstep(0.3, 0.85, n * 0.7 + n2 * 0.5)) * (1.0 - smoothstep(0.52, 0.69, o)) * exp(-ii * 16.0);
         float a = clamp(core * 0.95 + haze * 0.7, 0.0, 1.0) * op;
         vec3 col = mix(vec3(1.0, 0.86, 0.55), vec3(1.0, 0.98, 0.9), core);
         gl_FragColor = vec4(col * a, a);
