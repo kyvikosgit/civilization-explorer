@@ -7,11 +7,16 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_salon_frame_clean.jpg",
 "blocks": [
 {
 "kind": "title",
 "box": [
+500,
+712,
+950,
+760
+],
+"box0": [
 500,
 712,
 950,
@@ -34,6 +39,12 @@ window.M100_PANELS = [
 790,
 890
 ],
+"box0": [
+665,
+856,
+790,
+890
+],
 "align": "center",
 "ink": "#302825",
 "fs": 27,
@@ -46,6 +57,12 @@ window.M100_PANELS = [
 {
 "kind": "title",
 "box": [
+500,
+916,
+950,
+960
+],
+"box0": [
 500,
 916,
 950,
@@ -68,6 +85,12 @@ window.M100_PANELS = [
 790,
 1067
 ],
+"box0": [
+665,
+1033,
+790,
+1067
+],
 "align": "center",
 "ink": "#2D2622",
 "fs": 27,
@@ -85,6 +108,12 @@ window.M100_PANELS = [
 920,
 1137
 ],
+"box0": [
+530,
+1094,
+920,
+1137
+],
 "align": "center",
 "ink": "#221C1B",
 "fs": 37,
@@ -97,6 +126,12 @@ window.M100_PANELS = [
 {
 "kind": "body",
 "box": [
+455,
+1422,
+1045,
+1602
+],
+"box0": [
 455,
 1422,
 1045,
@@ -128,7 +163,6 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_salon_red_clean.jpg",
 "blocks": [
 {
 "kind": "title",
@@ -138,6 +172,12 @@ window.M100_PANELS = [
 1268,
 850
 ],
+"box0": [
+232,
+382,
+795,
+850
+],
 "align": "left",
 "ink": "#F9EFE9",
 "fs": 122,
@@ -145,7 +185,7 @@ window.M100_PANELS = [
 "ko": "권위가\n아름다움을\n심사하다",
 "en": "Authority\nJudges\nBeauty",
 "ja": "権威が\n美を\n審査する",
-"zh": "权威\n评判\n美"
+"zh": "由权威\n评判美"
 },
 {
 "kind": "body",
@@ -153,6 +193,12 @@ window.M100_PANELS = [
 200,
 988,
 1300,
+1531
+],
+"box0": [
+200,
+988,
+1235,
 1531
 ],
 "align": "left",
@@ -189,7 +235,6 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_corridor_clean.jpg",
 "blocks": [
 {
 "kind": "title",
@@ -197,6 +242,12 @@ window.M100_PANELS = [
 72,
 220,
 1428,
+572
+],
+"box0": [
+72,
+220,
+875,
 572
 ],
 "align": "left",
@@ -214,6 +265,12 @@ window.M100_PANELS = [
 90,
 737,
 1410,
+1663
+],
+"box0": [
+90,
+737,
+1362,
 1663
 ],
 "align": "left",
@@ -258,7 +315,6 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_sunrise_clean.jpg",
 "blocks": [
 {
 "kind": "title",
@@ -266,6 +322,12 @@ window.M100_PANELS = [
 93,
 465,
 1407,
+813
+],
+"box0": [
+93,
+465,
+1170,
 813
 ],
 "align": "left",
@@ -280,6 +342,12 @@ window.M100_PANELS = [
 {
 "kind": "body",
 "box": [
+98,
+975,
+1412,
+1090
+],
+"box0": [
 98,
 975,
 1412,
@@ -310,6 +378,12 @@ window.M100_PANELS = [
 1400,
 1496
 ],
+"box0": [
+100,
+1186,
+1312,
+1496
+],
 "align": "left",
 "ink": "#A7A19A",
 "fs": 68,
@@ -335,6 +409,12 @@ window.M100_PANELS = [
 1412,
 1603
 ],
+"box0": [
+735,
+1555,
+1412,
+1603
+],
 "align": "right",
 "ink": "#C1BBB1",
 "fs": 42,
@@ -353,11 +433,16 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_notice_clean.jpg",
 "blocks": [
 {
 "kind": "title",
 "box": [
+205,
+556,
+700,
+645
+],
+"box0": [
 205,
 556,
 700,
@@ -375,6 +460,12 @@ window.M100_PANELS = [
 {
 "kind": "body",
 "box": [
+200,
+690,
+1290,
+1492
+],
+"box0": [
 200,
 690,
 1290,
@@ -441,6 +532,12 @@ window.M100_PANELS = [
 525,
 1585
 ],
+"box0": [
+222,
+1548,
+525,
+1585
+],
 "align": "left",
 "ink": "#CAC3BF",
 "fs": 26,
@@ -459,7 +556,6 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_quote_monet_clean.jpg",
 "blocks": [
 {
 "kind": "quote",
@@ -467,6 +563,12 @@ window.M100_PANELS = [
 110,
 638,
 1390,
+1363
+],
+"box0": [
+245,
+638,
+1332,
 1363
 ],
 "align": "center",
@@ -494,6 +596,12 @@ window.M100_PANELS = [
 1390,
 1614
 ],
+"box0": [
+588,
+1553,
+948,
+1614
+],
 "align": "center",
 "ink": "#F8F8EF",
 "fs": 55,
@@ -512,7 +620,6 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_series_clean.jpg",
 "blocks": [
 {
 "kind": "title",
@@ -520,6 +627,12 @@ window.M100_PANELS = [
 190,
 495,
 1310,
+772
+],
+"box0": [
+190,
+495,
+1262,
 772
 ],
 "align": "left",
@@ -537,6 +650,12 @@ window.M100_PANELS = [
 192,
 891,
 1308,
+1443
+],
+"box0": [
+192,
+891,
+1290,
 1443
 ],
 "align": "left",
@@ -573,7 +692,6 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_giverny_clean.jpg",
 "blocks": [
 {
 "kind": "title",
@@ -581,6 +699,12 @@ window.M100_PANELS = [
 245,
 630,
 1255,
+890
+],
+"box0": [
+245,
+630,
+1172,
 890
 ],
 "align": "left",
@@ -595,6 +719,12 @@ window.M100_PANELS = [
 {
 "kind": "body",
 "box": [
+245,
+1006,
+1352,
+1437
+],
+"box0": [
 245,
 1006,
 1352,
@@ -634,7 +764,6 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_garden_quote_clean.jpg",
 "blocks": [
 {
 "kind": "quote",
@@ -642,6 +771,12 @@ window.M100_PANELS = [
 110,
 932,
 1390,
+1026
+],
+"box0": [
+92,
+932,
+1362,
 1026
 ],
 "align": "center",
@@ -669,6 +804,12 @@ window.M100_PANELS = [
 1390,
 1151
 ],
+"box0": [
+650,
+1122,
+810,
+1151
+],
 "align": "center",
 "ink": "#E4E1CC",
 "fs": 23,
@@ -687,11 +828,16 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_giverny_map_clean.jpg",
 "blocks": [
 {
 "kind": "label",
 "box": [
+470,
+598,
+610,
+648
+],
+"box0": [
 470,
 598,
 610,
@@ -714,6 +860,12 @@ window.M100_PANELS = [
 400,
 982
 ],
+"box0": [
+318,
+930,
+400,
+982
+],
 "align": "center",
 "ink": "#CEBCA9",
 "fs": 29,
@@ -726,6 +878,12 @@ window.M100_PANELS = [
 {
 "kind": "label",
 "box": [
+470,
+935,
+605,
+982
+],
+"box0": [
 470,
 935,
 605,
@@ -748,6 +906,12 @@ window.M100_PANELS = [
 935,
 1264
 ],
+"box0": [
+800,
+1216,
+935,
+1264
+],
 "align": "center",
 "ink": "#E3DBCD",
 "fs": 29,
@@ -765,6 +929,12 @@ window.M100_PANELS = [
 925,
 1404
 ],
+"box0": [
+610,
+1354,
+925,
+1404
+],
 "align": "center",
 "ink": "#E4D8C7",
 "fs": 32,
@@ -777,6 +947,12 @@ window.M100_PANELS = [
 {
 "kind": "label",
 "box": [
+1065,
+1360,
+1198,
+1406
+],
+"box0": [
 1065,
 1360,
 1198,
@@ -800,7 +976,6 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_haystack_intro_clean.jpg",
 "blocks": [
 {
 "kind": "title",
@@ -808,6 +983,12 @@ window.M100_PANELS = [
 232,
 616,
 1268,
+880
+],
+"box0": [
+232,
+616,
+1188,
 880
 ],
 "align": "left",
@@ -822,6 +1003,12 @@ window.M100_PANELS = [
 {
 "kind": "body",
 "box": [
+232,
+1005,
+1486,
+1404
+],
+"box0": [
 232,
 1005,
 1486,
@@ -861,7 +1048,6 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_haystack_sothebys_clean.jpg",
 "blocks": [
 {
 "kind": "body",
@@ -869,6 +1055,12 @@ window.M100_PANELS = [
 110,
 1535,
 1390,
+1680
+],
+"box0": [
+335,
+1535,
+1185,
 1680
 ],
 "align": "center",
@@ -897,7 +1089,6 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_lineage_clean.jpg",
 "blocks": [
 {
 "kind": "title",
@@ -905,6 +1096,12 @@ window.M100_PANELS = [
 115,
 626,
 1385,
+754
+],
+"box0": [
+115,
+626,
+740,
 754
 ],
 "align": "left",
@@ -922,6 +1119,12 @@ window.M100_PANELS = [
 105,
 909,
 1395,
+1392
+],
+"box0": [
+105,
+909,
+1386,
 1392
 ],
 "align": "left",
@@ -957,6 +1160,12 @@ window.M100_PANELS = [
 1400,
 1640
 ],
+"box0": [
+100,
+1503,
+1015,
+1640
+],
 "align": "left",
 "ink": "#DED9B1",
 "fs": 50,
@@ -983,11 +1192,16 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_person_monet_clean.jpg",
 "blocks": [
 {
 "kind": "title",
 "box": [
+510,
+912,
+994,
+1018
+],
+"box0": [
 510,
 912,
 994,
@@ -1008,6 +1222,12 @@ window.M100_PANELS = [
 110,
 1132,
 1390,
+1219
+],
+"box0": [
+218,
+1132,
+1280,
 1219
 ],
 "align": "center",
@@ -1035,6 +1255,12 @@ window.M100_PANELS = [
 887,
 1083
 ],
+"box0": [
+612,
+1044,
+887,
+1083
+],
 "align": "center",
 "ink": "#FEFBA7",
 "fs": 31,
@@ -1053,11 +1279,16 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_person_klimt_clean.jpg",
 "blocks": [
 {
 "kind": "title",
 "box": [
+370,
+840,
+1132,
+957
+],
+"box0": [
 370,
 840,
 1132,
@@ -1078,6 +1309,12 @@ window.M100_PANELS = [
 110,
 1099,
 1390,
+1200
+],
+"box0": [
+208,
+1099,
+1288,
 1200
 ],
 "align": "center",
@@ -1105,6 +1342,12 @@ window.M100_PANELS = [
 903,
 1033
 ],
+"box0": [
+612,
+990,
+903,
+1033
+],
 "align": "center",
 "ink": "#FDFBA8",
 "fs": 34,
@@ -1123,11 +1366,16 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_person_hemingway_clean.jpg",
 "blocks": [
 {
 "kind": "title",
 "box": [
+324,
+823,
+1158,
+942
+],
+"box0": [
 324,
 823,
 1158,
@@ -1148,6 +1396,12 @@ window.M100_PANELS = [
 110,
 1071,
 1390,
+1169
+],
+"box0": [
+122,
+1071,
+1384,
 1169
 ],
 "align": "center",
@@ -1175,6 +1429,12 @@ window.M100_PANELS = [
 949,
 1019
 ],
+"box0": [
+529,
+971,
+949,
+1019
+],
 "align": "center",
 "ink": "#FCF39D",
 "fs": 38,
@@ -1193,11 +1453,16 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_person_chanel_clean.jpg",
 "blocks": [
 {
 "kind": "title",
 "box": [
+400,
+782,
+1122,
+912
+],
+"box0": [
 400,
 782,
 1122,
@@ -1218,6 +1483,12 @@ window.M100_PANELS = [
 110,
 1056,
 1390,
+1161
+],
+"box0": [
+42,
+1056,
+1464,
 1161
 ],
 "align": "center",
@@ -1245,6 +1516,12 @@ window.M100_PANELS = [
 965,
 991
 ],
+"box0": [
+571,
+944,
+965,
+991
+],
 "align": "center",
 "ink": "#FDF79F",
 "fs": 37,
@@ -1263,11 +1540,16 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_person_stravinsky_clean.jpg",
 "blocks": [
 {
 "kind": "title",
 "box": [
+276,
+863,
+1199,
+978
+],
+"box0": [
 276,
 863,
 1199,
@@ -1288,6 +1570,12 @@ window.M100_PANELS = [
 110,
 1110,
 1390,
+1207
+],
+"box0": [
+109,
+1110,
+1380,
 1207
 ],
 "align": "center",
@@ -1315,6 +1603,12 @@ window.M100_PANELS = [
 903,
 1057
 ],
+"box0": [
+570,
+1008,
+903,
+1057
+],
 "align": "center",
 "ink": "#FCF39E",
 "fs": 39,
@@ -1333,11 +1627,16 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_person_manray_clean.jpg",
 "blocks": [
 {
 "kind": "title",
 "box": [
+614,
+828,
+952,
+945
+],
+"box0": [
 614,
 828,
 952,
@@ -1358,6 +1657,12 @@ window.M100_PANELS = [
 110,
 1079,
 1390,
+1174
+],
+"box0": [
+49,
+1079,
+1480,
 1174
 ],
 "align": "center",
@@ -1385,6 +1690,12 @@ window.M100_PANELS = [
 884,
 1016
 ],
+"box0": [
+691,
+975,
+884,
+1016
+],
 "align": "center",
 "ink": "#FCF49B",
 "fs": 32,
@@ -1403,11 +1714,16 @@ window.M100_PANELS = [
 1500,
 2000
 ],
-"clean": "tr/p_person_paik_clean.jpg",
 "blocks": [
 {
 "kind": "title",
 "box": [
+603,
+834,
+918,
+952
+],
+"box0": [
 603,
 834,
 918,
@@ -1430,6 +1746,12 @@ window.M100_PANELS = [
 1390,
 1198
 ],
+"box0": [
+51,
+1088,
+1484,
+1198
+],
 "align": "center",
 "ink": "#F6F1B3",
 "fs": 45,
@@ -1450,6 +1772,12 @@ window.M100_PANELS = [
 {
 "kind": "sub",
 "box": [
+592,
+983,
+928,
+1032
+],
+"box0": [
 592,
 983,
 928,

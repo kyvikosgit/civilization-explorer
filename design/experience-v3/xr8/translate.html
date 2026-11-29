@@ -64,7 +64,8 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 
   var PANELS = window.M100_PANELS || [], FONT_FAM = "-apple-system, 'Helvetica Neue', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'PingFang SC', 'Noto Sans CJK SC', sans-serif";
   var CJK = L === 'ja' || L === 'zh';
-  // ── 글 줄바꿈(영어 = 낱말, 일 · 중 = 글자)
+  var NOHEAD = /^[、。，．！？：；」』）)\]”’》〉…・]$/, NOTAIL = /^[「『（(\[“‘《〈]$/;
+  // ── 글 줄바꿈(영어 = 낱말, 일 · 중 = 글자 — 줄 머리에 오면 안 되는 문장부호 · 줄 끝에 남으면 안 되는 여는 괄호는 옆 글자와 붙임)
   function wrap(ctx, text, maxW) {
     var out = [];
     text.split('\n').forEach(function (para) {
@@ -73,53 +74,68 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
       units.forEach(function (u) {
         var t = cur ? (CJK ? cur + u : cur + ' ' + u) : u;
         if (ctx.measureText(t).width <= maxW || !cur) { cur = t; return; }
-        if (CJK && /^[、。，．！？」』）)\]]$/.test(u)) { cur = t; return; }   // 줄 머리에 오면 안 되는 글자
+        if (CJK && NOHEAD.test(u)) { cur = t; return; }
+        if (CJK && NOTAIL.test(cur.slice(-1))) { out.push(cur.slice(0, -1)); cur = cur.slice(-1) + u; return; }
         out.push(cur); cur = u;
       });
       out.push(cur);
     });
     return out;
   }
-  // ── 판 하나의 번역 그림(캔버스) — 글 덩어리 자리만 바탕색으로 덮고(가장자리 부드럽게) 번역문을 그 칸에 맞춤
+  var TIGHT = { p_salon_frame: 1, p_notice: 1, p_giverny_map: 1 };   // 글줄 사이가 좁은 판(액자 · 지도 · 표) — 덮개 여백을 줄여 옆 글 · 선을 안 가림
+  var lumHex = function (h) { h = h || '#000000'; return (0.299 * parseInt(h.slice(1, 3), 16) + 0.587 * parseInt(h.slice(3, 5), 16) + 0.114 * parseInt(h.slice(5, 7), 16)) / 255; };
+  // ── 판 하나의 번역 글(캔버스, 바탕 투명) + 덮을 자리(P._fills, 판 사진 화소) — 11/29 밤 사용자: 판 사진을 통째 씌우지 말고
+  //    인식된 자리의 바탕색(카메라에서 실시간으로 읽은 색)으로 원래 한글 자리 · 번역 글 자리만 덮고 그 위에 번역 글
   function makeTex(P) {
     var W = 1024, s = W / P.size[0], H = Math.round(P.size[1] * s);
     var c = document.createElement('canvas'); c.width = W; c.height = 2048 > H ? 2048 : H;   // 높이 2의 거듭제곱(밉맵)
     var sy = c.height / H, ctx = c.getContext('2d');
-    ctx.scale(1, sy);
-    // 11/29 사용자: 부분부분 덮지 말고 번역된 판 한 장으로 통째 갈아씌움 — 글 지운 판 사진 전체 + 번역문, 가장자리 2% 만 벽에 스며듦
-    if (P._img) ctx.drawImage(P._img, 0, 0, W, H);
-    ctx.save(); ctx.globalCompositeOperation = 'destination-out'; var F = Math.round(W * 0.02);
-    [[0, 0, W, F, 0, 0, 0, F], [0, H - F, W, F, 0, H, 0, H - F], [0, 0, F, H, 0, 0, F, 0], [W - F, 0, F, H, W, 0, W - F, 0]].forEach(function (e) {
-      var gr = ctx.createLinearGradient(e[4], e[5], e[6], e[7]); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(e[0], e[1], e[2], e[3]);
-    });
-    ctx.restore();
+    ctx.scale(1, sy); P._fills = [];
     P.blocks.forEach(function (b) {
       if (b[L] === null) return;
       var x0 = b.box[0] * s, y0 = b.box[1] * s, x1 = b.box[2] * s, y1 = b.box[3] * s;
-      // 11/29 글: 판마다 원래 글색(b.ink) · 정렬(b.align) · 크기(b.fs = 원래 한 줄 글자 높이, 사진 화소)에서 시작해 칸에 맞을 때까지 줄임
-      ctx.fillStyle = b.ink || P.ink || '#1C1A18'; ctx.textBaseline = 'alphabetic';
-      var txt = b[L] != null ? b[L] : b.en, bw = x1 - x0, bh = y1 - y0 + (b.grow || 0) * s, paras = Array.isArray(txt) ? txt : [txt];   // grow = 밑이 빈 벽이라 더 내려 써도 되는 만큼
-      if (txt === '') return;   // 지우기만
-      // 제목은 옆으로 넓혀 써도 됨(번역이 길어 두세 줄로 작아지던 것) — 왼쪽 정렬은 판 오른쪽 여백까지, 가운데 정렬은 가운데 기준 판 폭의 86%
-      if (b.kind === 'title') { if (b.align === 'center') { var cx = (x0 + x1) / 2, hw = Math.max(bw / 2, Math.min(cx, W - cx) - 60 * s, 0); hw = Math.min(hw, W * 0.43); x0 = cx - hw; x1 = cx + hw; } else x1 = Math.max(x1, W - 110 * s); bw = x1 - x0; }
-      var W8 = b.kind === 'title' || b.kind === 'sub' ? 800 : b.kind === 'label' || b.kind === 'quote' ? 600 : 500, LS = b.kind === 'title' ? 1.22 : b.kind === 'quote' ? 1.6 : P.id === 'p_notice' ? 1.36 : 1.55;
-      var f0 = Math.round((b.fs || 30) * s / (CJK ? 0.84 : 0.72)) * (b.kind === 'title' || b.kind === 'sub' ? 1 : 1.08), lines = [], fsz = f0;   // 원래 한글 글자 높이 = 글자 크기의 약 0.8 — 영문은 소문자가 작아 같은 눈높이로 보이게 조금 크게
-      for (fsz = f0; fsz > 9; fsz -= 1) {
-        ctx.font = W8 + ' ' + fsz + 'px ' + FONT_FAM; lines = [];
-        paras.forEach(function (p, i) { if (i) lines.push(''); lines = lines.concat(wrap(ctx, p, bw)); });
-        var lw = Math.max.apply(null, lines.map(function (t) { return ctx.measureText(t).width; }));
-        if (lines.length * fsz * LS - fsz * (LS - 1) <= bh * 1.06 && lw <= bw * 1.02) break;
+      ctx.fillStyle = b.ink || '#1C1A18'; ctx.textBaseline = 'alphabetic';
+      var txt = b[L] != null ? b[L] : b.en, bw = x1 - x0, bh = y1 - y0 + (b.grow || 0) * s, paras = Array.isArray(txt) ? txt : [txt];
+      var o = b.box0 || b.box, pad = Math.max(16, (b.fs || 30) * 0.45) + (TIGHT[P.id] ? 4 : 36), fr = [o[0] - pad, o[1] - pad, o[2] + pad, o[3] + pad];   // 원래 한글 자리(+ 가장자리 번짐 몫)
+      if (txt !== '') {
+        if (b.kind === 'title') { if (b.align === 'center') { var cx = (x0 + x1) / 2, hw = Math.max(bw / 2, Math.min(cx, W - cx) - 60 * s, 0); hw = Math.min(hw, W * 0.43); x0 = cx - hw; x1 = cx + hw; } else x1 = Math.max(x1, W - 110 * s); bw = x1 - x0; }
+        var W8 = b.kind === 'title' || b.kind === 'sub' ? 800 : b.kind === 'label' || b.kind === 'quote' ? 600 : 500, LS = b.kind === 'title' ? 1.22 : b.kind === 'quote' ? 1.6 : P.id === 'p_notice' ? 1.36 : 1.55;
+        var f0 = Math.round((b.fs || 30) * s / (CJK ? 0.84 : 0.72)) * (b.kind === 'title' || b.kind === 'sub' ? 1 : 1.08), lines = [], fsz = f0, lw = 0;
+        // 11/29 밤 사용자(중국어 살롱 제목이 '权威/评判/美'로 꺾임): 제목 · 이름 · 표지 글은 원고의 줄 그대로 — 칸에 안 맞으면 줄을 더 꺾지 않고 글자를 줄임
+        var keep = b.kind === 'title' || b.kind === 'sub' || b.kind === 'label';
+        for (fsz = f0; fsz > 9; fsz -= 1) {
+          ctx.font = W8 + ' ' + fsz + 'px ' + FONT_FAM; lines = [];
+          paras.forEach(function (p, i) { if (i) lines.push(''); lines = lines.concat(keep ? p.split('\n') : wrap(ctx, p, bw)); });
+          lw = Math.max.apply(null, lines.map(function (t) { return ctx.measureText(t).width; }));
+          if (lines.length * fsz * LS - fsz * (LS - 1) <= bh * 1.06 && lw <= bw * 1.02) break;
+        }
+        var th = lines.length * fsz * LS - fsz * (LS - 1), top = b.align === 'center' ? y0 + Math.max(0, (bh - th) / 2) : y0;
+        ctx.textAlign = b.align || 'left'; var tx0 = b.align === 'center' ? (x0 + x1) / 2 : b.align === 'right' ? x1 : x0;
+        lines.forEach(function (t, i) { if (t) ctx.fillText(t, tx0, top + fsz * 0.88 + i * fsz * LS); });
+        ctx.textAlign = 'left';
+        var lx = b.align === 'center' ? tx0 - lw / 2 : b.align === 'right' ? tx0 - lw : tx0, tp = fsz * 0.45 + (TIGHT[P.id] ? 4 : 36) * s;   // 번역 글 자리(판 화소)
+        fr = [Math.min(fr[0], (lx - tp) / s), Math.min(fr[1], (top - tp) / s), Math.max(fr[2], (lx + lw + tp) / s), Math.max(fr[3], (top + th + tp) / s)];
       }
-      var th = lines.length * fsz * LS - fsz * (LS - 1), top = b.align === 'center' ? y0 + Math.max(0, (bh - th) / 2) : y0;
-      ctx.textAlign = b.align || 'left'; var tx0 = b.align === 'center' ? (x0 + x1) / 2 : b.align === 'right' ? x1 : x0;
-      lines.forEach(function (t, i) { if (t) ctx.fillText(t, tx0, top + fsz * 0.88 + i * fsz * LS); });
-      ctx.textAlign = 'left';
+      fr = [Math.max(0, fr[0]), Math.max(0, fr[1]), Math.min(P.size[0], fr[2]), Math.min(P.size[1], fr[3])];
+      P._fills.push({ r: fr, light: lumHex(b.ink) > 0.5 });
     });
     var tex = new THREE.CanvasTexture(c); tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4;
     return tex;
   }
+  // ── 덮는 판: 둘레 색(위 · 아래 8점, 좌우 4점)을 안쪽으로 부드럽게 이은 작은 격자(8×4) — 조명이 둥글게 퍼진 벽에서도 네모가 티 나지 않게 · 가장자리 40화소 번짐 · 카메라 같은 잔결
+  var GX = 8, GY = 4;
+  function fillMesh(P, F) {
+    var r = F.r, w = (r[2] - r[0]) / P.size[0], h = (r[3] - r[1]) / P.size[0], FE = TIGHT[P.id] ? 10 : 40;
+    F.grid = new Float32Array(GX * GY * 3); F.data = new Uint8Array(GX * GY * 4); F.tex = new THREE.DataTexture(F.data, GX, GY, THREE.RGBAFormat); F.tex.magFilter = F.tex.minFilter = THREE.LinearFilter; F.tex.needsUpdate = true;
+    var U = { t: { value: F.tex }, op: { value: 0 }, fe: { value: new THREE.Vector2(FE / (r[2] - r[0]), FE / (r[3] - r[1])) }, g: { value: new THREE.Vector2(GX, GY) } };
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthTest: false,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform sampler2D t; uniform float op; uniform vec2 fe, g; varying vec2 vUv; void main(){ vec3 c = texture2D(t, (vUv * (g - 1.0) + 0.5) / g).rgb; c += (fract(sin(dot(floor(vUv * 900.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.03; vec2 e = smoothstep(vec2(0.0), fe, vUv) * smoothstep(vec2(0.0), fe, 1.0 - vUv); gl_FragColor = vec4(c, e.x * e.y * op); }' }));
+    m.position.set(((r[0] + r[2]) / 2 - P.size[0] / 2) / P.size[0], (P.size[1] / 2 - (r[1] + r[3]) / 2) / P.size[0], 0); m.renderOrder = 4;
+    F.U = U; F.got = false; return m;
+  }
 
-  var lastFace = '', SLAM = false, faces = {}, seen = {}, showT = true, xs = null;
+  var faces = {}, seen = {}, showT = true, xs = null;
   $('orig').addEventListener('click', function () { showT = !showT; $('orig').textContent = showT ? U.orig : U.show; });
   function trModule() {
     return {
@@ -130,14 +146,18 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
         PANELS.forEach(function (P) {
           var g = new THREE.Group(); g.visible = false; xs.scene.add(g);
           var m = new THREE.Mesh(new THREE.PlaneGeometry(1, P.size[1] / P.size[0]), new THREE.MeshBasicMaterial({ map: makeTex(P), transparent: true, depthWrite: false, depthTest: false, opacity: 0, toneMapped: false }));
-          m.renderOrder = 5; g.add(m); faces[P.id] = { g: g, m: m, a: 0 };
+          m.renderOrder = 5; g.add(m);
+          P._fills.forEach(function (F) { g.add(fillMesh(P, F)); });
+          faces[P.id] = { g: g, m: m, a: 0, P: P, ready: false };
         });
       },
-      onUpdate: function () {
+      onUpdate: function (a) {
         var now = Date.now(), any = false;
+        sampleAll(a && a.processGpuResult && a.processGpuResult.camerapixelarray, now);
         Object.keys(faces).forEach(function (k) {
-          var f = faces[k], on = now - (seen[k] || 0) < 900 || (SLAM && k === lastFace);   /* 11/29 사용자: 읽다가 풀리면 안 됨 — 공간 추적이 켜져 있으면 마지막으로 잡은 판은 놓쳐도 그 자리에 계속(다른 판을 잡으면 그 판으로) */ if (on) any = true;
-          f.a += (((on && showT) ? 1 : 0) - f.a) * 0.2; f.m.material.opacity = f.a; if (f.a < 0.02 && !on) f.g.visible = false;
+          var f = faces[k], on = now - (seen[k] || 0) < 600 && f.ready; if (on) any = true;   /* 11/29 밤 사용자: 판이 붕붕 떠다님 — 공간 고정(SLAM)을 끔(무늬 없는 벽에서 공간 추적이 흔들려 판이 따라 떠다니던 것). 놓치면 0.6초 안에 걷힘 */
+          f.a += (((on && showT) ? 1 : 0) - f.a) * 0.25; f.m.material.opacity = f.a; f.P._fills.forEach(function (F) { F.U.op.value = f.a; });
+          if (f.a < 0.02 && !on) f.g.visible = false;
         });
         $('hint').hidden = any; $('orig').classList.toggle('on', any);
       },
@@ -147,7 +167,70 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
   function place(e) {
     var d = e.detail, f = faces[d.name]; if (!f) return;
     f.g.position.copy(d.position); f.g.quaternion.copy(d.rotation);
-    var s = d.scale * d.scaledWidth; f.g.scale.set(s, s, s); f.g.visible = true; seen[d.name] = Date.now(); lastFace = d.name;   // 타깃 = 판 정면 사진 전체(3:4) — 판 폭 = 1
+    var s = d.scale * d.scaledWidth; f.g.scale.set(s, s, s); f.g.visible = true; seen[d.name] = Date.now();   // 타깃 = 판 정면 사진 전체(3:4) — 판 폭 = 1
+  }
+  // ── 바탕색 읽기: 카메라 화소(192px로 줄인 것)에서 덮을 자리 안 · 둘레 점들의 색 → 글색 반대쪽으로 치우친 값(글자 빼고 바탕) · 0.2초마다 · 천천히 따라감
+  var REF = {}, tp = null, lastS = 0, flipVote = 0;
+  PANELS.forEach(function (P) { var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = 60; c.height = 80; var x = c.getContext('2d'); x.drawImage(im, 0, 0, 60, 80); REF[P.id] = x.getImageData(0, 0, 60, 80).data; }; im.src = 'image-targets-tr/' + P.id + '_luminance.jpg'; });
+  function sampleAll(cpa, now) {
+    if (!cpa || !cpa.pixels || now - lastS < 200) return; lastS = now;
+    Object.keys(faces).forEach(function (k) { if (now - (seen[k] || 0) < 600) sampleFace(faces[k], cpa); });
+  }
+  function sampleFace(f, cpa) {
+    var P = f.P, W = window.innerWidth, H = window.innerHeight, ac = cpa.cols / cpa.rows, as = W / H, AR = P.size[1] / P.size[0];
+    tp = tp || new THREE.Vector3(); f.g.updateMatrixWorld(true);
+    var proj = function (u, v) {
+      tp.set(u - 0.5, (0.5 - v) * AR, 0); f.m.localToWorld(tp); tp.project(xs.camera); if (tp.z > 1) return null;
+      var sx = (tp.x + 1) / 2, sy = (1 - tp.y) / 2; if (sx < 0.01 || sx > 0.99 || sy < 0.01 || sy > 0.99) return null;
+      return [ac > as ? (sx - 0.5) * (as / ac) + 0.5 : sx, ac > as ? sy : (sy - 0.5) * (ac / as) + 0.5];
+    };
+    var pix = function (q, flip) { var col = Math.round(q[0] * (cpa.cols - 1)), row = Math.round((flip ? 1 - q[1] : q[1]) * (cpa.rows - 1)), i = row * cpa.rowBytes + col * 4; return [cpa.pixels[i] / 255, cpa.pixels[i + 1] / 255, cpa.pixels[i + 2] / 255]; };
+    var lum = function (c) { return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]; };
+    var ref = REF[P.id];
+    if (ref) {   // 카메라 화소 줄 순서(위아래 뒤집힘)를 판 사진과 맞춰 봄
+      var A = [], B0 = [], B1 = [];
+      for (var j = 0; j < 7; j++) for (var i = 0; i < 6; i++) { var u = 0.1 + i * 0.16, v = 0.08 + j * 0.14, q = proj(u, v); if (!q) continue; A.push(ref[(Math.round(v * 79) * 60 + Math.round(u * 59)) * 4] / 255); B0.push(lum(pix(q, false))); B1.push(lum(pix(q, true))); }
+      var corr = function (X, Y) { var n = X.length, mx = 0, my = 0, sxy = 0, sxx = 0, syy = 0; for (var t = 0; t < n; t++) { mx += X[t]; my += Y[t]; } mx /= n; my /= n; for (t = 0; t < n; t++) { sxy += (X[t] - mx) * (Y[t] - my); sxx += (X[t] - mx) * (X[t] - mx); syy += (Y[t] - my) * (Y[t] - my); } return sxy / Math.sqrt(sxx * syy + 1e-9); };
+      if (A.length > 12) flipVote = Math.max(-20, Math.min(20, flipVote + (corr(A, B1) > corr(A, B0) ? 1 : -1)));
+      window.__trDbg = { id: P.id, k0: corr(A, B0), k1: corr(A, B1), n: A.length, flipVote: flipVote, cols: cpa.cols, rows: cpa.rows };   /* 점검용 */
+    }
+    var flip = flipVote > 0, all = true;
+    P._fills.forEach(function (F) {
+      var r = F.r, u0 = r[0] / P.size[0], u1 = r[2] / P.size[0], v0 = r[1] / P.size[1], v1 = r[3] / P.size[1];
+      // 둘레 한 점 = 바깥으로 1.2 · 2.8 · 4.5% 떨어진 세 점 중 글(튀게 밝거나 어두운 점)이 아닌 가장 가까운 것
+      var edgePt = function (u, v, nu, nv) {
+        var cs = [];
+        [0.012, 0.028, 0.045].forEach(function (d) { var pu = u + nu * d, pv = v + nv * d / AR; if (pu < 0.01 || pu > 0.99 || pv < 0.01 || pv > 0.99) return; var q = proj(pu, pv); if (!q) return; cs.push(pix(q, flip)); });
+        if (!cs.length) return null;
+        var ls = cs.map(lum), base = F.light ? Math.min.apply(null, ls) : Math.max.apply(null, ls);
+        for (var c2 = 0; c2 < cs.length; c2++) if (Math.abs(ls[c2] - base) < 0.06) return cs[c2];   /* 가장 가까운 '글 아닌' 점(조명이 둥글게 퍼진 벽에서 멀리 갈수록 어두워 덮개가 어둡게 뜨던 것) */
+        return cs[ls.indexOf(base)];
+      };
+      var med3 = function (A) { return A.map(function (x, i) { if (!x) return x; var w = [A[i - 1], x, A[i + 1]].filter(Boolean); if (w.length < 3) return x; w.sort(function (p1, p2) { return lum(p1) - lum(p2); }); return w[1]; }); };
+      var T = [], B = [], Lf = [], R = [];
+      for (var i = 0; i < GX; i++) { var uu = u0 + (u1 - u0) * (i + 0.5) / GX; T.push(edgePt(uu, v0, 0, -1)); B.push(edgePt(uu, v1, 0, 1)); }
+      for (var j = 0; j < GY; j++) { var vv = v0 + (v1 - v0) * (j + 0.5) / GY; Lf.push(edgePt(u0, vv, -1, 0)); R.push(edgePt(u1, vv, 1, 0)); }
+      T = med3(T); B = med3(B); Lf = med3(Lf); R = med3(R);
+      var good = T.concat(B, Lf, R).filter(Boolean); if (good.length < 6) { all = all && F.got; return; }
+      var avg = [0, 1, 2].map(function (ch) { return good.reduce(function (sm, c) { return sm + c[ch]; }, 0) / good.length; });
+      var fillGap = function (A) { var n = A.length; return A.map(function (x, i) { if (x) return x; for (var k = 1; k < n; k++) { if (A[i - k]) return A[i - k]; if (A[i + k]) return A[i + k]; } return avg; }); };
+      T = fillGap(T); B = fillGap(B); Lf = fillGap(Lf); R = fillGap(R);
+      var mix3 = function (a1, a2, t) { return [a1[0] + (a2[0] - a1[0]) * t, a1[1] + (a2[1] - a1[1]) * t, a1[2] + (a2[2] - a1[2]) * t]; };
+      var at = function (A, t) { var x = Math.max(0, Math.min(A.length - 1, t * A.length - 0.5)), i0 = Math.floor(x), i1 = Math.min(A.length - 1, i0 + 1); return mix3(A[i0], A[i1], x - i0); };
+      var TL = mix3(T[0], Lf[0], 0.5), TR = mix3(T[GX - 1], R[0], 0.5), BL = mix3(B[0], Lf[GY - 1], 0.5), BR = mix3(B[GX - 1], R[GY - 1], 0.5);
+      for (var gy = 0; gy < GY; gy++) for (var gx = 0; gx < GX; gx++) {
+        var u = gx / (GX - 1), v = 1 - gy / (GY - 1);   // 격자 줄 0 = 아래(DataTexture) · v 는 위 0 → 아래 1
+        var t1 = at(T, u), b1 = at(B, u), l1 = at(Lf, v), r1 = at(R, v), o = (gy * GX + gx) * 3;
+        for (var ch = 0; ch < 3; ch++) {
+          var cv = (1 - v) * t1[ch] + v * b1[ch] + (1 - u) * l1[ch] + u * r1[ch] - ((1 - u) * (1 - v) * TL[ch] + u * (1 - v) * TR[ch] + (1 - u) * v * BL[ch] + u * v * BR[ch]);   // 둘레를 잇는 면(Coons)
+          cv = Math.max(0, Math.min(1, cv)); F.grid[o + ch] = F.got ? F.grid[o + ch] + (cv - F.grid[o + ch]) * 0.35 : cv;
+          F.data[(gy * GX + gx) * 4 + ch] = Math.round(F.grid[o + ch] * 255);
+        }
+        F.data[(gy * GX + gx) * 4 + 3] = 255;
+      }
+      F.tex.needsUpdate = true; F.got = true;
+    });
+    f.ready = all && P._fills.every(function (F) { return F.got; });
   }
   function statusModule() {
     var ready = function () { $('start').style.display = 'none'; $('hint').hidden = false; };
@@ -163,35 +246,20 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
   var Z = q.get('z') || ''; if (/series|giverny|meules/.test(Z)) gi = 1; else if (/lineage/.test(Z)) gi = 2;
   [].forEach.call(document.querySelectorAll('#grp button'), function (bt) { var k = +bt.dataset.g; bt.textContent = GL[k]; bt.onclick = function () { manualT = Date.now(); useGroup(k); }; });
   function paintGrp() { [].forEach.call(document.querySelectorAll('#grp button'), function (bt) { bt.classList.toggle('on', +bt.dataset.g === gi); }); }
-  function useGroup(i) { gi = i % ORDER.length; paintGrp(); if (!window.XR8 || !XR8.XrController) return; var d = GROUPS[ORDER[gi]]; if (d.length) XR8.XrController.configure(running ? { imageTargetData: d } : { imageTargetData: d, disableWorldTracking: !SLAM }); lastSwap = Date.now(); }   // 11/29 실행 뒤엔 공간 추적 설정을 넘기면 엔진이 오류를 내 묶음이 안 바뀌던 것(3층 · 감각의 계보가 전혀 안 잡힌 원인)
+  function useGroup(i) { gi = i % ORDER.length; paintGrp(); if (!window.XR8 || !XR8.XrController) return; var d = GROUPS[ORDER[gi]]; if (d.length) XR8.XrController.configure(running ? { imageTargetData: d } : { imageTargetData: d, disableWorldTracking: true }); lastSwap = Date.now(); }   // 11/29 실행 뒤엔 공간 추적 설정을 넘기면 엔진이 오류를 내 묶음이 안 바뀌던 것(3층 · 감각의 계보가 전혀 안 잡힌 원인)
   paintGrp();
   setInterval(function () { if (!window.XR8 || !XR8.XrController || !lastSwap) return; var now = Date.now(), any = Object.keys(seen).some(function (k) { return now - seen[k] < 8000; }); if (!any && now - lastSwap > 8000 && now - manualT > 20000) useGroup(gi + 1); }, 500);
   function boot() {
     Promise.all(PANELS.map(function (P) { return fetch('image-targets-tr/' + P.id + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) (GROUPS[P.group] || GROUPS['4F']).push(j); }).catch(function () {}); })).then(function () {
       var go = function () {
-        XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(), XRExtras.FullWindowCanvas.pipelineModule(), statusModule(), trModule()]);
+        XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(), XR8.CameraPixelArray.pipelineModule({ luminance: false, maxDimension: 192 }), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(), XRExtras.FullWindowCanvas.pipelineModule(), statusModule(), trModule()]);
         useGroup(gi);
         XR8.run({ canvas: $('c') }); running = true;
       };
       if (!XR8.XrController && XR8.loadChunk) XR8.loadChunk('slam').then(go); else go();
     }).catch(function (e) { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = U.err + ' (' + (e && e.message) + ')'; });
   }
-  // 판 바탕 사진을 먼저 읽고 엔진을 켬
-  function askMotion() {
-    var asks = [window.DeviceOrientationEvent, window.DeviceMotionEvent].filter(function (E) { return E && typeof E.requestPermission === 'function'; });
-    if (!asks.length) { SLAM = true; return Promise.resolve(); }
-    return new Promise(function (res) {
-      $('lead').hidden = true; $('go').hidden = false; $('go').textContent = U.start; $('start').classList.add('fail'); $('err').textContent = ''; startMode = true;
-      $('go').onclick = function () {
-        Promise.all(asks.map(function (E) { return E.requestPermission().catch(function () { return 'denied'; }); })).then(function (r) {
-          SLAM = r.every(function (x) { return x === 'granted'; }); startMode = false; $('go').textContent = U.retry; $('go').hidden = true; $('lead').hidden = false; $('start').classList.remove('fail'); res();
-        });
-      };
-    });
-  }
-  Promise.all(PANELS.map(function (P) { return new Promise(function (res) { if (!P.clean) return res(); var im = new Image(); im.onload = function () { P._img = im; res(); }; im.onerror = function () { res(); }; im.src = P.clean; }); })).then(function () {
-    askMotion().then(function () { if (window.XR8) boot(); else window.addEventListener('xrloaded', boot, { once: true }); });
-  });
+  if (window.XR8) boot(); else window.addEventListener('xrloaded', boot, { once: true });
 })();
 </script>
 </body>
