@@ -83,8 +83,18 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
     P.blocks.forEach(function (b) {
       var x0 = b.box[0] * s, y0 = b.box[1] * s, x1 = b.box[2] * s, y1 = b.box[3] * s, pad = 14;
       // 바탕 판: 둘레 14px 가 벽으로 스며듦
-      var g = ctx.createLinearGradient(0, 0, 0, 1); ctx.save(); ctx.fillStyle = P.bg; ctx.shadowColor = P.bg; ctx.shadowBlur = 18;
-      ctx.fillRect(x0 - pad + 6, y0 - pad + 6, x1 - x0 + pad * 2 - 12, y1 - y0 + pad * 2 - 12); ctx.restore(); void g;
+      // 바탕: 글자 지운 실제 판 사진(P.clean)을 그 칸에 — 가장자리 F px 는 원래 벽으로 스며듦
+      var bx = x0 - pad, by = y0 - pad, bw2 = x1 - x0 + pad * 2, bh2 = y1 - y0 + pad * 2, F = 22;
+      var tc = document.createElement('canvas'); tc.width = Math.ceil(bw2); tc.height = Math.ceil(bh2); var tx = tc.getContext('2d');
+      if (P._img) tx.drawImage(P._img, bx / W * P._img.width, by / H * P._img.height, bw2 / W * P._img.width, bh2 / H * P._img.height, 0, 0, bw2, bh2);
+      else { tx.fillStyle = P.bg; tx.fillRect(0, 0, bw2, bh2); }
+      tx.globalCompositeOperation = 'destination-out';   /* 가장자리만 지움(안쪽은 그대로) */
+      [[0, 0, F, 0, 'v'], [0, bh2, 0, bh2 - F, 'v'], [0, 0, F, 0, 'h'], [bw2, 0, bw2 - F, 0, 'h']].forEach(function (e) {
+        var gr = e[4] === 'v' ? tx.createLinearGradient(0, e[0] === 0 && e[1] === 0 ? 0 : e[1], 0, e[0] === 0 && e[1] === 0 ? F : e[3]) : tx.createLinearGradient(e[0], 0, e[2], 0);
+        gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); tx.fillStyle = gr;
+        if (e[4] === 'v') tx.fillRect(0, e[1] === 0 ? 0 : bh2 - F, bw2, F); else tx.fillRect(e[0] === 0 ? 0 : bw2 - F, 0, F, bh2);
+      });
+      ctx.drawImage(tc, bx, by);
       ctx.fillStyle = P.ink; ctx.textBaseline = 'alphabetic';
       var txt = b[L] || b.en, bw = x1 - x0, bh = y1 - y0;
       if (b.kind === 'title') {
@@ -153,7 +163,10 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
       if (!XR8.XrController && XR8.loadChunk) XR8.loadChunk('slam').then(go); else go();
     }).catch(function (e) { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = U.err + ' (' + (e && e.message) + ')'; });
   }
-  if (window.XR8) boot(); else window.addEventListener('xrloaded', boot, { once: true });
+  // 판 바탕 사진을 먼저 읽고 엔진을 켬
+  Promise.all(PANELS.map(function (P) { return new Promise(function (res) { if (!P.clean) return res(); var im = new Image(); im.onload = function () { P._img = im; res(); }; im.onerror = function () { res(); }; im.src = P.clean; }); })).then(function () {
+    if (window.XR8) boot(); else window.addEventListener('xrloaded', boot, { once: true });
+  });
 })();
 </script>
 </body>

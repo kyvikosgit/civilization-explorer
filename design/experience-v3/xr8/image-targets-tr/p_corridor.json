@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets-tr/p_corridor_luminance.jpg",
+  "metadata": null,
+  "name": "p_corridor",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 1500,
+    "height": 2000,
+    "isRotated": false,
+    "originalWidth": 1500,
+    "originalHeight": 2000
+  },
+  "resources": {
+    "originalImage": "p_corridor_original.jpg",
+    "croppedImage": "p_corridor_cropped.jpg",
+    "thumbnailImage": "p_corridor_thumbnail.jpg",
+    "luminanceImage": "p_corridor_luminance.jpg"
+  },
+  "created": 1795946504259,
+  "updated": 1795946504259
+}

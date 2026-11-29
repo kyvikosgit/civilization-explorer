@@ -3,7 +3,7 @@
 //   blocks: { box: [x0, y0, x1, y1](사진 화소), kind: 'title' | 'body' | 'rule', ko, en, ja, zh } — body 는 문단 배열(문단 사이 한 줄)
 window.M100_PANELS = [
   {
-    id: 'p_corridor', name: '변화의 복도 도입', size: [1500, 2000], bg: '#D9D0C5', ink: '#1C1A18',
+    id: 'p_corridor', name: '변화의 복도 도입', size: [1500, 2000], bg: '#D9D0C5', ink: '#1C1A18', clean: 'panel_corridor_clean.jpg',   /* clean = 글자 지운 실제 판 사진(위 밝고 아래 어두운 벽 그대로) — 번역 칸 바탕 */
     blocks: [
       { kind: 'title', box: [205, 495, 1310, 800],
         ko: '시대는 이미,\n변하고 있었다',
