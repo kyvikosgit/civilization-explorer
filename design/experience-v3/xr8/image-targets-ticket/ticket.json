@@ -1,5 +1,5 @@
 {
-  "imagePath": "image-targets/ticket_luminance.jpg",
+  "imagePath": "image-targets-ticket/ticket_luminance.jpg",
   "metadata": null,
   "name": "ticket",
   "type": "PLANAR",
@@ -18,6 +18,6 @@
     "thumbnailImage": "ticket_thumbnail.jpg",
     "luminanceImage": "ticket_luminance.jpg"
   },
-  "created": 1795932523721,
-  "updated": 1795932523721
+  "created": 1795934756478,
+  "updated": 1795934756478
 }
