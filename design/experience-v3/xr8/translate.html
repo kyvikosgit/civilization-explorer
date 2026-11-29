@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>번역 · 잇다</title>
+<!-- 11/29 만능 번역 AR 뷰어(사용자): 앱 언어가 한국어가 아닐 때 앱의 [번역] 단추로 열림 — 전시장 벽 해설판(한국어)을 비추면
+     그 판 위에 같은 자리 · 같은 글 덩어리로 앱 언어(영 · 일 · 중) 번역문이 덮여 보임(8th Wall 이미지 타깃, 살롱 · 벽 AR 과 같은 엔진)
+     판 목록 · 번역 = panels.js · 타깃 = image-targets-tr/<id>.json(tools/xr8/make_panel_targets.mjs) -->
+<script src="../i18n.js"></script>
+<script src="panels.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@8thwall/xrextras@1.0.0/dist/xrextras.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Freesentation/Freesentation.css">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesentation,-apple-system,'Apple SD Gothic Neo','Hiragino Sans','PingFang SC',sans-serif;overflow:hidden}
+#c{position:fixed;left:0;top:0}
+.start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 32px;text-align:center;background:#0E0C0A}
+.start .spin{width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:2.5px solid rgba(242,237,226,.14);border-top-color:#E9C77B;animation:m100spin .9s linear infinite}
+@keyframes m100spin{to{transform:rotate(360deg)}}
+.start p{margin:0;color:rgba(242,237,226,.72);font-size:15px;line-height:1.5;white-space:pre-line}
+.start #err:empty{display:none}
+.start button{min-height:56px;box-sizing:border-box;padding:0 28px;border:0;border-radius:12px;background:#F2EDE2;color:#141210;font:700 17px Freesentation,sans-serif}
+.start.fail .spin{display:none}
+.top{position:fixed;left:0;right:0;top:0;z-index:6;box-sizing:border-box;height:calc(52px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 12px 0;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;color:#fff;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0))}
+.top button{width:40px;height:40px;padding:0;margin:0;border-radius:20px;border:0;background:none;color:inherit;display:grid;place-items:center}
+.top button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top b{text-align:center;font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 32px);text-align:center;z-index:5;transition:opacity .3s;pointer-events:none}
+.hint span{display:inline-block;max-width:100%;box-sizing:border-box;padding:10px 18px;border-radius:20px;background:rgba(20,16,13,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:15px;font-weight:500;line-height:1.45;white-space:pre-line}
+.orig{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:6;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(20,16,13,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 14px Freesentation,sans-serif;display:none}
+.orig.on{display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><button type="button" id="back" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M15.375 5.25L8.625 12l6.75 6.75" style="stroke-width:2.25"/></svg></button><b id="ttl"></b><span></span></div>
+<div class="start" id="start"><i class="spin"></i><p id="lead"></p><p id="err"></p><button type="button" id="go" hidden></button></div>
+<div class="hint" id="hint" hidden><span id="hintT"></span></div>
+<button type="button" class="orig" id="orig"></button>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var L = q.get('lang') || window.M100_LANG || 'en'; if (L === 'ko') L = 'en';   // 한국어면 쓸 일이 없음 — 영어로 보여 줌(점검용)
+  var UI = {
+    en: { ttl: 'Translate', lead: 'Starting the camera', hint: 'Point your camera at a Korean text panel on the wall', found: 'Hold steady — translation shown on the panel', orig: 'Original', show: 'Translation', err: 'Could not start the camera. Please allow camera access.', retry: 'Try again' },
+    ja: { ttl: '翻訳', lead: 'カメラを起動しています', hint: '壁の韓国語の解説パネルにカメラを向けてください', found: 'パネルの上に翻訳を表示しています', orig: '原文', show: '翻訳', err: 'カメラを起動できませんでした。カメラへのアクセスを許可してください。', retry: 'もう一度' },
+    zh: { ttl: '翻译', lead: '正在打开相机', hint: '请将相机对准墙上的韩文说明板', found: '译文已显示在说明板上', orig: '原文', show: '译文', err: '无法打开相机，请允许使用相机。', retry: '重试' },
+  }[L] || null;
+  var U = UI || { ttl: 'Translate', lead: '', hint: '', found: '', orig: 'Original', show: 'Translation', err: '', retry: 'Retry' };
+  $('ttl').textContent = U.ttl; $('lead').textContent = U.lead; $('hintT').textContent = U.hint; $('orig').textContent = U.orig; $('go').textContent = U.retry;
+  $('back').addEventListener('click', function () { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'close' })); else if (history.length > 1) history.back(); });
+  $('go').addEventListener('click', function () { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'camera-perm' })); else location.reload(); });
+
+  var PANELS = window.M100_PANELS || [], FONT_FAM = "-apple-system, 'Helvetica Neue', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'PingFang SC', 'Noto Sans CJK SC', sans-serif";
+  var CJK = L === 'ja' || L === 'zh';
+  // ── 글 줄바꿈(영어 = 낱말, 일 · 중 = 글자)
+  function wrap(ctx, text, maxW) {
+    var out = [];
+    text.split('\n').forEach(function (para) {
+      var cur = '';
+      var units = CJK ? Array.from(para) : para.split(' ');
+      units.forEach(function (u) {
+        var t = cur ? (CJK ? cur + u : cur + ' ' + u) : u;
+        if (ctx.measureText(t).width <= maxW || !cur) { cur = t; return; }
+        if (CJK && /^[、。，．！？」』）)\]]$/.test(u)) { cur = t; return; }   // 줄 머리에 오면 안 되는 글자
+        out.push(cur); cur = u;
+      });
+      out.push(cur);
+    });
+    return out;
+  }
+  // ── 판 하나의 번역 그림(캔버스) — 글 덩어리 자리만 바탕색으로 덮고(가장자리 부드럽게) 번역문을 그 칸에 맞춤
+  function makeTex(P) {
+    var W = 1024, s = W / P.size[0], H = Math.round(P.size[1] * s);
+    var c = document.createElement('canvas'); c.width = W; c.height = 2048 > H ? 2048 : H;   // 높이 2의 거듭제곱(밉맵)
+    var sy = c.height / H, ctx = c.getContext('2d');
+    ctx.scale(1, sy);
+    P.blocks.forEach(function (b) {
+      var x0 = b.box[0] * s, y0 = b.box[1] * s, x1 = b.box[2] * s, y1 = b.box[3] * s, pad = 14;
+      // 바탕 판: 둘레 14px 가 벽으로 스며듦
+      var g = ctx.createLinearGradient(0, 0, 0, 1); ctx.save(); ctx.fillStyle = P.bg; ctx.shadowColor = P.bg; ctx.shadowBlur = 18;
+      ctx.fillRect(x0 - pad + 6, y0 - pad + 6, x1 - x0 + pad * 2 - 12, y1 - y0 + pad * 2 - 12); ctx.restore(); void g;
+      ctx.fillStyle = P.ink; ctx.textBaseline = 'alphabetic';
+      var txt = b[L] || b.en, bw = x1 - x0, bh = y1 - y0;
+      if (b.kind === 'title') {
+        var fs = Math.round(bh * 0.42);
+        for (; fs > 18; fs -= 2) { ctx.font = '800 ' + fs + 'px ' + FONT_FAM; var ln = wrap(ctx, txt, bw); if (ln.length * fs * 1.18 <= bh) break; }
+        ln.forEach(function (t, i) { ctx.fillText(t, x0, y0 + fs * (0.95 + i * 1.18)); });
+      } else {
+        var paras = Array.isArray(txt) ? txt : [txt], fb = 34, lines;
+        for (; fb > 10; fb -= 1) {
+          ctx.font = '500 ' + fb + 'px ' + FONT_FAM; lines = [];
+          paras.forEach(function (p, i) { if (i) lines.push(''); lines = lines.concat(wrap(ctx, p, bw)); });
+          if (lines.length * fb * 1.55 <= bh) break;
+        }
+        lines.forEach(function (t, i) { if (t) ctx.fillText(t, x0, y0 + fb * (1 + i * 1.55)); });
+      }
+    });
+    var tex = new THREE.CanvasTexture(c); tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4;
+    return tex;
+  }
+
+  var faces = {}, seen = {}, showT = true, xs = null;
+  $('orig').addEventListener('click', function () { showT = !showT; $('orig').textContent = showT ? U.orig : U.show; });
+  function trModule() {
+    return {
+      name: 'm100tr',
+      onStart: function () {
+        xs = XR8.Threejs.xrScene(); xs.camera.position.set(0, 3, 0);
+        XR8.XrController.updateCameraProjectionMatrix({ origin: xs.camera.position, facing: xs.camera.quaternion });
+        PANELS.forEach(function (P) {
+          var g = new THREE.Group(); g.visible = false; xs.scene.add(g);
+          var m = new THREE.Mesh(new THREE.PlaneGeometry(1, P.size[1] / P.size[0]), new THREE.MeshBasicMaterial({ map: makeTex(P), transparent: true, depthWrite: false, depthTest: false, opacity: 0, toneMapped: false }));
+          m.renderOrder = 5; g.add(m); faces[P.id] = { g: g, m: m, a: 0 };
+        });
+      },
+      onUpdate: function () {
+        var now = Date.now(), any = false;
+        Object.keys(faces).forEach(function (k) {
+          var f = faces[k], on = now - (seen[k] || 0) < 400; if (on) any = true;
+          f.a += (((on && showT) ? 1 : 0) - f.a) * 0.2; f.m.material.opacity = f.a; if (f.a < 0.02 && !on) f.g.visible = false;
+        });
+        $('hint').hidden = any; $('orig').classList.toggle('on', any);
+      },
+      listeners: [{ event: 'reality.imagefound', process: place }, { event: 'reality.imageupdated', process: place }],
+    };
+  }
+  function place(e) {
+    var d = e.detail, f = faces[d.name]; if (!f) return;
+    f.g.position.copy(d.position); f.g.quaternion.copy(d.rotation);
+    var s = d.scale * d.scaledWidth; f.g.scale.set(s, s, s); f.g.visible = true; seen[d.name] = Date.now();   // 타깃 = 판 정면 사진 전체(3:4) — 판 폭 = 1
+  }
+  function statusModule() {
+    var ready = function () { $('start').style.display = 'none'; $('hint').hidden = false; };
+    return { name: 'm100status', onStart: ready, onCameraStatusChange: function (e) {
+      if (e.status === 'hasStream' || e.status === 'hasVideo') ready();
+      else if (e.status === 'failed') { $('start').style.display = ''; $('start').classList.add('fail'); $('go').hidden = false; $('lead').hidden = true; $('err').textContent = U.err; }
+    } };
+  }
+  function boot() {
+    Promise.all(PANELS.map(function (P) { return fetch('image-targets-tr/' + P.id + '.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(P.id); return r.json(); }); })).then(function (data) {
+      var go = function () {
+        XR8.XrController.configure({ imageTargetData: data, disableWorldTracking: true });
+        XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(), XRExtras.FullWindowCanvas.pipelineModule(), statusModule(), trModule()]);
+        XR8.run({ canvas: $('c') });
+      };
+      if (!XR8.XrController && XR8.loadChunk) XR8.loadChunk('slam').then(go); else go();
+    }).catch(function (e) { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = U.err + ' (' + (e && e.message) + ')'; });
+  }
+  if (window.XR8) boot(); else window.addEventListener('xrloaded', boot, { once: true });
+})();
+</script>
+</body>
+</html>
