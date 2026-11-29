@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>노르망디행 기차표 · 사업가의 방</title>
+<!-- 11/29 기차표 찾기 = 8th Wall 이미지 타깃(사용자: 실물이 책상 위에 평평하게 놓임 — 최종 디자인 앞면으로 인식, 살롱과 같은 셰이더)
+     살롱 스캔 화면(salon-scan.html)과 같은 틀: 인식 → 표 둘레 금빛 오라 + 아래 설명 카드 + [선택] → 표가 그 자리에서 떠올라 수집품 카드로 → 완료 화면(체험 더보기 = industry.html?more=1)
+     타깃 = tools/xr8/make_ticket_target.mjs → ./image-targets-ticket/ticket.json(가로 표 → 엔진이 가운데 4:3 을 돌려 씀) -->
+<script src="../i18n.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Freesentation/Freesentation.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<!-- 8th Wall 엔진은 스캔할 때만 — 완료 화면(done=1, 다시 체험 표시 없음)은 엔진 없이(엔진이 돈 화면 위 완료 화면은 위 막대가 틀어짐, 폰)
+     11/27: 엔진을 나중에 끼워 넣던 방식에서 '네트워크를 확인해 주세요'가 뜸(폰) → 처음 시험해서 되던 방식(문서에 바로 쓰기)으로 되돌림 -->
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), ag = [];
+  try { ag = JSON.parse(sessionStorage.getItem('m100again') || '[]'); } catch (e) {}
+  if (q.get('again')) ag = ag.concat(q.get('again').split(','));
+  window.__noXR = q.get('done') === '1' && ag.indexOf('ticket') < 0;
+  if (!window.__noXR) document.write('<script src="https://cdn.jsdelivr.net/npm/@8thwall/xrextras@1.0.0/dist/xrextras.js" crossorigin="anonymous"><\/script><script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"><\/script>');
+})();
+</script>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesentation,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:hidden;word-break:keep-all}
+#c{position:fixed;left:0;top:0}
+.start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 32px;text-align:center;background:#0E0C0A}   /* 11/28 체험 카메라 공통 로딩 화면(위 막대는 그대로 보임) */
+.start .spin{width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:2.5px solid rgba(242,237,226,.14);border-top-color:#E9C77B;animation:m100spin .9s linear infinite}
+@keyframes m100spin{to{transform:rotate(360deg)}}
+.start p{margin:0;color:rgba(242,237,226,.72);font-size:15px;line-height:1.5;white-space:pre-line;word-break:keep-all}
+.start #err:empty{display:none}
+.start button{min-height:56px;box-sizing:border-box;padding:0 28px;border:0;border-radius:12px;background:#F2EDE2;color:#141210;font:700 17px Freesentation,sans-serif}
+.start.fail .spin{display:none}
+.top{position:fixed;left:0;right:0;top:0;z-index:6;box-sizing:border-box;height:calc(52px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 12px 0;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;color:#fff;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0))}   /* 11/28 체험 화면 공통 위 막대 */
+.top button{width:40px;height:40px;padding:0;margin:0;border-radius:20px;border:0;background:none;color:inherit;display:grid;place-items:center}
+.top button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top b{text-align:center;font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 32px);text-align:center;z-index:5;transition:opacity .3s;pointer-events:none}   /* 공통 아래 안내 줄 = 다음에 할 일 */
+.hint span{display:inline-block;max-width:100%;box-sizing:border-box;padding:10px 18px;border-radius:20px;background:rgba(20,16,13,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:15px;font-weight:500;line-height:1.45;white-space:pre-line;word-break:keep-all}
+.found{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-6px);z-index:7;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px 0 9px;box-sizing:border-box;border-radius:18px;background:rgba(20,16,13,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:14.5px;font-weight:700;line-height:1;letter-spacing:-.01em;white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}   /* 공통 인식 알림 = 무엇을 비췄는지(막대 바로 아래 12px) */
+.found.on{opacity:1;transform:translate(-50%,0)}
+.found span{display:block;line-height:1;padding-top:1px}
+.found i{flex:none;width:20px;height:20px;border-radius:50%;background:#E9C77B center/13px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23231A0E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.found.no i{background:rgba(242,237,226,.22) center/12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7l10 10M17 7L7 17' fill='none' stroke='%23F2EDE2' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#F7F3EC;color:#2A2119;border-radius:18px 18px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);max-height:70vh;overflow:auto}
+.sheet.on{transform:none}
+.sheet .k{font-size:13px;font-weight:700;color:#8A6A3A;margin:0 0 4px}
+.sheet h2{font-family:Paperlogy,Freesentation,sans-serif;font-size:20px;margin:0 0 2px}
+.sheet .s{font-size:14px;color:#7A7066;margin:0 0 12px}
+.sheet .b{font-size:15px;line-height:1.7;white-space:pre-line;margin:0 0 16px}
+.sheet button{width:100%;min-height:52px;border:0;border-radius:12px;background:#2A2119;color:#F7F0DF;font:800 16px Freesentation,sans-serif}
+.pick{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:16px 20px calc(18px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;opacity:0;transform:translateY(16px);transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.pick.on{opacity:1;transform:none;pointer-events:auto}
+/* 11/28 비춘 그림 설명 카드(아래) — 작은 그림 · 제목 · 작가와 연도(명조) · 아래 한 줄(오답 = 다음에 할 일). 정답이면 [선택] 위로 올라감 */
+.card{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 32px);z-index:7;max-width:420px;margin:0 auto;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:rgba(20,16,13,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transform:translateY(12px);transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1),bottom .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.card.on{opacity:1;transform:none}
+.card{flex-wrap:wrap}
+.card .r{flex-basis:100%;margin:2px 0 0;padding-top:12px;border-top:1px solid rgba(242,237,226,.12);font-family:'Gowun Batang',serif;font-size:14.5px;line-height:1.7;color:rgba(242,237,226,.84);word-break:keep-all}   /* 11/28 오답 = 그 그림의 심사평(당선작이 아닌 이유) */
+.card .r:empty,.card .n:empty,.card .v.off{display:none}
+/* 11/28 정답 카드 꾸밈: 금색 테두리 · 위 금빛 · 오른쪽 위에 걸린 메달(살롱 POP 메달) · 위 작은 머리글 · 작품 설명 */
+.card .k{display:none;margin:0 0 2px;font-family:'Gowun Batang',serif;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:#E9C77B}
+.card .medal{display:none;position:absolute;right:16px;top:-30px;width:38px;height:auto;border-radius:0;box-shadow:none;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));pointer-events:none}
+.card.win{border:1px solid rgba(233,199,123,.6);background:linear-gradient(180deg,rgba(74,54,24,.92) 0%,rgba(28,22,15,.9) 46%,rgba(20,16,13,.9) 100%);box-shadow:0 0 0 1px rgba(0,0,0,.25),0 14px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,232,180,.25)}
+.card.win .k,.card.win .medal{display:block}
+.card.win .ct{padding-right:34px}
+.card.win img:not(.medal){box-shadow:0 0 0 2px #D9B25F,0 0 0 3px rgba(0,0,0,.4),0 0 16px rgba(233,199,123,.45)}
+.card .n{flex-basis:100%;margin:0;font-size:14px;font-weight:600;color:rgba(242,237,226,.7)}
+.card.up{bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+.card img{flex:none;width:58px;height:58px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 2px #B08A45,0 0 0 3px rgba(0,0,0,.4)}
+.card img.tk{width:84px;height:46px;object-fit:contain;border-radius:2px;box-shadow:0 4px 10px rgba(0,0,0,.4)}   /* 11/29 기차표(90×49) 비율 그대로 */
+.card.win img.tk{box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.card .ct{min-width:0;display:flex;flex-direction:column;gap:3px}
+.card b{font-family:'Gowun Batang',serif;font-weight:700;font-size:17px;line-height:1.35;color:#F2EDE2;word-break:keep-all}
+.card small{font-family:'Gowun Batang',serif;font-size:13.5px;color:rgba(242,237,226,.66);letter-spacing:.01em}
+.card .v{margin-top:4px;font-size:14px;font-weight:500;color:rgba(242,237,226,.78)}   /* 11/28 아이콘 없이 글 한 줄 */
+.card.win .v{color:#E9C77B}
+.pick{bottom:0}
+.pick button{width:100%;max-width:400px;box-sizing:border-box;min-height:56px;border:0;border-radius:12px;background:#F2EDE2;color:#141210;font:700 17px Freesentation,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top" id="top"><button type="button" id="back" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M15.375 5.25L8.625 12l6.75 6.75" style="stroke-width:2.25"/></svg></button><b>사업가의 방</b><span></span></div>
+<div class="start" id="start"><i class="spin"></i><p id="lead">카메라를 켜고 있어요</p><p id="err"></p><button type="button" id="go" hidden>다시 시도</button></div>
+<div class="hint" id="hint" hidden><span>책상 위의 기차표를 찾아<br>카메라로 비춰 보세요</span></div>
+<div class="card" id="card"><img id="cardImg" class="tk" src="../img/t_ticket_final.png" alt=""><div class="ct"><b id="cardT"></b><small id="cardS"></small></div><p class="r" id="cardR"></p></div>
+<div class="pick" id="pick"><button type="button" id="pickGo">선택</button></div>
+<script type="module">
+import { ZONES } from '../data.js';
+import { store } from '../store.js';
+import { collect, showComplete, liftToCard } from '../done.js';
+
+const $ = (id) => document.getElementById(id);
+const T = (s) => (window.M100_T ? window.M100_T(s) : s);
+const task = ZONES.find((z) => z.id === 'industry').tasks[0];
+// 표 전체(1548×844, 2배) 중 엔진이 쓰는 가운데 4:3 = 긴 변 1125 → 표 긴 변 = 인식한 긴 변 × 1548/1125
+const SIZE = [1548, 844], CROP = 1125;
+
+function finish() {   // industry.js showResult 와 같은 완료 화면 — 체험 더보기는 사무실 화면에서(르아브르 노선 · 발권 연출)
+  const [head, ...body] = String(task.successBody || '').split('\n\n');
+  return showComplete('industry', { item: task.item, title: head, body: body.join('\n\n'), note: task.after,
+    more: () => { location.href = new URL('../industry.html?more=1', location.href).href; } });
+}
+// 이미 찾은 체험(앱 수집 목록 · 이 폰 기록) = 카메라 없이 바로 완료 화면
+if (store.saved(task.id)) { $('start').style.display = 'none'; $('top').style.display = 'none'; finish(); }
+else boot();
+
+$('back').addEventListener('click', () => {
+  if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'close' }));
+  else if (history.length > 1) history.back(); else location.href = '../industry.html';
+});
+
+// ── 정답 오라 — 살롱 스캔과 같은 셰이더(표 둘레를 따라 일렁이며 흐르는 금빛). 단위: 표 긴 변 = 1, 액자 테 대신 아주 얇게(M)
+function auraMesh(pw, ph) {
+  const M = 0.015, P = 0.7, ow = pw + 2 * M, oh = ph + 2 * M, w = ow + 2 * P, h = oh + 2 * P;
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { t: { value: 0 }, op: { value: 0 }, hs: { value: new THREE.Vector2(ow / 2, oh / 2) }, size: { value: new THREE.Vector2(w, h) } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float t, op; uniform vec2 hs, size; varying vec2 vUv;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
+      float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int k = 0; k < 3; k++) { v += a * noise(p); p *= 2.0; a *= 0.5; } return v; }
+      void main(){
+        vec2 p = (vUv - 0.5) * size;
+        float r = 0.04; vec2 q = abs(p) - hs + r; float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+        if (d < -0.02) discard;
+        float ang = atan(p.y, p.x);
+        float n = fbm(vec2(ang * 2.2 + t * 0.35, d * 5.0 - t * 0.9));
+        float n2 = fbm(vec2(-ang * 3.1 + t * 0.22, d * 9.0 - t * 1.4));
+        float core = exp(-max(d, 0.0) * 7.5);
+        float haze = exp(-max(d, 0.0) * 2.7) * (0.35 + 0.65 * smoothstep(0.3, 0.85, n * 0.7 + n2 * 0.5)) * (1.0 - smoothstep(0.52, 0.69, d));
+        float a = clamp(core * 0.95 + haze * 0.7, 0.0, 1.0) * op;
+        vec3 col = mix(vec3(1.0, 0.86, 0.55), vec3(1.0, 0.98, 0.9), core);
+        gl_FragColor = vec4(col * a, a);
+      }`,
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false,
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+}
+
+let aura = null, auraG = null, winT = 0, ended = false, liftT = 0, xs = null, PW = 1, PH = 1, winSeen = 0, auraK = 0;
+function ticketModule() {
+  return {
+    name: 'm100ticket',
+    onStart() {
+      xs = XR8.Threejs.xrScene();
+      xs.camera.position.set(0, 3, 0);
+      XR8.XrController.updateCameraProjectionMatrix({ origin: xs.camera.position, facing: xs.camera.quaternion });
+      auraG = new THREE.Group(); auraG.visible = false; xs.scene.add(auraG);
+      PW = 1; PH = SIZE[1] / SIZE[0];
+      aura = auraMesh(PW, PH); aura.renderOrder = 5; auraG.add(aura);
+    },
+    onUpdate() {
+      if (!aura) return;
+      const now = performance.now();
+      aura.material.uniforms.t.value = now / 1000;
+      // 표가 화면에서 벗어나면(0.35초 넘게 안 잡힘) 오라 · 카드 · [선택]도 걷힘 — 다시 잡으면 다시
+      const vis = winT && !liftT && now - winSeen < 350;
+      auraK += ((vis ? 1 : 0) - auraK) * (vis ? 0.09 : 0.2);
+      if (liftT) auraK *= 0.8;
+      aura.material.uniforms.op.value = auraK * auraK * (3 - 2 * auraK);
+      if (!vis && auraK < 0.02) auraG.visible = false;
+      if (winT && !liftT) {
+        $('pick').classList.toggle('on', !!vis && now - winT > 600);
+        if (vis && !$('card').classList.contains('on')) showCard(); else if (!vis && $('card').classList.contains('on')) { $('card').classList.remove('on'); $('hint').hidden = false; }
+      }
+    },
+    listeners: [
+      { event: 'reality.imagefound', process: onImage },
+      { event: 'reality.imageupdated', process: onImage },
+    ],
+  };
+}
+function onImage(e) {
+  if (ended || liftT) return;
+  const d = e.detail; if (d.name !== 'ticket') return;
+  const L = Math.max(d.scaledWidth, d.scaledHeight) * SIZE[0] / CROP;   // 표 긴 변
+  auraG.position.copy(d.position); auraG.quaternion.copy(d.rotation);
+  const s = d.scale * L; auraG.scale.set(s, s, s); auraG.visible = true; winSeen = performance.now();
+  if (!winT) win();
+}
+// 점검용(화면에 안 보임): 인식 없이 흐름만
+window.__ticketSim = () => { if (!winT) win(); clearInterval(window.__simKeep); window.__simKeep = setInterval(() => { winSeen = performance.now(); }, 100); setTimeout(() => $('pick').classList.add('on'), 650); };
+function showCard() {
+  $('cardT').textContent = T(task.item.name); $('cardS').textContent = T(task.item.sub);
+  $('cardR').textContent = T(String(task.successBody || '').split('\n\n')[1] || '');
+  const c = $('card'); c.classList.add('win', 'up', 'on'); $('hint').hidden = true;
+}
+// 찾음 = 오라 + 설명 카드 + [선택] — 누르면 표가 그 자리에서 떠올라 수집품 카드로(done.js liftToCard)
+function win() {
+  winT = performance.now(); winSeen = winT;
+  showCard();
+  navigator.vibrate?.([18, 50, 24]);
+}
+const V = new THREE.Vector3();
+function paintRect() {   // 표의 화면 자리 — 오라 판 안 표 네 모서리를 화면에 투영
+  if (!auraG?.visible || !xs) return null;
+  auraG.updateMatrixWorld(true);
+  const pts = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([x, y]) => { V.set(x * PW / 2, y * PH / 2, 0).applyMatrix4(auraG.matrixWorld).project(xs.camera); return [(V.x + 1) / 2 * innerWidth, (1 - V.y) / 2 * innerHeight]; });
+  const X = pts.map((p) => p[0]), Y = pts.map((p) => p[1]);
+  const r = { l: Math.min(...X), t: Math.min(...Y), r: Math.max(...X), b: Math.max(...Y) };
+  return r.r - r.l > 30 && r.b - r.t > 20 && r.r > 0 && r.l < innerWidth ? r : null;
+}
+$('pickGo').addEventListener('click', async () => {
+  if (liftT) return; liftT = performance.now();
+  $('pick').classList.remove('on'); $('card').classList.remove('on'); $('top').style.opacity = '0';
+  store.solve(task.id); collect(task.id);
+  const held = await liftToCard('ticket', { from: '../img/t_ticket_final.png', rect: paintRect(), complete: null, hold: true });
+  ended = true;
+  try { XR8.stop(); } catch {}
+  try { XR8.clearCameraPipelineModules(); } catch {}
+  $('c').style.visibility = 'hidden'; $('top').style.display = 'none'; $('hint').hidden = true;
+  await liftToCard('ticket', { lifted: true, replace: held, complete: () => finish() });
+});
+
+function statusModule() {
+  const ready = () => { $('start').style.display = 'none'; $('hint').hidden = false; };
+  return { name: 'm100status', onStart: ready, onCameraStatusChange(e) {
+    if (e.status === 'hasStream' || e.status === 'hasVideo') ready();
+    else if (e.status === 'failed') { $('start').style.display = ''; $('start').classList.add('fail'); $('go').hidden = false; $('lead').hidden = true; $('err').textContent = T('카메라를 켜지 못했습니다. 카메라 사용을 허용해 주세요.'); }
+  } };
+}
+function boot() {
+  const fail = (msg, why) => { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = T(msg) + (why ? `  (${why})` : ''); };
+  const run = async () => {
+    let data;
+    try { data = [await fetch('image-targets-ticket/ticket.json', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('t' + r.status); return r.json(); })]; }
+    catch (e) { fail('네트워크를 확인해 주세요', 'targets ' + (e?.message || '')); return; }
+    try { if (!XR8.XrController && XR8.loadChunk) await XR8.loadChunk('slam'); } catch (e) { fail('카메라 엔진을 불러오지 못했습니다. 다시 시도해 주세요.', 'slam ' + (e?.message || e)); return; }
+    try {
+      XR8.XrController.configure({ imageTargetData: data, disableWorldTracking: true });
+      XR8.addCameraPipelineModules([
+        XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(),
+        XRExtras.FullWindowCanvas.pipelineModule(), statusModule(), ticketModule()]);
+      XR8.run({ canvas: $('c') });
+    } catch (e) { fail('카메라를 켜지 못했습니다. 다시 시도해 주세요.', 'xr ' + (e?.message || e)); }
+  };
+  if (window.XR8) { run(); return; }
+  window.addEventListener('xrloaded', run, { once: true });
+  setTimeout(() => { if (!window.XR8) fail('카메라 엔진을 불러오지 못했습니다. 다시 시도해 주세요.', 'engine'); }, 20000);
+}
+$('go').addEventListener('click', () => { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'camera-perm' })); else location.reload(); });
+</script>
+</body>
+</html>

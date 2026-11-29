@@ -4,7 +4,7 @@
 import { ZONES } from './data.js';
 import { openCam, closeCam } from './camui.js';
 import { makeGuide } from './guide.js';
-import { store } from './store.js';
+import { store, againIds } from './store.js';
 import { collect, endRow, showComplete } from './done.js';
 
 const $ = (s) => document.querySelector(s);
@@ -40,7 +40,18 @@ function placeBoard() { const l = $('#role .lead'); if (l) $('#intro').style.set
 placeBoard(); addEventListener('resize', placeBoard); document.fonts?.ready.then(placeBoard);
 window.addEventListener('c2:played',() => { clearTimeout(askT); askT = setTimeout(showAsk, RM ? 0 : 1400); });   // 11/24: 위 역할 글(눈썹 · 제목 · 설명)이 다 뜬 뒤
 if (document.querySelector('#intro.played')) { clearTimeout(askT); askT = setTimeout(showAsk, RM ? 0 : 1400); }   // 11/24: 도입이 없어 이 모듈이 뜨기 전에 이미 끝 장면이면 바로 안내
-function scan() {
+// 11/29 사용자: 기차표 실물이 책상 위에 평평하게 — 최종 디자인 앞면을 8th Wall 로 인식(살롱 · 전단지와 같은 스캔 화면 xr8/ticket-scan.html)
+//   앱 안(file://)에는 8th Wall 페이지가 없으므로 사이트에서 연다. 예전 MindAR 카메라(camui)는 scanMind 로 남겨 둠
+function openTicket() {
+  guide.hide();
+  const base = location.protocol === 'file:' ? 'https://it-ta.com/design/experience-v3/xr8/ticket-scan.html' : new URL(V3 + 'xr8/ticket-scan.html', document.baseURI).href.split('?')[0];
+  const q = new URLSearchParams(location.search); q.delete('again'); q.delete('more');
+  if (againIds().includes('ticket')) q.set('again', 'ticket');
+  location.href = base + '?' + q.toString();
+}
+function scan() { openTicket(); }
+void scanMind;
+function scanMind() {
   guide.busy('카메라를 켜는 중');
   openCam({
     title: '사업가의 사무실 · 기차표 찾기', find: task.find, hint: '기차표가 화면에 가득 차도록\n조금 더 가까이 다가가 보세요',
@@ -76,7 +87,7 @@ function showResult() {
   const [head, ...body] = task.successBody.split('\n\n');
   showComplete('industry', { item: task.item, title: head, body: body.join('\n\n'), note: task.after, more: (done) => { done.hide(); openMore(); } });
 }
-if (store.saved(task.id)) { won = true; clearTimeout(askT); setTimeout(showResult, 0); }
+if (store.saved(task.id)) { won = true; clearTimeout(askT); setTimeout(new URLSearchParams(location.search).get('more') === '1' ? openMore : showResult, 0); }   // 11/29 스캔 화면 완료의 '체험 더보기'에서 왔으면(more=1) 바로 더보기
 async function win() {
   if (won) return;
   won = true;
