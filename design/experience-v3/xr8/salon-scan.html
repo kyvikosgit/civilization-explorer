@@ -171,13 +171,17 @@ function auraMesh(pw, ph) {
 }
 
 const YEAR = ['1873', '1872', '1872', '1873', '1873'];   // salon.js WORKS 와 같은 값
-const seenAt = [0, 0, 0, 0, 0]; let curI = -1;
+const lastDet = [];
+const seenAt = [0, 0, 0, 0, 0], seenPos = [null, null, null, null, null]; let curI = -1; const PV = new THREE.Vector3();
 // 11/29 정답 · 오답 모두: 비추는 동안 = 작은 제목 줄 + [선택], 벗어나면 걷고 가운데 틀 · 기본 안내(엔진과 따로 도는 화면 갱신)
 function uiTick() {
   const now = performance.now();
   if (!liftT && !ended && $('start').style.display === 'none') {
-    let cur = -1, best = 0; seenAt.forEach((t, k) => { if (now - t < 350 && t > best) { best = t; cur = k; } });
-    if (cur !== curI) { curI = cur; if (cur >= 0) { const t = TG[cur]; $('capT').textContent = T(`〈${t.title}〉 · ${t.sub} · ${YEAR[cur]}`); } }
+    // 11/29 사용자: 옆 그림으로 옮겨도 전에 잡힌 그림이 남던 것 — 지금 잡히는 그림들 가운데 화면 정중앙에 가장 가까운 그림
+    let cur = -1, bestD = 1e9;
+    seenAt.forEach((t, k) => { if (now - t >= 350) return; let dd = 0; if (seenPos[k] && xs) { PV.set(seenPos[k][0], seenPos[k][1], seenPos[k][2]).project(xs.camera); dd = Math.hypot(PV.x, PV.y); } if (dd < bestD) { bestD = dd; cur = k; } });
+    if (cur !== curI) { curI = cur; if (cur >= 0 && cur !== WIN && lastDet[cur]) { placeProbe(lastDet[cur], cur); probeSeen = now; probeI = cur; probeT = now; lastWrong = cur; wrongAt = now; navigator.vibrate?.(12); }   // 가운데 그림이 바뀔 때만 훑는 빛
+      if (cur >= 0) { const t = TG[cur]; $('capT').textContent = T(`〈${t.title}〉 · ${t.sub} · ${YEAR[cur]}`); } }
     const on = cur >= 0; $('cap').classList.toggle('on', on); $('pick').classList.toggle('on', on); $('focus').classList.toggle('off', on); $('hint').hidden = on;
   }
   requestAnimationFrame(uiTick);
@@ -217,7 +221,7 @@ function salonModule() {
       const now = performance.now();
       aura.material.uniforms.t.value = now / 1000;
       // 11/28 정답 그림이 화면에서 벗어나면(0.35초 넘게 안 잡힘) 오라도 걷힘 — 잔상이 남던 것. 다시 잡으면 다시 피어남
-      const vis = winT && !liftT && now - winSeen < 350;
+      const vis = winT && !liftT && now - winSeen < 350 && curI === WIN;   // 11/29 금빛 오라도 정답 그림이 화면 가운데일 때만
       auraK += ((vis ? 1 : 0) - auraK) * (vis ? 0.09 : 0.2);
       if (liftT) auraK *= 0.8;
       aura.material.uniforms.op.value = auraK * auraK * (3 - 2 * auraK);
@@ -239,7 +243,7 @@ function salonModule() {
 function onImage(e) {
   if (ended || liftT) return;
   const d = e.detail, i = +String(d.name).slice(1) - 1; if (!(i >= 0 && i < 5)) return;
-  seenAt[i] = performance.now();
+  seenAt[i] = performance.now(); seenPos[i] = [d.position.x, d.position.y, d.position.z];   // 11/29 화면 가운데에 가장 가까운 그림을 고르려고 자리도
   if (i === WIN) {
     // 그림 전체 크기(긴 변) = 인식한 3:4 의 긴 변 × 1400/1319
     const L = Math.max(d.scaledWidth, d.scaledHeight) * (ROTATED[i] ? SIZE[i][0] / CROP : SIZE[i][1] / CROP);
@@ -250,7 +254,8 @@ function onImage(e) {
     if (i === probeI) { placeProbe(d, i); probeSeen = performance.now(); }
     // 11/28 정답을 한 번 비춘 뒤에도(정답 그림이 화면에 없으면) 오답에 반응 — 전에는 정답 뒤로 오답이 다시 안 잡혔음
     const winVis = winT && performance.now() - winSeen < 350;
-    if (!liftT && !winVis && (i !== lastWrong || performance.now() - wrongAt > 4000)) { placeProbe(d, i); probeSeen = performance.now(); lastWrong = i; wrongAt = performance.now(); probeI = i; probeT = performance.now(); navigator.vibrate?.(12); }
+    lastDet[i] = { position: { x: d.position.x, y: d.position.y, z: d.position.z }, rotation: { x: d.rotation.x, y: d.rotation.y, z: d.rotation.z, w: d.rotation.w }, scale: d.scale, scaledWidth: d.scaledWidth, scaledHeight: d.scaledHeight }; void winVis;
+    if (false) { navigator.vibrate?.(12); }
   }
 }
 function placeProbe(d, i) {   // 그 오답 그림 전체 크기 · 자리에 훑는 빛 판

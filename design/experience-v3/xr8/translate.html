@@ -33,6 +33,10 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 .hint span{display:inline-block;max-width:100%;box-sizing:border-box;padding:10px 18px;border-radius:20px;background:rgba(20,16,13,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:15px;font-weight:500;line-height:1.45;white-space:pre-line}
 .orig{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:6;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(20,16,13,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 14px Freesentation,sans-serif;display:none}
 .orig.on{display:block}
+/* 11/29 구역 고르기(엔진이 한 번에 10장 — 판 20장을 세 묶음으로) */
+.grp{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 60px);transform:translateX(-50%);z-index:6;display:flex;gap:4px;padding:4px;border-radius:22px;background:rgba(20,16,13,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.grp button{min-height:36px;padding:0 14px;border:0;border-radius:18px;background:none;color:rgba(255,255,255,.75);font:600 14px Freesentation,-apple-system,sans-serif;white-space:nowrap}
+.grp button.on{background:#F2EDE2;color:#141210}
 </style>
 </head>
 <body>
@@ -41,20 +45,22 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 <div class="start" id="start"><i class="spin"></i><p id="lead"></p><p id="err"></p><button type="button" id="go" hidden></button></div>
 <div class="hint" id="hint" hidden><span id="hintT"></span></div>
 <button type="button" class="orig" id="orig"></button>
+<div class="grp" id="grp"><button type="button" data-g="0"></button><button type="button" data-g="1"></button><button type="button" data-g="2"></button></div>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
   var L = q.get('lang') || window.M100_LANG || 'en'; if (L === 'ko') L = 'en';   // 한국어면 쓸 일이 없음 — 영어로 보여 줌(점검용)
   var UI = {
-    en: { ttl: 'Translate', lead: 'Starting the camera', hint: 'Point your camera at a Korean text panel on the wall', found: 'Hold steady — translation shown on the panel', orig: 'Original', show: 'Translation', err: 'Could not start the camera. Please allow camera access.', retry: 'Try again' },
-    ja: { ttl: '翻訳', lead: 'カメラを起動しています', hint: '壁の韓国語の解説パネルにカメラを向けてください', found: 'パネルの上に翻訳を表示しています', orig: '原文', show: '翻訳', err: 'カメラを起動できませんでした。カメラへのアクセスを許可してください。', retry: 'もう一度' },
-    zh: { ttl: '翻译', lead: '正在打开相机', hint: '请将相机对准墙上的韩文说明板', found: '译文已显示在说明板上', orig: '原文', show: '译文', err: '无法打开相机，请允许使用相机。', retry: '重试' },
+    en: { ttl: 'Translate', lead: 'Starting the camera', hint: 'Point your camera at a Korean text panel on the wall', found: 'Hold steady — translation shown on the panel', orig: 'Original', show: 'Translation', err: 'Could not start the camera. Please allow camera access.', retry: 'Try again', start: 'Start translate camera' },
+    ja: { ttl: '翻訳', lead: 'カメラを起動しています', hint: '壁の韓国語の解説パネルにカメラを向けてください', found: 'パネルの上に翻訳を表示しています', orig: '原文', show: '翻訳', err: 'カメラを起動できませんでした。カメラへのアクセスを許可してください。', retry: 'もう一度', start: '翻訳カメラを始める' },
+    zh: { ttl: '翻译', lead: '正在打开相机', hint: '请将相机对准墙上的韩文说明板', found: '译文已显示在说明板上', orig: '原文', show: '译文', err: '无法打开相机，请允许使用相机。', retry: '重试', start: '启动翻译相机' },
   }[L] || null;
-  var U = UI || { ttl: 'Translate', lead: '', hint: '', found: '', orig: 'Original', show: 'Translation', err: '', retry: 'Retry' };
+  var U = UI || { ttl: 'Translate', lead: '', hint: '', found: '', orig: 'Original', show: 'Translation', err: '', retry: 'Retry', start: 'Start' };
   $('ttl').textContent = U.ttl; $('lead').textContent = U.lead; $('hintT').textContent = U.hint; $('orig').textContent = U.orig; $('go').textContent = U.retry;
   $('back').addEventListener('click', function () { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'close' })); else if (history.length > 1) history.back(); });
-  $('go').addEventListener('click', function () { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'camera-perm' })); else location.reload(); });
+  var startMode = false;
+  $('go').addEventListener('click', function () { if (startMode) return; if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'camera-perm' })); else location.reload(); });
 
   var PANELS = window.M100_PANELS || [], FONT_FAM = "-apple-system, 'Helvetica Neue', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'PingFang SC', 'Noto Sans CJK SC', sans-serif";
   var CJK = L === 'ja' || L === 'zh';
@@ -80,30 +86,24 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
     var c = document.createElement('canvas'); c.width = W; c.height = 2048 > H ? 2048 : H;   // 높이 2의 거듭제곱(밉맵)
     var sy = c.height / H, ctx = c.getContext('2d');
     ctx.scale(1, sy);
+    // 11/29 사용자: 부분부분 덮지 말고 번역된 판 한 장으로 통째 갈아씌움 — 글 지운 판 사진 전체 + 번역문, 가장자리 2% 만 벽에 스며듦
+    if (P._img) ctx.drawImage(P._img, 0, 0, W, H);
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out'; var F = Math.round(W * 0.02);
+    [[0, 0, W, F, 0, 0, 0, F], [0, H - F, W, F, 0, H, 0, H - F], [0, 0, F, H, 0, 0, F, 0], [W - F, 0, F, H, W, 0, W - F, 0]].forEach(function (e) {
+      var gr = ctx.createLinearGradient(e[4], e[5], e[6], e[7]); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(e[0], e[1], e[2], e[3]);
+    });
+    ctx.restore();
     P.blocks.forEach(function (b) {
-      if (b[L] === null) return;   // 이 언어에선 손대지 않는 줄(인물 판 영문 이름 = 일 · 중)
-      var x0 = b.box[0] * s, y0 = b.box[1] * s, x1 = b.box[2] * s, y1 = b.box[3] * s, pad = 14;
-      // 바탕 판: 둘레 14px 가 벽으로 스며듦
-      // 바탕: 글자 지운 실제 판 사진(P.clean)을 그 칸에 — 가장자리 F px 는 원래 벽으로 스며듦
-      var bx = x0 - pad, by = y0 - pad, bw2 = x1 - x0 + pad * 2, bh2 = y1 - y0 + pad * 2, F = 22;
-      var tc = document.createElement('canvas'); tc.width = Math.ceil(bw2); tc.height = Math.ceil(bh2); var tx = tc.getContext('2d');
-      if (P._img) tx.drawImage(P._img, bx / W * P._img.width, by / H * P._img.height, bw2 / W * P._img.width, bh2 / H * P._img.height, 0, 0, bw2, bh2);
-      else { tx.fillStyle = P.bg; tx.fillRect(0, 0, bw2, bh2); }
-      tx.globalCompositeOperation = 'destination-out';   /* 가장자리만 지움(안쪽은 그대로) */
-      [[0, 0, F, 0, 'v'], [0, bh2, 0, bh2 - F, 'v'], [0, 0, F, 0, 'h'], [bw2, 0, bw2 - F, 0, 'h']].forEach(function (e) {
-        var gr = e[4] === 'v' ? tx.createLinearGradient(0, e[0] === 0 && e[1] === 0 ? 0 : e[1], 0, e[0] === 0 && e[1] === 0 ? F : e[3]) : tx.createLinearGradient(e[0], 0, e[2], 0);
-        gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); tx.fillStyle = gr;
-        if (e[4] === 'v') tx.fillRect(0, e[1] === 0 ? 0 : bh2 - F, bw2, F); else tx.fillRect(e[0] === 0 ? 0 : bw2 - F, 0, F, bh2);
-      });
-      ctx.drawImage(tc, bx, by);
+      if (b[L] === null) return;
+      var x0 = b.box[0] * s, y0 = b.box[1] * s, x1 = b.box[2] * s, y1 = b.box[3] * s;
       // 11/29 글: 판마다 원래 글색(b.ink) · 정렬(b.align) · 크기(b.fs = 원래 한 줄 글자 높이, 사진 화소)에서 시작해 칸에 맞을 때까지 줄임
       ctx.fillStyle = b.ink || P.ink || '#1C1A18'; ctx.textBaseline = 'alphabetic';
       var txt = b[L] != null ? b[L] : b.en, bw = x1 - x0, bh = y1 - y0 + (b.grow || 0) * s, paras = Array.isArray(txt) ? txt : [txt];   // grow = 밑이 빈 벽이라 더 내려 써도 되는 만큼
       if (txt === '') return;   // 지우기만
       // 제목은 옆으로 넓혀 써도 됨(번역이 길어 두세 줄로 작아지던 것) — 왼쪽 정렬은 판 오른쪽 여백까지, 가운데 정렬은 가운데 기준 판 폭의 86%
       if (b.kind === 'title') { if (b.align === 'center') { var cx = (x0 + x1) / 2, hw = Math.max(bw / 2, Math.min(cx, W - cx) - 60 * s, 0); hw = Math.min(hw, W * 0.43); x0 = cx - hw; x1 = cx + hw; } else x1 = Math.max(x1, W - 110 * s); bw = x1 - x0; }
-      var W8 = b.kind === 'title' ? 800 : b.kind === 'label' || b.kind === 'quote' ? 600 : 500, LS = b.kind === 'title' ? 1.22 : b.kind === 'quote' ? 1.6 : P.id === 'p_notice' ? 1.36 : 1.55;
-      var f0 = Math.round((b.fs || 30) * s / (CJK ? 0.84 : 0.7)), lines = [], fsz = f0;   // 원래 한글 글자 높이 = 글자 크기의 약 0.8 — 영문은 소문자가 작아 같은 눈높이로 보이게 조금 크게
+      var W8 = b.kind === 'title' || b.kind === 'sub' ? 800 : b.kind === 'label' || b.kind === 'quote' ? 600 : 500, LS = b.kind === 'title' ? 1.22 : b.kind === 'quote' ? 1.6 : P.id === 'p_notice' ? 1.36 : 1.55;
+      var f0 = Math.round((b.fs || 30) * s / (CJK ? 0.84 : 0.72)) * (b.kind === 'title' || b.kind === 'sub' ? 1 : 1.08), lines = [], fsz = f0;   // 원래 한글 글자 높이 = 글자 크기의 약 0.8 — 영문은 소문자가 작아 같은 눈높이로 보이게 조금 크게
       for (fsz = f0; fsz > 9; fsz -= 1) {
         ctx.font = W8 + ' ' + fsz + 'px ' + FONT_FAM; lines = [];
         paras.forEach(function (p, i) { if (i) lines.push(''); lines = lines.concat(wrap(ctx, p, bw)); });
@@ -119,7 +119,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
     return tex;
   }
 
-  var faces = {}, seen = {}, showT = true, xs = null;
+  var lastFace = '', SLAM = false, faces = {}, seen = {}, showT = true, xs = null;
   $('orig').addEventListener('click', function () { showT = !showT; $('orig').textContent = showT ? U.orig : U.show; });
   function trModule() {
     return {
@@ -136,7 +136,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
       onUpdate: function () {
         var now = Date.now(), any = false;
         Object.keys(faces).forEach(function (k) {
-          var f = faces[k], on = now - (seen[k] || 0) < 400; if (on) any = true;
+          var f = faces[k], on = now - (seen[k] || 0) < 900 || (SLAM && k === lastFace);   /* 11/29 사용자: 읽다가 풀리면 안 됨 — 공간 추적이 켜져 있으면 마지막으로 잡은 판은 놓쳐도 그 자리에 계속(다른 판을 잡으면 그 판으로) */ if (on) any = true;
           f.a += (((on && showT) ? 1 : 0) - f.a) * 0.2; f.m.material.opacity = f.a; if (f.a < 0.02 && !on) f.g.visible = false;
         });
         $('hint').hidden = any; $('orig').classList.toggle('on', any);
@@ -147,7 +147,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
   function place(e) {
     var d = e.detail, f = faces[d.name]; if (!f) return;
     f.g.position.copy(d.position); f.g.quaternion.copy(d.rotation);
-    var s = d.scale * d.scaledWidth; f.g.scale.set(s, s, s); f.g.visible = true; seen[d.name] = Date.now();   // 타깃 = 판 정면 사진 전체(3:4) — 판 폭 = 1
+    var s = d.scale * d.scaledWidth; f.g.scale.set(s, s, s); f.g.visible = true; seen[d.name] = Date.now(); lastFace = d.name;   // 타깃 = 판 정면 사진 전체(3:4) — 판 폭 = 1
   }
   function statusModule() {
     var ready = function () { $('start').style.display = 'none'; $('hint').hidden = false; };
@@ -156,24 +156,41 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
       else if (e.status === 'failed') { $('start').style.display = ''; $('start').classList.add('fail'); $('go').hidden = false; $('lead').hidden = true; $('err').textContent = U.err; }
     } };
   }
-  // 11/29 판 20장 — 엔진은 한 번에 10장까지라 묶음(4F · 3F · 감각의 계보)으로 나눠, 아무것도 안 잡히면 2.5초마다 다음 묶음으로. 처음 묶음 = 앱이 넘긴 구역(?z=)
-  var GROUPS = { '4F': [], '3F': [], 'LG': [] }, ORDER = ['4F', '3F', 'LG'], gi = 0, lastSwap = 0, DATA = {};
+  // 11/29 판 20장 — 엔진은 한 번에 10장까지라 세 묶음(4층 · 3층 · 감각의 계보). 처음 = 앱이 넘긴 구역(?z=), 위 단추로 고름.
+  //   아무것도 안 잡히면 8초마다 다음 묶음(예전 2.5초는 묶음을 바꾼 뒤 엔진이 판을 다 읽기 전에 또 바꿔 3층이 아예 안 잡히던 것) · 직접 고르면 20초 동안 그대로
+  var running = false, GROUPS = { '4F': [], '3F': [], 'LG': [] }, ORDER = ['4F', '3F', 'LG'], gi = 0, lastSwap = 0, manualT = 0;
+  var GL = { en: ['4F', '3F', 'Lineage'], ja: ['4階', '3階', '感覚の系譜'], zh: ['4楼', '3楼', '感知的谱系'] }[L] || ['4F', '3F', 'Lineage'];
   var Z = q.get('z') || ''; if (/series|giverny|meules/.test(Z)) gi = 1; else if (/lineage/.test(Z)) gi = 2;
-  function useGroup(i) { gi = i % ORDER.length; var d = GROUPS[ORDER[gi]]; if (d.length) XR8.XrController.configure({ imageTargetData: d, disableWorldTracking: true }); lastSwap = Date.now(); }
-  setInterval(function () { if (!window.XR8 || !XR8.XrController) return; var now = Date.now(), any = Object.keys(seen).some(function (k) { return now - seen[k] < 2500; }); if (!any && now - lastSwap > 2500) useGroup(gi + 1); }, 500);
+  [].forEach.call(document.querySelectorAll('#grp button'), function (bt) { var k = +bt.dataset.g; bt.textContent = GL[k]; bt.onclick = function () { manualT = Date.now(); useGroup(k); }; });
+  function paintGrp() { [].forEach.call(document.querySelectorAll('#grp button'), function (bt) { bt.classList.toggle('on', +bt.dataset.g === gi); }); }
+  function useGroup(i) { gi = i % ORDER.length; paintGrp(); if (!window.XR8 || !XR8.XrController) return; var d = GROUPS[ORDER[gi]]; if (d.length) XR8.XrController.configure(running ? { imageTargetData: d } : { imageTargetData: d, disableWorldTracking: !SLAM }); lastSwap = Date.now(); }   // 11/29 실행 뒤엔 공간 추적 설정을 넘기면 엔진이 오류를 내 묶음이 안 바뀌던 것(3층 · 감각의 계보가 전혀 안 잡힌 원인)
+  paintGrp();
+  setInterval(function () { if (!window.XR8 || !XR8.XrController || !lastSwap) return; var now = Date.now(), any = Object.keys(seen).some(function (k) { return now - seen[k] < 8000; }); if (!any && now - lastSwap > 8000 && now - manualT > 20000) useGroup(gi + 1); }, 500);
   function boot() {
     Promise.all(PANELS.map(function (P) { return fetch('image-targets-tr/' + P.id + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) (GROUPS[P.group] || GROUPS['4F']).push(j); }).catch(function () {}); })).then(function () {
       var go = function () {
         XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(), XRExtras.FullWindowCanvas.pipelineModule(), statusModule(), trModule()]);
         useGroup(gi);
-        XR8.run({ canvas: $('c') });
+        XR8.run({ canvas: $('c') }); running = true;
       };
       if (!XR8.XrController && XR8.loadChunk) XR8.loadChunk('slam').then(go); else go();
     }).catch(function (e) { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = U.err + ' (' + (e && e.message) + ')'; });
   }
   // 판 바탕 사진을 먼저 읽고 엔진을 켬
+  function askMotion() {
+    var asks = [window.DeviceOrientationEvent, window.DeviceMotionEvent].filter(function (E) { return E && typeof E.requestPermission === 'function'; });
+    if (!asks.length) { SLAM = true; return Promise.resolve(); }
+    return new Promise(function (res) {
+      $('lead').hidden = true; $('go').hidden = false; $('go').textContent = U.start; $('start').classList.add('fail'); $('err').textContent = ''; startMode = true;
+      $('go').onclick = function () {
+        Promise.all(asks.map(function (E) { return E.requestPermission().catch(function () { return 'denied'; }); })).then(function (r) {
+          SLAM = r.every(function (x) { return x === 'granted'; }); startMode = false; $('go').textContent = U.retry; $('go').hidden = true; $('lead').hidden = false; $('start').classList.remove('fail'); res();
+        });
+      };
+    });
+  }
   Promise.all(PANELS.map(function (P) { return new Promise(function (res) { if (!P.clean) return res(); var im = new Image(); im.onload = function () { P._img = im; res(); }; im.onerror = function () { res(); }; im.src = P.clean; }); })).then(function () {
-    if (window.XR8) boot(); else window.addEventListener('xrloaded', boot, { once: true });
+    askMotion().then(function () { if (window.XR8) boot(); else window.addEventListener('xrloaded', boot, { once: true }); });
   });
 })();
 </script>
