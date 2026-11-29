@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets-tr/p_series_luminance.jpg",
+  "metadata": null,
+  "name": "p_series",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 1500,
+    "height": 2000,
+    "isRotated": false,
+    "originalWidth": 1500,
+    "originalHeight": 2000
+  },
+  "resources": {
+    "originalImage": "p_series_original.jpg",
+    "croppedImage": "p_series_cropped.jpg",
+    "thumbnailImage": "p_series_thumbnail.jpg",
+    "luminanceImage": "p_series_luminance.jpg"
+  },
+  "created": 1795954873068,
+  "updated": 1795954873068
+}

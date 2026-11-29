@@ -81,6 +81,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
     var sy = c.height / H, ctx = c.getContext('2d');
     ctx.scale(1, sy);
     P.blocks.forEach(function (b) {
+      if (b[L] === null) return;   // 이 언어에선 손대지 않는 줄(인물 판 영문 이름 = 일 · 중)
       var x0 = b.box[0] * s, y0 = b.box[1] * s, x1 = b.box[2] * s, y1 = b.box[3] * s, pad = 14;
       // 바탕 판: 둘레 14px 가 벽으로 스며듦
       // 바탕: 글자 지운 실제 판 사진(P.clean)을 그 칸에 — 가장자리 F px 는 원래 벽으로 스며듦
@@ -95,21 +96,24 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
         if (e[4] === 'v') tx.fillRect(0, e[1] === 0 ? 0 : bh2 - F, bw2, F); else tx.fillRect(e[0] === 0 ? 0 : bw2 - F, 0, F, bh2);
       });
       ctx.drawImage(tc, bx, by);
-      ctx.fillStyle = P.ink; ctx.textBaseline = 'alphabetic';
-      var txt = b[L] || b.en, bw = x1 - x0, bh = y1 - y0;
-      if (b.kind === 'title') {
-        var fs = Math.round(bh * 0.42);
-        for (; fs > 18; fs -= 2) { ctx.font = '800 ' + fs + 'px ' + FONT_FAM; var ln = wrap(ctx, txt, bw); if (ln.length * fs * 1.18 <= bh) break; }
-        ln.forEach(function (t, i) { ctx.fillText(t, x0, y0 + fs * (0.95 + i * 1.18)); });
-      } else {
-        var paras = Array.isArray(txt) ? txt : [txt], fb = 34, lines;
-        for (; fb > 10; fb -= 1) {
-          ctx.font = '500 ' + fb + 'px ' + FONT_FAM; lines = [];
-          paras.forEach(function (p, i) { if (i) lines.push(''); lines = lines.concat(wrap(ctx, p, bw)); });
-          if (lines.length * fb * 1.55 <= bh) break;
-        }
-        lines.forEach(function (t, i) { if (t) ctx.fillText(t, x0, y0 + fb * (1 + i * 1.55)); });
+      // 11/29 글: 판마다 원래 글색(b.ink) · 정렬(b.align) · 크기(b.fs = 원래 한 줄 글자 높이, 사진 화소)에서 시작해 칸에 맞을 때까지 줄임
+      ctx.fillStyle = b.ink || P.ink || '#1C1A18'; ctx.textBaseline = 'alphabetic';
+      var txt = b[L] != null ? b[L] : b.en, bw = x1 - x0, bh = y1 - y0 + (b.grow || 0) * s, paras = Array.isArray(txt) ? txt : [txt];   // grow = 밑이 빈 벽이라 더 내려 써도 되는 만큼
+      if (txt === '') return;   // 지우기만
+      // 제목은 옆으로 넓혀 써도 됨(번역이 길어 두세 줄로 작아지던 것) — 왼쪽 정렬은 판 오른쪽 여백까지, 가운데 정렬은 가운데 기준 판 폭의 86%
+      if (b.kind === 'title') { if (b.align === 'center') { var cx = (x0 + x1) / 2, hw = Math.max(bw / 2, Math.min(cx, W - cx) - 60 * s, 0); hw = Math.min(hw, W * 0.43); x0 = cx - hw; x1 = cx + hw; } else x1 = Math.max(x1, W - 110 * s); bw = x1 - x0; }
+      var W8 = b.kind === 'title' ? 800 : b.kind === 'label' || b.kind === 'quote' ? 600 : 500, LS = b.kind === 'title' ? 1.22 : b.kind === 'quote' ? 1.6 : P.id === 'p_notice' ? 1.36 : 1.55;
+      var f0 = Math.round((b.fs || 30) * s / (CJK ? 0.84 : 0.7)), lines = [], fsz = f0;   // 원래 한글 글자 높이 = 글자 크기의 약 0.8 — 영문은 소문자가 작아 같은 눈높이로 보이게 조금 크게
+      for (fsz = f0; fsz > 9; fsz -= 1) {
+        ctx.font = W8 + ' ' + fsz + 'px ' + FONT_FAM; lines = [];
+        paras.forEach(function (p, i) { if (i) lines.push(''); lines = lines.concat(wrap(ctx, p, bw)); });
+        var lw = Math.max.apply(null, lines.map(function (t) { return ctx.measureText(t).width; }));
+        if (lines.length * fsz * LS - fsz * (LS - 1) <= bh * 1.06 && lw <= bw * 1.02) break;
       }
+      var th = lines.length * fsz * LS - fsz * (LS - 1), top = b.align === 'center' ? y0 + Math.max(0, (bh - th) / 2) : y0;
+      ctx.textAlign = b.align || 'left'; var tx0 = b.align === 'center' ? (x0 + x1) / 2 : b.align === 'right' ? x1 : x0;
+      lines.forEach(function (t, i) { if (t) ctx.fillText(t, tx0, top + fsz * 0.88 + i * fsz * LS); });
+      ctx.textAlign = 'left';
     });
     var tex = new THREE.CanvasTexture(c); tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4;
     return tex;
@@ -152,12 +156,16 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
       else if (e.status === 'failed') { $('start').style.display = ''; $('start').classList.add('fail'); $('go').hidden = false; $('lead').hidden = true; $('err').textContent = U.err; }
     } };
   }
+  // 11/29 판 20장 — 엔진은 한 번에 10장까지라 묶음(4F · 3F · 감각의 계보)으로 나눠, 아무것도 안 잡히면 2.5초마다 다음 묶음으로. 처음 묶음 = 앱이 넘긴 구역(?z=)
+  var GROUPS = { '4F': [], '3F': [], 'LG': [] }, ORDER = ['4F', '3F', 'LG'], gi = 0, lastSwap = 0, DATA = {};
+  var Z = q.get('z') || ''; if (/series|giverny|meules/.test(Z)) gi = 1; else if (/lineage/.test(Z)) gi = 2;
+  function useGroup(i) { gi = i % ORDER.length; var d = GROUPS[ORDER[gi]]; if (d.length) XR8.XrController.configure({ imageTargetData: d, disableWorldTracking: true }); lastSwap = Date.now(); }
+  setInterval(function () { if (!window.XR8 || !XR8.XrController) return; var now = Date.now(), any = Object.keys(seen).some(function (k) { return now - seen[k] < 2500; }); if (!any && now - lastSwap > 2500) useGroup(gi + 1); }, 500);
   function boot() {
-    Promise.all(PANELS.map(function (P) { return fetch('image-targets-tr/' + P.id + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); })).then(function (data) {
-      data = data.filter(Boolean);   /* 인식 그림이 아직 없는 판은 빼고 카메라는 켬 */
+    Promise.all(PANELS.map(function (P) { return fetch('image-targets-tr/' + P.id + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) (GROUPS[P.group] || GROUPS['4F']).push(j); }).catch(function () {}); })).then(function () {
       var go = function () {
-        XR8.XrController.configure({ imageTargetData: data, disableWorldTracking: true });
         XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(), XRExtras.FullWindowCanvas.pipelineModule(), statusModule(), trModule()]);
+        useGroup(gi);
         XR8.run({ canvas: $('c') });
       };
       if (!XR8.XrController && XR8.loadChunk) XR8.loadChunk('slam').then(go); else go();

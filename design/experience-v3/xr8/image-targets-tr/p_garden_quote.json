@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets-tr/p_garden_quote_luminance.jpg",
+  "metadata": null,
+  "name": "p_garden_quote",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 1500,
+    "height": 2000,
+    "isRotated": false,
+    "originalWidth": 1500,
+    "originalHeight": 2000
+  },
+  "resources": {
+    "originalImage": "p_garden_quote_original.jpg",
+    "croppedImage": "p_garden_quote_cropped.jpg",
+    "thumbnailImage": "p_garden_quote_thumbnail.jpg",
+    "luminanceImage": "p_garden_quote_luminance.jpg"
+  },
+  "created": 1795954872588,
+  "updated": 1795954872588
+}

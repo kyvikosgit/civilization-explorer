@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets-tr/p_haystack_intro_luminance.jpg",
+  "metadata": null,
+  "name": "p_haystack_intro",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 1500,
+    "height": 2000,
+    "isRotated": false,
+    "originalWidth": 1500,
+    "originalHeight": 2000
+  },
+  "resources": {
+    "originalImage": "p_haystack_intro_original.jpg",
+    "croppedImage": "p_haystack_intro_cropped.jpg",
+    "thumbnailImage": "p_haystack_intro_thumbnail.jpg",
+    "luminanceImage": "p_haystack_intro_luminance.jpg"
+  },
+  "created": 1795954872672,
+  "updated": 1795954872672
+}

@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets-tr/p_person_manray_luminance.jpg",
+  "metadata": null,
+  "name": "p_person_manray",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 1500,
+    "height": 2000,
+    "isRotated": false,
+    "originalWidth": 1500,
+    "originalHeight": 2000
+  },
+  "resources": {
+    "originalImage": "p_person_manray_original.jpg",
+    "croppedImage": "p_person_manray_cropped.jpg",
+    "thumbnailImage": "p_person_manray_thumbnail.jpg",
+    "luminanceImage": "p_person_manray_luminance.jpg"
+  },
+  "created": 1795954872874,
+  "updated": 1795954872874
+}

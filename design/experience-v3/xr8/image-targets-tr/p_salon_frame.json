@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets-tr/p_salon_frame_luminance.jpg",
+  "metadata": null,
+  "name": "p_salon_frame",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 1500,
+    "height": 2000,
+    "isRotated": false,
+    "originalWidth": 1500,
+    "originalHeight": 2000
+  },
+  "resources": {
+    "originalImage": "p_salon_frame_original.jpg",
+    "croppedImage": "p_salon_frame_cropped.jpg",
+    "thumbnailImage": "p_salon_frame_thumbnail.jpg",
+    "luminanceImage": "p_salon_frame_luminance.jpg"
+  },
+  "created": 1795954873009,
+  "updated": 1795954873009
+}
