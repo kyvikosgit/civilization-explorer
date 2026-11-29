@@ -82,6 +82,17 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 .card .v{margin-top:4px;font-size:14px;font-weight:500;color:rgba(242,237,226,.78)}   /* 11/28 아이콘 없이 글 한 줄 */
 .card.win .v{color:#E9C77B}
 .pick{bottom:0}
+/* 11/29 사용자: 설명 카드 없이 — 비춘 그림은 제목 · 작가 · 연도만 아주 작게(선택 단추 위), 오답 선택 = 한 줄 알림 · 화면 가운데 맞출 자리 틀(인식되면 사라짐) */
+.focus{position:fixed;left:50%;top:46%;width:min(62vw,300px);aspect-ratio:var(--fa,3/4);transform:translate(-50%,-50%);z-index:4;pointer-events:none;transition:opacity .3s}
+.focus.off{opacity:0}
+.focus i{position:absolute;width:22px;height:22px;border:2.5px solid rgba(255,247,234,.9);filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.focus i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:6px 0 0 0}.focus i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.focus i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 6px}.focus i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.cap{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 94px);z-index:7;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+.cap.on{opacity:1}
+.cap span{display:inline-block;max-width:100%;box-sizing:border-box;padding:6px 12px;border-radius:14px;background:rgba(20,16,13,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:rgba(255,247,234,.92);font-size:13px;font-weight:500;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-6px);z-index:8;padding:9px 16px;border-radius:18px;background:rgba(20,16,13,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:14.5px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 .pick button{width:100%;max-width:400px;box-sizing:border-box;min-height:56px;border:0;border-radius:12px;background:#F2EDE2;color:#141210;font:700 17px Freesentation,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 </style>
 </head>
@@ -92,6 +103,9 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 <div class="hint" id="hint" hidden><span>1등급 메달을 받은 그림을 찾아<br>카메라로 비춰 보세요</span></div>
 <div class="card" id="card"><img class="medal" src="../img/salon_medal.webp" alt=""><img id="cardImg" alt=""><div class="ct"><p class="k">1873년 살롱 · 1등급 메달</p><b id="cardT"></b><small id="cardS"></small><span class="v"><span id="cardV"></span></span></div><p class="r" id="cardR"></p><p class="n" id="cardN"></p></div>
 <div class="pick" id="pick"><button type="button" id="pickGo">선택</button></div>
+<div class="focus" id="focus"><i></i><i></i><i></i><i></i></div>
+<div class="cap" id="cap"><span id="capT"></span></div>
+<div class="toast" id="toast"></div>
 <script type="module">
 import { ZONES } from '../data.js';
 import { store } from '../store.js';
@@ -157,6 +171,18 @@ function auraMesh(pw, ph) {
 }
 
 const YEAR = ['1873', '1872', '1872', '1873', '1873'];   // salon.js WORKS 와 같은 값
+const seenAt = [0, 0, 0, 0, 0]; let curI = -1;
+// 11/29 정답 · 오답 모두: 비추는 동안 = 작은 제목 줄 + [선택], 벗어나면 걷고 가운데 틀 · 기본 안내(엔진과 따로 도는 화면 갱신)
+function uiTick() {
+  const now = performance.now();
+  if (!liftT && !ended && $('start').style.display === 'none') {
+    let cur = -1, best = 0; seenAt.forEach((t, k) => { if (now - t < 350 && t > best) { best = t; cur = k; } });
+    if (cur !== curI) { curI = cur; if (cur >= 0) { const t = TG[cur]; $('capT').textContent = T(`〈${t.title}〉 · ${t.sub} · ${YEAR[cur]}`); } }
+    const on = cur >= 0; $('cap').classList.toggle('on', on); $('pick').classList.toggle('on', on); $('focus').classList.toggle('off', on); $('hint').hidden = on;
+  }
+  requestAnimationFrame(uiTick);
+}
+requestAnimationFrame(uiTick);
 let aura = null, auraG = null, winT = 0, ended = false, lastWrong = -1, wrongAt = 0, liftT = 0, xs = null, PW = 1, PH = 1, winSeen = 0, auraK = 0, probe = null, probeG = null, probeT = 0, probeI = -1, probeSeen = 0;
 const WON = '1등급 메달 · 올해의 당선작';
 function salonModule() {
@@ -196,10 +222,6 @@ function salonModule() {
       if (liftT) auraK *= 0.8;
       aura.material.uniforms.op.value = auraK * auraK * (3 - 2 * auraK);
       if (!vis && auraK < 0.02) auraG.visible = false;
-      if (winT && !liftT) {   // 정답 그림이 다시 보이면 오답 카드를 바로 덮어씀   // 정답 그림이 보이는 동안 = 정답 카드 + [선택], 벗어나면 둘 다 걷고 기본 안내
-        const on = !!vis; $('pick').classList.toggle('on', on && now - winT > 600);
-        if (on && cardMode !== 'win') { clearTimeout(cardT); showCard(WIN, 'win'); } else if (!on && cardMode === 'win') { hideCard(); $('hint').hidden = false; }
-      }
       if (probe) {
         const pp = probeT ? (now - probeT) / 1000 : 9;
         const pv = now - probeSeen < 350;
@@ -217,6 +239,7 @@ function salonModule() {
 function onImage(e) {
   if (ended || liftT) return;
   const d = e.detail, i = +String(d.name).slice(1) - 1; if (!(i >= 0 && i < 5)) return;
+  seenAt[i] = performance.now();
   if (i === WIN) {
     // 그림 전체 크기(긴 변) = 인식한 3:4 의 긴 변 × 1400/1319
     const L = Math.max(d.scaledWidth, d.scaledHeight) * (ROTATED[i] ? SIZE[i][0] / CROP : SIZE[i][1] / CROP);
@@ -227,7 +250,7 @@ function onImage(e) {
     if (i === probeI) { placeProbe(d, i); probeSeen = performance.now(); }
     // 11/28 정답을 한 번 비춘 뒤에도(정답 그림이 화면에 없으면) 오답에 반응 — 전에는 정답 뒤로 오답이 다시 안 잡혔음
     const winVis = winT && performance.now() - winSeen < 350;
-    if (!liftT && !winVis && (i !== lastWrong || performance.now() - wrongAt > 4000)) { placeProbe(d, i); probeSeen = performance.now(); wrong(i); }
+    if (!liftT && !winVis && (i !== lastWrong || performance.now() - wrongAt > 4000)) { placeProbe(d, i); probeSeen = performance.now(); lastWrong = i; wrongAt = performance.now(); probeI = i; probeT = performance.now(); navigator.vibrate?.(12); }
   }
 }
 function placeProbe(d, i) {   // 그 오답 그림 전체 크기 · 자리에 훑는 빛 판
@@ -238,7 +261,7 @@ function placeProbe(d, i) {   // 그 오답 그림 전체 크기 · 자리에 �
   const sc = d.scale * L; probeG.scale.set(sc, sc, sc); probe.scale.set(pw, ph, 1); probe.material.uniforms.r.value = ph / pw;
 }
 // 점검용(화면에 안 보임): 인식 없이 흐름만 — window.__salonSim(2) = 정답, 0 = 오답
-window.__salonSim = (i) => { if (i === WIN) { if (!winT) win(); clearInterval(window.__simKeep); window.__simKeep = setInterval(() => { winSeen = performance.now(); }, 100); setTimeout(() => $('pick').classList.add('on'), 650); } else { clearInterval(window.__simKeep); winSeen = 0; wrong(i); } };   // 점검용: 정답을 계속 비추는 것처럼
+window.__salonSim = (i) => { clearInterval(window.__simKeep); window.__simKeep = setInterval(() => { seenAt[i] = performance.now(); if (i === WIN) winSeen = performance.now(); }, 100); if (i === WIN) { if (!winT) win(); } else { winSeen = 0; } };   // 점검용: 정답을 계속 비추는 것처럼
 // 11/28 비춘 그림 설명 카드(아래): 오답 = 작은 그림 · 제목 · 작가와 연도 + '다른 작품을 비춰 보세요'(2.8초 뒤 기본 안내로) · 정답 = 같은 카드 + '1873년 살롱 1등급 메달' + [선택]
 const HINT0 = $('hint').querySelector('span').innerHTML;
 let cardMode = '', cardT = 0;
@@ -262,8 +285,7 @@ function wrong(i) {
 }
 // 정답 = 오라 + 정답 카드 + [선택] — 누르면 그림이 그 자리에서 떠올라 수집품 카드로(done.js liftToCard)
 function win() {
-  winT = performance.now(); winSeen = winT; wrongAt = 0; clearTimeout(cardT);
-  showCard(WIN, 'win');
+  winT = performance.now(); winSeen = winT; wrongAt = 0;
   navigator.vibrate?.([18, 50, 24]);
 }
 const V = new THREE.Vector3();
@@ -275,9 +297,13 @@ function paintRect() {   // 정답 그림(액자 안 그림)의 화면 자리 �
   const r = { l: Math.min(...X), t: Math.min(...Y), r: Math.max(...X), b: Math.max(...Y) };
   return r.r - r.l > 30 && r.b - r.t > 30 && r.r > 0 && r.l < innerWidth ? r : null;
 }
+let toastT = 0;
+function toast(msg) { const t = $('toast'); t.textContent = T(msg); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
 $('pickGo').addEventListener('click', async () => {
-  if (liftT) return; liftT = performance.now();
-  $('pick').classList.remove('on'); hideCard(); $('top').style.opacity = '0';
+  if (liftT) return;
+  if (curI !== WIN) { navigator.vibrate?.([10, 40, 10]); toast('이 그림은 당시 수상작이 아닙니다'); return; }   // 11/29 오답 선택 = 아니라고만
+  liftT = performance.now();
+  $('pick').classList.remove('on'); $('cap').classList.remove('on'); $('top').style.opacity = '0';
   store.solve(task.id); collect(task.id);
   // 떠올라 가운데까지는 이 화면에서, 카드로 들어가는 건 엔진 없이 새로 연 화면에서(엔진이 돈 화면 위 완료 화면은 위 막대가 틀어짐)
   const held = await liftToCard('salon', { from: '../img/salon_03_print.jpg',   /* 11/28 현장 인쇄 색 */ rect: paintRect(), complete: null, hold: true });

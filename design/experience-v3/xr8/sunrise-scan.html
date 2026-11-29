@@ -65,6 +65,16 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 .pick{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:16px 20px calc(18px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;opacity:0;transform:translateY(16px);transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .pick.on{opacity:1;transform:none;pointer-events:auto}
 .pick button{width:100%;max-width:400px;box-sizing:border-box;min-height:56px;border:0;border-radius:12px;background:#F2EDE2;color:#141210;font:700 17px Freesentation,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.card{display:none!important}   /* 11/29 사용자: 설명 카드 · 토스트로 화면을 가리지 말 것 — 찾으면 '찾았습니다' 한 줄 + 단추만 */
+.focus{position:fixed;left:50%;top:46%;width:min(62vw,300px);aspect-ratio:var(--fa,4/3);transform:translate(-50%,-50%);z-index:4;pointer-events:none;transition:opacity .3s}
+.focus.off{opacity:0}
+.focus i{position:absolute;width:22px;height:22px;border:2.5px solid rgba(255,247,234,.9);filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.focus i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:6px 0 0 0}.focus i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.focus i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 6px}.focus i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.capf{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 94px);z-index:7;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+.capf.on{opacity:1}
+.capf span{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:14px;background:rgba(20,16,13,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:rgba(255,247,234,.95);font-size:13.5px;font-weight:600}
+.capf span::before{content:'';width:7px;height:7px;border-radius:50%;background:#E9C77B}
 </style>
 </head>
 <body>
@@ -73,6 +83,8 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 <div class="start" id="start"><i class="spin"></i><p id="lead">카메라를 켜고 있어요</p><p id="err"></p><button type="button" id="go" hidden>다시 시도</button></div>
 <div class="hint" id="hint" hidden><span>〈인상, 해돋이〉에<br>카메라를 비춰 보세요</span></div>
 <div class="card win" id="card"><img src="../img/sunrise_print.jpg" alt=""><div class="ct"><b>인상, 해돋이</b><small>클로드 모네 · 1872</small><span class="v"><span>인상주의라는 이름을 낳은 그림</span></span></div></div>
+<div class="focus" id="focus"><i></i><i></i><i></i><i></i></div>
+<div class="capf" id="capf"><span>찾았습니다</span></div>
 <div class="pick" id="pick"><button type="button" id="pickGo">확인</button></div>
 <script type="module">
 import { ZONES } from '../data.js';
@@ -147,7 +159,7 @@ window.__sunSim = () => { if (!foundT) found(); };   // 점검용(화면에 안 
 let skipF = null;
 function found() {
   // 11/29 사용자: 가로 꽉 채우기 빼고 원래대로 액자(그림) 안에서만 영상 → 끝나면 영상이 걷히며 실제 그림 → 아래 설명 카드 + [확인]
-  foundT = performance.now(); $('hint').hidden = true;
+  foundT = performance.now(); $('hint').hidden = true; document.body.classList.add('found');
   navigator.vibrate?.([20, 60, 30]);
   store.solve(task.id); collect(task.id);                         // 정답과 함께 저절로 — 영상 중간에 나가도 수집품은 남는다
   let over = false, blocked = false;
@@ -177,7 +189,7 @@ function paintRect() {
   return r.r - r.l > 30 && r.b - r.t > 30 && r.r > 0 && r.l < innerWidth ? r : null;
 }
 async function lift() {
-  if (liftT) return; liftT = performance.now();
+  if (liftT) return; liftT = performance.now(); document.body.classList.add('lifting');
   $('top').style.opacity = '0';
   // 떠올라 가운데까지는 이 화면에서, 카드로 들어가는 건 엔진 없이 새로 연 화면에서(살롱과 같음)
   const held = await liftToCard('sunrise', { from: '../img/sunrise_print.jpg',   /* 11/28 현장 인쇄 색 */ rect: paintRect(), complete: null, hold: true });
@@ -225,6 +237,12 @@ if (window.__lift) {   // 떠오른 그림이 가운데에 떠 있는 채로 열
 } else if (store.saved(task.id)) { $('start').style.display = 'none'; finish(); }
 else boot();
 $('go').addEventListener('click', () => { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'camera-perm' })); else location.reload(); });   // 11/29 앱: 권한을 다시 물음(안드로이드) · 막혀 있으면 설정 화면
+</script>
+<script>
+/* 11/29 가운데 맞출 자리 틀(인식되면 사라짐) · '찾았습니다' 한 줄 = [선택/확인] 단추와 함께 */
+(function tick() { var pk = document.getElementById('pick'), st = document.getElementById('start'); var on = !!(pk && pk.classList.contains('on')), hit = on || document.body.classList.contains('found') || document.body.classList.contains('lifting');
+  document.getElementById('capf').classList.toggle('on', on && !document.body.classList.contains('lifting')); document.getElementById('focus').classList.toggle('off', hit || (st && st.style.display !== 'none'));
+  requestAnimationFrame(tick); })();
 </script>
 </body>
 </html>

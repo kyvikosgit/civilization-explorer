@@ -60,6 +60,15 @@ const CSS = `
 .v3-seg .pick button{width:100%;max-width:400px;box-sizing:border-box;min-height:56px;border:0;border-radius:12px;background:#F2EDE2;color:#141210;font:700 17px Freesentation,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .v3-seg.pickmode .msg{display:block}
 .v3-seg .card{z-index:6}.v3-seg .pick{z-index:6}
+/* 11/29 사용자: 설명 카드 없이 '찾았습니다' 한 줄 · 가운데 맞출 자리 틀(찾으면 사라짐) */
+.v3-seg .card.capf{left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 94px);max-width:none;display:block;text-align:center;padding:0;background:none;box-shadow:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+.v3-seg .card.capf span{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:14px;background:rgba(20,16,13,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:rgba(255,247,234,.95);font-size:13.5px;font-weight:600}
+.v3-seg .card.capf span::before{content:'';width:7px;height:7px;border-radius:50%;background:#E9C77B}
+.v3-seg .sfocus{position:fixed;left:50%;top:46%;width:min(62vw,300px);aspect-ratio:1/1;transform:translate(-50%,-50%);z-index:4;pointer-events:none;transition:opacity .3s}
+.v3-seg .sfocus.off{opacity:0}
+.v3-seg .sfocus i{position:absolute;width:22px;height:22px;border:2.5px solid rgba(255,247,234,.9);filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.v3-seg .sfocus i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:6px 0 0 0}.v3-seg .sfocus i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.v3-seg .sfocus i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 6px}.v3-seg .sfocus i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 6px 0}
 `;
 let styled = false, ort = null, sess = null, cur = null;
 function style() { if (styled) return; styled = true; const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); }
@@ -91,7 +100,7 @@ export function openSegScan(o) {
     <div class="ret"><i></i><i></i><i></i><i></i><b></b></div>
     <svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" stroke-dasharray="176" stroke-dashoffset="176"/></svg>
     <div class="msg"><span></span></div><div class="wait">${T('카메라를 켜고 있어요')}</div>
-    ${o.pick ? `<div class="card win up"><img src="${o.pick.img}" alt=""><div class="ct"><p class="k">${T(o.pick.kicker || '')}</p><b>${T(o.pick.title || '')}</b><small>${T(o.pick.sub || '')}</small></div><p class="r">${T(o.pick.desc || '')}</p></div><div class="pick"><button type="button">${T('선택')}</button></div>` : ''}`;
+    ${o.pick ? `<div class="sfocus"><i></i><i></i><i></i><i></i></div><div class="card capf"><span>${T('찾았습니다')}</span></div><div class="pick"><button type="button">${T('선택')}</button></div>` : ''}`;
   if (o.pick) { el.classList.add('pickmode'); if (!document.querySelector('link[href*="Gowun+Batang"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap'; document.head.appendChild(l); } }
   document.body.appendChild(el);
   const $ = (q) => el.querySelector(q);
@@ -283,7 +292,7 @@ export function openSegScan(o) {
       // 11/28 o.pick: 다 찾으면 저절로 넘기지 않고 — 물건 테두리에 금빛 오라 + 아래 설명 카드 · [선택](살롱 · 전단지와 같음). 물건이 화면에서 벗어나면 걷힘
       if (o.pick) {
         const want = on ? (ready || (p >= 1 && last && last.full)) : (ready && now - hitT < 900);
-        if (want !== ready) { ready = want; el.querySelector('.card')?.classList.toggle('on', ready); el.querySelector('.pick')?.classList.toggle('on', ready); el.querySelector('.msg').style.opacity = ready ? '0' : ''; if (ready) navigator.vibrate?.([18, 50, 24]); }
+        if (want !== ready) { ready = want; el.querySelector('.card')?.classList.toggle('on', ready); el.querySelector('.pick')?.classList.toggle('on', ready); el.querySelector('.msg').style.opacity = ready ? '0' : ''; el.querySelector('.sfocus')?.classList.toggle('off', ready); if (ready) navigator.vibrate?.([18, 50, 24]); }
       } else if (p >= 1 && last && last.full) catchIt();
     }
     fxx.setTransform(dpr, 0, 0, dpr, 0, 0); fxx.globalCompositeOperation = 'source-over'; fxx.globalAlpha = 1; fxx.clearRect(0, 0, W, H);
