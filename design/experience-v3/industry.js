@@ -21,7 +21,7 @@ $('#clueRow').insertAdjacentHTML('beforebegin', `<p class="clue-lead">${zone.wal
 const IOS_UL = !!(window.__m100app?.ul && window.ReactNativeWebView);
 // 11/18: 안내 그림은 글자 없는 빈 기차표 — 정답 표를 미리 보여 주지 않는다
 const ASK = {
-  coach: { img: V3 + 'img/coach_ticket.svg', kind: 'ticket' },
+  coach: { img: V3 + 'img/t_ticket_final.png', kind: 'ticket' },   // 11/29 사용자: 목업 대신 실제 기차표(최종 디자인 앞면)
   title: IOS_UL ? '책상 위의 기차표를 찾아\n휴대폰 윗부분을 대 보세요' : task.title,
   sub: IOS_UL ? '화면 위에 알림이 뜨면 눌러 주세요' : '',
   buttons: [{ label: '기차표 찾기', cam: true, on: scan }],

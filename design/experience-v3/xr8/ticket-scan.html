@@ -98,9 +98,10 @@ const $ = (id) => document.getElementById(id);
 const T = (s) => (window.M100_T ? window.M100_T(s) : s);
 const task = ZONES.find((z) => z.id === 'industry').tasks[0];
 // 표 전체(1548×844, 2배) 중 엔진이 쓰는 가운데 4:3 = 긴 변 1125 → 표 긴 변 = 인식한 긴 변 × 1548/1125
-const SIZE = [1548, 844], CROP = 1125;
-// 11/29 사용자: 관람객 자리(책상 앞)에서는 표가 90도 돌아가 보여 인식이 안 됨 → 반대로 돌린 타깃(ticket_r90)도 함께. 엔진 안에서 ticket = 시계 방향 90도 세로라 두 장이면 네 방향을 덮음
-const QZ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+const SIZE = [1548, 844];
+// 11/29 사용자: 책상 앞 관람객 시선(비스듬 · 아무 방향)에서도 잡혀야 함 → 빨간 매트 위 표를 정면 2장 + 비스듬히(세로 0.7) 45도 간격 8장(tools/xr8/make_ticket_target.mjs, gen/tk_targets.json)
+//   타깃 그림(960×1280) 안에서 표 = 가운데 · 긴 변 L(그림 폭 비율) · deg 만큼 반시계 · 세로 f 로 눌림 → 오라 · 떠오르는 자리를 그 표에 맞춤(어느 쪽이 위인지도 이걸로 앎)
+const TK = {"ticket_a0f": [0, 1.0, 0.8958], "ticket_a90f": [90, 1.0, 0.8958], "ticket_a0": [0, 0.7, 0.8958], "ticket_a45": [45, 0.7, 0.8958], "ticket_a90": [90, 0.7, 0.8958], "ticket_a135": [135, 0.7, 0.8958], "ticket_a180": [180, 0.7, 0.8958], "ticket_a225": [225, 0.7, 0.8958], "ticket_a270": [270, 0.7, 0.8958], "ticket_a315": [315, 0.7, 0.8958]};
 
 function finish() {   // industry.js showResult 와 같은 완료 화면 — 체험 더보기는 사무실 화면에서(르아브르 노선 · 발권 연출)
   const [head, ...body] = String(task.successBody || '').split('\n\n');
@@ -145,7 +146,7 @@ function auraMesh(pw, ph) {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
 }
 
-let aura = null, auraG = null, winT = 0, ended = false, liftT = 0, xs = null, PW = 1, PH = 1, winSeen = 0, auraK = 0;
+let sqG = null, rotG = null, tkG = null, aura = null, auraG = null, winT = 0, ended = false, liftT = 0, xs = null, PW = 1, PH = 1, winSeen = 0, auraK = 0;
 function ticketModule() {
   return {
     name: 'm100ticket',
@@ -154,8 +155,9 @@ function ticketModule() {
       xs.camera.position.set(0, 3, 0);
       XR8.XrController.updateCameraProjectionMatrix({ origin: xs.camera.position, facing: xs.camera.quaternion });
       auraG = new THREE.Group(); auraG.visible = false; xs.scene.add(auraG);
+      sqG = new THREE.Group(); rotG = new THREE.Group(); tkG = new THREE.Group(); auraG.add(sqG); sqG.add(rotG); rotG.add(tkG);   // 타깃 그림 → 눌림 → 돌림 → 표(긴 변 1)
       PW = 1; PH = SIZE[1] / SIZE[0];
-      aura = auraMesh(PW, PH); aura.renderOrder = 5; auraG.add(aura);
+      aura = auraMesh(PW, PH); aura.renderOrder = 5; tkG.add(aura);
     },
     onUpdate() {
       if (!aura) return;
@@ -180,14 +182,14 @@ function ticketModule() {
 }
 function onImage(e) {
   if (ended || liftT) return;
-  const d = e.detail; if (d.name !== 'ticket' && d.name !== 'ticket_r90') return;
-  const L = Math.max(d.scaledWidth, d.scaledHeight) * SIZE[0] / CROP;   // 표 긴 변
-  auraG.position.copy(d.position); auraG.quaternion.copy(d.rotation); if (d.name === 'ticket_r90') auraG.quaternion.multiply(QZ);   // 세로 타깃(90도 돌린 표) — 오라 · 떠오르는 자리를 표 방향으로
-  const s = d.scale * L; auraG.scale.set(s, s, s); auraG.visible = true; winSeen = performance.now();
+  const d = e.detail, tk = TK[d.name]; if (!tk) return;
+  auraG.position.copy(d.position); auraG.quaternion.copy(d.rotation);
+  const s = d.scale * d.scaledWidth; auraG.scale.set(s, s, s);   // 타깃 그림 폭 = 1
+  sqG.scale.set(1, tk[1], 1); rotG.rotation.z = tk[0] * Math.PI / 180; const l = tk[2]; tkG.scale.set(l, l, l); auraG.visible = true; winSeen = performance.now();
   if (!winT) win();
 }
 // 점검용(화면에 안 보임): 인식 없이 흐름만
-window.__ticketSim = () => { if (!winT) win(); clearInterval(window.__simKeep); window.__simKeep = setInterval(() => { winSeen = performance.now(); }, 100); setTimeout(() => $('pick').classList.add('on'), 650); };
+window.__ticketSim = (deg) => { if (auraG && deg != null) { auraG.visible = true; auraG.position.set(0, 3, -3); auraG.quaternion.identity(); auraG.scale.set(1, 1, 1); sqG.scale.set(1, 0.7, 1); rotG.rotation.z = deg * Math.PI / 180; tkG.scale.set(0.9, 0.9, 0.9); clearInterval(window.__poseKeep); window.__poseKeep = setInterval(() => { winSeen = performance.now(); }, 100); }  if (!winT) win(); clearInterval(window.__simKeep); window.__simKeep = setInterval(() => { winSeen = performance.now(); }, 100); setTimeout(() => $('pick').classList.add('on'), 650); };
 function showCard() {
   $('cardT').textContent = T(task.item.name); $('cardS').textContent = T(task.item.sub);
   $('cardR').textContent = T(String(task.successBody || '').split('\n\n')[1] || '');
@@ -203,16 +205,31 @@ const V = new THREE.Vector3();
 function paintRect() {   // 표의 화면 자리 — 오라 판 안 표 네 모서리를 화면에 투영
   if (!auraG?.visible || !xs) return null;
   auraG.updateMatrixWorld(true);
-  const pts = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([x, y]) => { V.set(x * PW / 2, y * PH / 2, 0).applyMatrix4(auraG.matrixWorld).project(xs.camera); return [(V.x + 1) / 2 * innerWidth, (1 - V.y) / 2 * innerHeight]; });
+  const pts = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([x, y]) => { V.set(x * PW / 2, y * PH / 2, 0).applyMatrix4(tkG.matrixWorld).project(xs.camera); return [(V.x + 1) / 2 * innerWidth, (1 - V.y) / 2 * innerHeight]; });
   const X = pts.map((p) => p[0]), Y = pts.map((p) => p[1]);
   const r = { l: Math.min(...X), t: Math.min(...Y), r: Math.max(...X), b: Math.max(...Y) };
-  return r.r - r.l > 30 && r.b - r.t > 20 && r.r > 0 && r.l < innerWidth ? r : null;
+  r.pts = pts; return r.r - r.l > 30 && r.b - r.t > 20 && r.r > 0 && r.l < innerWidth ? r : null;
+}
+// 11/29 사용자: 돌아가 있던 표가 [선택]을 누르면 바로 선 방향으로 돌며 떠올라 수집 — 화면 속 표(네 모서리)의 가운데 · 긴 변 · 기울기에서 시작해 똑바로 선 자리로
+async function upright(r) {
+  if (!r?.pts) return r;
+  const [a, b, c] = r.pts, cx = r.pts.reduce((s, p) => s + p[0], 0) / 4, cy = r.pts.reduce((s, p) => s + p[1], 0) / 4;
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;   // 표 왼쪽 위 → 오른쪽 위(디자인의 위쪽 변)
+  const w = Math.min(innerWidth * 0.86, Math.max(len, Math.min(innerWidth * 0.5, 220))), h = w * SIZE[1] / SIZE[0], k0 = Math.max(0.3, Math.min(1.5, len / w));
+  const el = document.createElement('img'); el.src = '../img/t_ticket_final.png'; el.alt = '';
+  Object.assign(el.style, { position: 'fixed', zIndex: 9000, left: cx - w / 2 + 'px', top: cy - h / 2 + 'px', width: w + 'px', height: h + 'px', pointerEvents: 'none', filter: 'drop-shadow(0 12px 18px rgba(0,0,0,.35))' });
+  document.body.appendChild(el);
+  const turn = ((ang + 540) % 360) - 180;
+  await el.animate([{ transform: `rotate(${turn}deg) scale(${k0}, ${k0 * Math.hypot(c[0] - b[0], c[1] - b[1]) / (len * SIZE[1] / SIZE[0]) || k0})` }, { transform: 'rotate(0deg) scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }).finished.catch(() => {});
+  window.__upEl = el; return { l: cx - w / 2, t: cy - h / 2, r: cx + w / 2, b: cy + h / 2 };
 }
 $('pickGo').addEventListener('click', async () => {
   if (liftT) return; liftT = performance.now();
   $('pick').classList.remove('on'); $('card').classList.remove('on'); $('top').style.opacity = '0';
   store.solve(task.id); collect(task.id);
-  const held = await liftToCard('ticket', { from: '../img/t_ticket_final.png', rect: paintRect(), complete: null, hold: true });
+  const ur = await upright(paintRect());
+  const held = await liftToCard('ticket', { from: '../img/t_ticket_final.png', rect: ur, complete: null, hold: true, onShown: () => { window.__upEl?.remove(); } });
+  setTimeout(() => window.__upEl?.remove(), 400);
   ended = true;
   try { XR8.stop(); } catch {}
   try { XR8.clearCameraPipelineModules(); } catch {}
@@ -231,7 +248,7 @@ function boot() {
   const fail = (msg, why) => { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = T(msg) + (why ? `  (${why})` : ''); };
   const run = async () => {
     let data;
-    try { data = await Promise.all(['ticket', 'ticket_r90'].map((n) => fetch(`image-targets-ticket/${n}.json`, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('t' + r.status); return r.json(); }))); }
+    try { data = await Promise.all(Object.keys(TK).map((n) => fetch(`image-targets-ticket/${n}.json`, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('t' + r.status); return r.json(); }))); }
     catch (e) { fail('네트워크를 확인해 주세요', 'targets ' + (e?.message || '')); return; }
     try { if (!XR8.XrController && XR8.loadChunk) await XR8.loadChunk('slam'); } catch (e) { fail('카메라 엔진을 불러오지 못했습니다. 다시 시도해 주세요.', 'slam ' + (e?.message || e)); return; }
     try {

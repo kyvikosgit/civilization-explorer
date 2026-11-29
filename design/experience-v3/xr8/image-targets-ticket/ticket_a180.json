@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets-ticket/ticket_a180_luminance.jpg",
+  "metadata": null,
+  "name": "ticket_a180",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 960,
+    "height": 1280,
+    "isRotated": false,
+    "originalWidth": 960,
+    "originalHeight": 1280
+  },
+  "resources": {
+    "originalImage": "ticket_a180_original.jpg",
+    "croppedImage": "ticket_a180_cropped.jpg",
+    "thumbnailImage": "ticket_a180_thumbnail.jpg",
+    "luminanceImage": "ticket_a180_luminance.jpg"
+  },
+  "created": 1795937875000,
+  "updated": 1795937875000
+}

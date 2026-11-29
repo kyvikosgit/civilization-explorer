@@ -17,7 +17,7 @@ let stage = 'start', ended = false;
 
 // ── 거리에서: 칼럼으로
 // 11/18: 안내 그림은 글자 없는 빈 전단지 — 후보 전단지(오답 · 정답)를 미리 보여 주지 않는다
-const COACH = { img: V3 + 'img/coach_paper.svg', kind: 'paper' };
+const COACH = { img: V3 + 'img/fl_guerbois_real.jpg', kind: 'flyer' };   // 11/29 사용자: 실제 바티뇰파 전단지에 갖다 대는 그림
 const START = {
   coach: COACH,
   title: '모리스 칼럼의 전단지를 찾아 보세요',

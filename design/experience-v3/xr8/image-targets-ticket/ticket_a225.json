@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets-ticket/ticket_a225_luminance.jpg",
+  "metadata": null,
+  "name": "ticket_a225",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 960,
+    "height": 1280,
+    "isRotated": false,
+    "originalWidth": 960,
+    "originalHeight": 1280
+  },
+  "resources": {
+    "originalImage": "ticket_a225_original.jpg",
+    "croppedImage": "ticket_a225_cropped.jpg",
+    "thumbnailImage": "ticket_a225_thumbnail.jpg",
+    "luminanceImage": "ticket_a225_luminance.jpg"
+  },
+  "created": 1795937875014,
+  "updated": 1795937875014
+}
