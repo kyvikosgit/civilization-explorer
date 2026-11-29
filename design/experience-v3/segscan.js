@@ -64,7 +64,7 @@ const CSS = `
 .v3-seg .card.capf{left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 94px);max-width:none;display:block;text-align:center;padding:0;background:none;box-shadow:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
 .v3-seg .card.capf span{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:14px;background:rgba(20,16,13,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:rgba(255,247,234,.95);font-size:13.5px;font-weight:600}
 .v3-seg .card.capf span::before{content:'';width:7px;height:7px;border-radius:50%;background:#E9C77B}
-.v3-seg .sfocus{position:fixed;left:50%;top:46%;width:min(62vw,300px);aspect-ratio:1/1;transform:translate(-50%,-50%);z-index:4;pointer-events:none;transition:opacity .3s}
+.v3-seg .sfocus{position:fixed;left:50%;top:46%;width:min(58vw,260px);aspect-ratio:1/1;transform:translate(-50%,-50%);z-index:4;pointer-events:none;transition:opacity .3s}
 .v3-seg .sfocus.off{opacity:0}
 .v3-seg .sfocus i{position:absolute;width:22px;height:22px;border:2.5px solid rgba(255,247,234,.9);filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
 .v3-seg .sfocus i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:6px 0 0 0}.v3-seg .sfocus i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
