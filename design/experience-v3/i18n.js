@@ -34,12 +34,23 @@
     });
     pats.sort(function (a, b) { return b.w - a.w; });
     var SEPS = ['\n', ' · ', ' — ', ' / ', ' | ', ' → ', ', '];
+    var MULTI = Object.keys(D).filter(function (k) { return typeof D[k] === 'string' && D[k].indexOf('\n\n') >= 0; }).map(function (k) { return { k: k.replace(/\s+/g, ' ').trim(), p: D[k].split(/\n\s*\n/) }; });
     var cache = new Map();
     function tr(s, depth) {
       if (D[s] != null) return D[s];
       var c = s.replace(/\s+/g, ' ').trim();
       if (D[c] != null) return D[c];
       if (depth > 3) return s;
+      // 11/29 원고 일부(문단 앞 · 뒤)만 찍힌 글 — 여러 문단 원고 키의 앞이나 뒤와 같으면 그 번역의 같은 수 문단(완료 화면 본문이 제목 줄을 뺀 나머지라 한국어로 남던 것)
+      var cn = c.replace(/\s+/g, ' ').trim(), np = s.split(/\n\s*\n/).length;
+      if (cn.length > 12) for (var q = 0; q < MULTI.length; q++) {
+        var K = MULTI[q];
+        if (K.k.length > cn.length && (K.k.slice(-cn.length) === cn || K.k.slice(0, cn.length) === cn) && K.p.length > np) {
+          return K.k.slice(-cn.length) === cn ? K.p.slice(-np).join('\n\n') : K.p.slice(0, np).join('\n\n');
+        }
+      }
+      // 11/29 〈작품 제목〉 — 꺾쇠를 떼고 제목만 번역해 그 언어 꺾쇠로(완료 화면 '〈환영: 14세기의 전설〉 · …' 이 한국어로 남던 것)
+      var bq = c.match(/^〈([\s\S]+)〉$/); if (bq && D[bq[1]] != null) return (D['〈{0}〉'] || '〈{0}〉').replace('{0}', D[bq[1]]);
       // 틀: 잡힌 값에 한글이 있으면 그 값도 끝까지 번역돼야 맞는 틀로 본다
       for (var i = 0; i < pats.length; i++) {
         var m = c.match(pats[i].re);
@@ -64,7 +75,7 @@
     }
     window.M100_T = t;
     var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1 };
-    var ATTRS = ['placeholder', 'title', 'alt', 'aria-label'];
+    var ATTRS = ['placeholder', 'title', 'alt', 'aria-label', 'data-zone'];   // 11/29 data-zone = 체험 첫 화면 위 막대 제목(CSS content: attr) — 빠져 있어 한국어로 나오던 것
     function textNode(n) {
       var p = n.parentNode; if (!p || SKIP[p.nodeName]) return;
       var v = n.nodeValue; if (!v || !HANGUL.test(v)) return;
