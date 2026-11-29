@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
-<title>번역 · 잇다</title>
+<title>번역 · IT-TA</title>
 <!-- 11/29 만능 번역 AR 뷰어(사용자): 앱 언어가 한국어가 아닐 때 앱의 [번역] 단추로 열림 — 전시장 벽 해설판(한국어)을 비추면
      그 판 위에 같은 자리 · 같은 글 덩어리로 앱 언어(영 · 일 · 중) 번역문이 덮여 보임(8th Wall 이미지 타깃, 살롱 · 벽 AR 과 같은 엔진)
      판 목록 · 번역 = panels.js · 타깃 = image-targets-tr/<id>.json(tools/xr8/make_panel_targets.mjs) -->
@@ -143,7 +143,8 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
     } };
   }
   function boot() {
-    Promise.all(PANELS.map(function (P) { return fetch('image-targets-tr/' + P.id + '.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(P.id); return r.json(); }); })).then(function (data) {
+    Promise.all(PANELS.map(function (P) { return fetch('image-targets-tr/' + P.id + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); })).then(function (data) {
+      data = data.filter(Boolean);   /* 인식 그림이 아직 없는 판은 빼고 카메라는 켬 */
       var go = function () {
         XR8.XrController.configure({ imageTargetData: data, disableWorldTracking: true });
         XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(), XRExtras.FullWindowCanvas.pipelineModule(), statusModule(), trModule()]);
