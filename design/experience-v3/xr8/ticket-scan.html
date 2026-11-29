@@ -113,7 +113,10 @@ const task = ZONES.find((z) => z.id === 'industry').tasks[0];
 const SIZE = [1548, 844];
 // 11/29 사용자: 책상 앞 관람객 시선(비스듬 · 아무 방향)에서도 잡혀야 함 → 빨간 매트 위 표를 정면 2장 + 비스듬히(세로 0.7) 45도 간격 8장(tools/xr8/make_ticket_target.mjs, gen/tk_targets.json)
 //   타깃 그림(960×1280) 안에서 표 = 가운데 · 긴 변 L(그림 폭 비율) · deg 만큼 반시계 · 세로 f 로 눌림 → 오라 · 떠오르는 자리를 그 표에 맞춤(어느 쪽이 위인지도 이걸로 앎)
-const TK = {"ticket_a0f": [0, 1.0, 0.8958], "ticket_a90f": [90, 1.0, 0.8958], "ticket_a0": [0, 0.7, 0.8958], "ticket_a45": [45, 0.7, 0.8958], "ticket_a90": [90, 0.7, 0.8958], "ticket_a135": [135, 0.7, 0.8958], "ticket_a180": [180, 0.7, 0.8958], "ticket_a225": [225, 0.7, 0.8958], "ticket_a270": [270, 0.7, 0.8958], "ticket_a315": [315, 0.7, 0.8958]};
+// 11/29 밤 사용자: 책상 전체가 보이는 거리(서서 보는 자리)에서도 잡혀야 함 — 표만으로는 화면에 너무 작아 못 잡던 것
+//   → 표 둘레 실제 책상 장면(서류 · 장부 · 매트 · 징, 사용자 폰 화면 11/29) 타깃 2장(먼 · 중간, tools/xr8/make_ticket_scene.py) — 표 자리는 m(표 좌표 → 타깃 좌표 변환)
+//   책상 뒤 · 옆에서만 보이는 방향 2장(180 · 270)은 엔진 한도(10)로 뺌
+const TK = {"ticket_a0f": [0, 1.0, 0.8958333333333334], "ticket_a90f": [90, 1.0, 0.8958333333333334], "ticket_a0": [0, 0.7, 0.8958333333333334], "ticket_a45": [45, 0.7, 0.8958333333333334], "ticket_a90": [90, 0.7, 0.8958333333333334], "ticket_a135": [135, 0.7, 0.8958333333333334], "ticket_a225": [225, 0.7, 0.8958333333333334], "ticket_a315": [315, 0.7, 0.8958333333333334], "ticket_scene_far": [0, 1.0, 1.0, [-0.03968, -0.26347, 0.24008, 0.18175, -0.02329, -0.2377]], "ticket_scene_mid": [0, 1.0, 1.0, [-0.07576, -0.50299, 0.04924, 0.34697, -0.04446, 0.06136]]};
 
 function finish() {   // industry.js showResult 와 같은 완료 화면 — 체험 더보기는 사무실 화면에서(르아브르 노선 · 발권 연출)
   const [head, ...body] = String(task.successBody || '').split('\n\n');
@@ -195,12 +198,22 @@ function ticketModule() {
   };
 }
 function onImage(e) {
+  window.__tkLast = e.detail && e.detail.name;   /* 점검용 */
   if (ended || liftT) return;
   const d = e.detail, tk = TK[d.name]; if (!tk) return;
   auraG.position.copy(d.position); auraG.quaternion.copy(d.rotation);
   const s = d.scale * d.scaledWidth; auraG.scale.set(s, s, s);   // 타깃 그림 폭 = 1
-  sqG.scale.set(1, tk[1], 1); rotG.rotation.z = tk[0] * Math.PI / 180; const l = tk[2]; tkG.scale.set(l, l, l); auraG.visible = true; winSeen = performance.now();
+  sqG.scale.set(1, tk[1], 1); rotG.rotation.z = tk[0] * Math.PI / 180;
+  if (tk[3]) { const m = tk[3]; tkG.matrixAutoUpdate = false; tkG.matrix.set(m[0], m[1], 0, m[2], m[3], m[4], 0, m[5], 0, 0, 1, 0, 0, 0, 0, 1); tkG.matrixWorldNeedsUpdate = true; }   /* 책상 장면 타깃: 그 안의 표 자리 */
+  else { tkG.matrixAutoUpdate = true; const l = tk[2]; tkG.scale.set(l, l, l); }
+  if (tk[3] && !winT && !aimed()) { auraG.visible = false; return; }   /* 책상 장면은 잡혀도 표가 가운데 네모 근처에 올 때만 찾음 */
+  auraG.visible = true; winSeen = performance.now();
   if (!winT) win();
+}
+function aimed() {   // 표 가운데가 화면 가운데 네모(가이드)를 넉넉히 키운 범위 안인지
+  auraG.visible = true; auraG.updateMatrixWorld(true); V.set(0, 0, 0).applyMatrix4(tkG.matrixWorld).project(xs.camera);
+  const x = (V.x + 1) / 2 * innerWidth, y = (1 - V.y) / 2 * innerHeight, f = $('focus').getBoundingClientRect(), mx = f.width * 0.45, my = f.height * 0.45;
+  return x > f.left - mx && x < f.right + mx && y > f.top - my && y < f.bottom + my;
 }
 // 점검용(화면에 안 보임): 인식 없이 흐름만
 window.__ticketSim = (deg) => { if (auraG && deg != null) { auraG.visible = true; auraG.position.set(0, 3, -3); auraG.quaternion.identity(); auraG.scale.set(1, 1, 1); sqG.scale.set(1, 0.7, 1); rotG.rotation.z = deg * Math.PI / 180; tkG.scale.set(0.9, 0.9, 0.9); clearInterval(window.__poseKeep); window.__poseKeep = setInterval(() => { winSeen = performance.now(); }, 100); }  if (!winT) win(); clearInterval(window.__simKeep); window.__simKeep = setInterval(() => { winSeen = performance.now(); }, 100); setTimeout(() => $('pick').classList.add('on'), 650); };
@@ -262,7 +275,7 @@ function boot() {
   const fail = (msg, why) => { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = T(msg) + (why ? `  (${why})` : ''); };
   const run = async () => {
     let data;
-    try { data = await Promise.all(Object.keys(TK).map((n) => fetch(`image-targets-ticket/${n}.json`, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('t' + r.status); return r.json(); }))); }
+    try { const only = new URLSearchParams(location.search).get('tk'); data = await Promise.all(Object.keys(TK).filter((n) => !only || only.split(',').includes(n)).map((n) => fetch(`image-targets-ticket/${n}.json`, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('t' + r.status); return r.json(); }))); }
     catch (e) { fail('네트워크를 확인해 주세요', 'targets ' + (e?.message || '')); return; }
     try { if (!XR8.XrController && XR8.loadChunk) await XR8.loadChunk('slam'); } catch (e) { fail('카메라 엔진을 불러오지 못했습니다. 다시 시도해 주세요.', 'slam ' + (e?.message || e)); return; }
     try {

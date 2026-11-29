@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets-ticket/ticket_scene_far_luminance.jpg",
+  "metadata": null,
+  "name": "ticket_scene_far",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 960,
+    "height": 1280,
+    "isRotated": false,
+    "originalWidth": 960,
+    "originalHeight": 1280
+  },
+  "resources": {
+    "originalImage": "ticket_scene_far_original.jpg",
+    "croppedImage": "ticket_scene_far_cropped.jpg",
+    "thumbnailImage": "ticket_scene_far_thumbnail.jpg",
+    "luminanceImage": "ticket_scene_far_luminance.jpg"
+  },
+  "created": 1795957904599,
+  "updated": 1795957904599
+}
