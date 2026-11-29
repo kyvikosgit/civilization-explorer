@@ -73,7 +73,7 @@ window.M100_PANELS = [
 "fs": 38,
 "grow": 0,
 "ko": "1873년 5월 5일~6월 25일",
-"en": "May 5 – June 25, 1873",
+"en": "May 5 – June 25, 1873",
 "ja": "1873年5月5日～6月25日",
 "zh": "1873年5月5日至6月25日"
 },
@@ -387,7 +387,7 @@ window.M100_PANELS = [
 "align": "left",
 "ink": "#A7A19A",
 "fs": 68,
-"grow": 40,
+"grow": 23,
 "ko": [
 "“나는 인상주의자이며, 언제까지나 인상주의자로 남고 싶습니다. 그 말을 만든 건 나입니다. 적어도 내 그림 덕분에 그 평론이 화제가 되었으니까요. 그리고 보시다시피 성공을 거두었습니다.”"
 ],
@@ -420,7 +420,7 @@ window.M100_PANELS = [
 "fs": 42,
 "grow": 297,
 "ko": "- 1880년 6월 12일, 《라 비 모데른》 모네 인터뷰",
-"en": "- Monet, interview in La Vie moderne, June 12, 1880",
+"en": "- Monet, interview in La Vie moderne, June 12, 1880",
 "ja": "- 1880年6月12日、『ラ・ヴィ・モデルヌ』誌 モネへのインタビュー",
 "zh": "- 1880年6月12日，《现代生活》杂志莫奈访谈"
 }
@@ -579,7 +579,7 @@ window.M100_PANELS = [
 "그림의 대상은 부차적인 것이다.\n내가 그림으로 재현하려는 것은\n대상과 나 사이에 있는\n‘어떤 것’이다."
 ],
 "en": [
-"The subject of a painting is secondary.\nWhat I seek to render\nis the ‘something’\nbetween the subject and me."
+"The subject of a painting\nis secondary.\nWhat I seek to render\nis the ‘something’\nbetween the subject and me."
 ],
 "ja": [
 "絵の対象は二次的なものである。\n私が絵で再現しようとするのは、\n対象と私とのあいだにある\n「何か」である。"
@@ -741,7 +741,7 @@ window.M100_PANELS = [
 ],
 "en": [
 "In 1883, Monet moved to Giverny. There he made a garden as if he were painting a picture.",
-"Weighing the colors of flowers and when they bloom, he carefully decided what to plant where and which colors to set side by side. He dug a pond, planted water lilies and built a green Japanese bridge to shape his water garden. From the late 1890s he painted water lilies in earnest, leaving some 250 paintings of them.",
+"Weighing the colors of flowers and when they bloom, he carefully decided what to plant where and which colors to set side by side. He dug a pond, planted water lilies and built a green Japanese bridge to shape his water garden. From the late 1890s he painted water lilies in earnest, leaving some 250 paintings of them.",
 "The garden at Giverny was the landscape Monet painted to the very end of his life, and the one he gazed upon the longest."
 ],
 "ja": [
@@ -832,10 +832,10 @@ window.M100_PANELS = [
 {
 "kind": "label",
 "box": [
-470,
-598,
-610,
-648
+420,
+565,
+690,
+672
 ],
 "box0": [
 470,
@@ -855,10 +855,10 @@ window.M100_PANELS = [
 {
 "kind": "label",
 "box": [
-318,
-930,
-400,
-982
+300,
+830,
+428,
+1080
 ],
 "box0": [
 318,
@@ -878,10 +878,10 @@ window.M100_PANELS = [
 {
 "kind": "label",
 "box": [
-470,
-935,
-605,
-982
+472,
+860,
+598,
+1060
 ],
 "box0": [
 470,
@@ -901,10 +901,10 @@ window.M100_PANELS = [
 {
 "kind": "label",
 "box": [
-800,
-1216,
-935,
-1264
+640,
+1196,
+1240,
+1292
 ],
 "box0": [
 800,
@@ -924,10 +924,10 @@ window.M100_PANELS = [
 {
 "kind": "label",
 "box": [
-610,
-1354,
-925,
-1404
+430,
+1318,
+1040,
+1436
 ],
 "box0": [
 610,
@@ -947,10 +947,10 @@ window.M100_PANELS = [
 {
 "kind": "label",
 "box": [
-1065,
-1360,
-1198,
-1406
+1062,
+1320,
+1200,
+1440
 ],
 "box0": [
 1065,
@@ -1025,7 +1025,7 @@ window.M100_PANELS = [
 ],
 "en": [
 "In 1890, Monet became absorbed in the haystacks piled in the fields near his home at Giverny. Their color and shadows shifted with the sunlight, and the same view took on new forms with the weather and the seasons. The haystacks were not the protagonists of the paintings but supporting players that made the changes of light and air felt.",
-"In May 1891, fifteen paintings from the Haystacks series were shown at the Durand-Ruel gallery in Paris. The result was a triumph, with success among critics and in sales alike.",
+"In May 1891, fifteen paintings from the Haystacks series were shown at the Durand-Ruel gallery in Paris. The result was a triumph, with success among critics and in sales alike.",
 "Having secured his reputation with Haystacks, Monet went on to further series: poplars, Rouen Cathedral and water lilies."
 ],
 "ja": [
@@ -1232,7 +1232,7 @@ window.M100_PANELS = [
 ],
 "align": "center",
 "ink": "#F8F4B3",
-"fs": 29,
+"fs": 40,
 "grow": 681,
 "ko": [
 "살롱의 보수적인 미술 관습에 도전하며 동료들과 인상주의를 이끌었다.\n그림의 중심을 대상에서 그것을 바라보는 경험으로 옮기며 근대미술의 새로운 길을 열었다."
@@ -1319,7 +1319,7 @@ window.M100_PANELS = [
 ],
 "align": "center",
 "ink": "#FBF7B7",
-"fs": 38,
+"fs": 40,
 "grow": 700,
 "ko": [
 "동료들과 빈 분리파를 창립하고 새로운 예술을 소개하는 전시의 장을 열었다.\n인물과 상징, 장식적 무늬를 결합한 독자적인 화풍으로 빈의 근대미술을 이끌었다."
@@ -1406,7 +1406,7 @@ window.M100_PANELS = [
 ],
 "align": "center",
 "ink": "#F9F4B6",
-"fs": 37,
+"fs": 40,
 "grow": 731,
 "ko": [
 "간결하고 절제된 문장, 인물의 행동과 생생한 대화로 인간의 경험을 표현했다.\n많은 것을 설명하지 않고도 깊은 의미를 전달하는 문체로 현대 소설의 서술 방식에 큰 영향을 주었다."
@@ -1493,7 +1493,7 @@ window.M100_PANELS = [
 ],
 "align": "center",
 "ink": "#F9F5B4",
-"fs": 38,
+"fs": 40,
 "grow": 739,
 "ko": [
 "여성의 생활방식이 달라지는 시대에 편안한 소재와 움직이기 좋은 디자인으로 새로운 옷을 제안했다.\n간결함과 실용성을 우아함과 결합하며 현대 여성복의 새로운 기준을 세웠다."
@@ -1580,7 +1580,7 @@ window.M100_PANELS = [
 ],
 "align": "center",
 "ink": "#F8F2B3",
-"fs": 36,
+"fs": 40,
 "grow": 693,
 "ko": [
 "불협화음과 불규칙한 리듬으로 당시 청중에게 낯선 음악을 선보이며 익숙한 음악의 질서를 흔들었다.\n이후에도 작곡 방식을 거듭 바꾸며 20세기 음악의 표현 범위를 넓혔다."
@@ -1667,7 +1667,7 @@ window.M100_PANELS = [
 ],
 "align": "center",
 "ink": "#F4EEB0",
-"fs": 32,
+"fs": 40,
 "grow": 726,
 "ko": [
 "사진이 현실을 기록하는 도구였던 시대에, 인화지 위에 사물을 놓고 빛을 비추어 사진기 없이 이미지를 만들었다.\n현실을 담던 사진으로 상상과 추상을 표현하며, 사진 예술의 영역을 넓혔다."
@@ -1754,7 +1754,7 @@ window.M100_PANELS = [
 ],
 "align": "center",
 "ink": "#F6F1B3",
-"fs": 45,
+"fs": 40,
 "grow": 702,
 "ko": [
 "수신기에 지나지 않던 텔레비전을 예술의 재료로 삼아 비디오아트를 개척했다.\n위성 생중계로 여러 도시의 예술가들을 연결하며, 기술이 예술과 사람들의 소통을 바꿀 가능성을 보여 주었다."

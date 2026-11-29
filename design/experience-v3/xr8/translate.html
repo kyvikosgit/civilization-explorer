@@ -64,23 +64,64 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 
   var PANELS = window.M100_PANELS || [], FONT_FAM = "-apple-system, 'Helvetica Neue', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'PingFang SC', 'Noto Sans CJK SC', sans-serif";
   var CJK = L === 'ja' || L === 'zh';
-  var NOHEAD = /^[、。，．！？：；」』）)\]”’》〉…・]$/, NOTAIL = /^[「『（(\[“‘《〈]$/;
-  // ── 글 줄바꿈(영어 = 낱말, 일 · 중 = 글자 — 줄 머리에 오면 안 되는 문장부호 · 줄 끝에 남으면 안 되는 여는 괄호는 옆 글자와 붙임)
-  function wrap(ctx, text, maxW) {
+  var NOHEAD = /^[、。，．！？：；」』）)\]”’》〉…・ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー々]/, NOTAIL = /[「『（(\[“‘《〈]$/;
+  // CJK 줄바꿈 단위: 라틴 · 숫자 덩어리(1873年 의 1873, Café 등) · 가타카나 낱말(ジヴェルニー)은 쪼개지 않음, 나머지는 한 글자씩
+  var CJKU = /[A-Za-z0-9À-ɏ.,'’\-–:\/%&]+|[゠-ヿー＝]{1,12}|[\s\S]/gu, NUMU = /^[万億亿千百年月日点幅回歳号円元]/;
+  // ── 글 줄바꿈(영어 = 낱말, 일 · 중 = 위 단위 — 줄 머리 문장부호 · 작은 가나는 앞 줄에 붙이고, 여는 괄호는 다음 줄로)
+  function wrap(ctx, text, maxW, soft) {
     var out = [];
     text.split('\n').forEach(function (para) {
       var cur = '';
-      var units = CJK ? Array.from(para) : para.split(' ');
+      var units = CJK ? (para.match(CJKU) || []) : para.split(' ');
       units.forEach(function (u) {
         var t = cur ? (CJK ? cur + u : cur + ' ' + u) : u;
         if (ctx.measureText(t).width <= maxW || !cur) { cur = t; return; }
         if (CJK && NOHEAD.test(u)) { cur = t; return; }
-        if (CJK && NOTAIL.test(cur.slice(-1))) { out.push(cur.slice(0, -1)); cur = cur.slice(-1) + u; return; }
+        if (CJK && NUMU.test(u) && /[0-9]$/.test(cur)) { cur = t; return; }   /* 1億1,075 / 万ドル 처럼 숫자와 단위가 갈리지 않게 */
+        if (CJK && soft) { var cut = Math.max(cur.lastIndexOf(' '), cur.lastIndexOf('、'), cur.lastIndexOf('，'), cur.lastIndexOf('。')); if (cut > cur.length * (soft === 2 ? 0.3 : 0.5)) { out.push(cur.slice(0, cut + 1).trim()); cur = cur.slice(cut + 1) + u; return; } }   /* 출처 · 표지 글은 띄어쓰기 · 쉼표 자리에서 */
+        if (CJK && NOTAIL.test(cur)) { var k = cur.slice(-1); out.push(cur.slice(0, -1)); cur = k + u; return; }
         out.push(cur); cur = u;
       });
       out.push(cur);
     });
     return out;
+  }
+  // 11/29 밤 사용자(줄바꿈 전수 점검): 마지막 줄에 한 낱말 · 한두 글자만 남지 않게 — 줄 수는 그대로 두고 폭을 줄여 앞 줄에서 끌어옴
+  //   full(가운데 정렬 · 인용) = 줄 길이를 고르게
+  function balance(ctx, text, bw, full, soft) {
+    var L0 = wrap(ctx, text, bw, soft), n = L0.length; if (n < 2) return L0;
+    var last = ctx.measureText(L0[n - 1]).width; if (!full && last >= bw * 0.3) return L0;
+    if (!full) {   // 왼쪽 정렬 본문: 문단 폭은 최대한 그대로 — 마지막 줄이 폭의 30% 이상이 되는 가장 넓은 폭
+      for (var w = bw * 0.985; w >= bw * 0.72; w -= bw * 0.015) { var L1 = wrap(ctx, text, w, soft); if (L1.length === n && ctx.measureText(L1[n - 1]).width >= w * 0.3) return L1; }
+      return L0;
+    }
+    var lo = bw * 0.45, hi = bw, best = L0;
+    for (var it = 0; it < 12; it++) { var mid = (lo + hi) / 2, L = wrap(ctx, text, mid, soft); if (L.length <= n) { hi = mid; best = L; } else lo = mid; }
+    return best;
+  }
+  // 원고 줄(\n)이 칸에 다 들어가면 그 줄 그대로, 하나라도 넘치면 원고 줄을 이어 붙여 고르게 다시 나눔(원고 줄 + 덧줄이 섞여 '…ので / ある。'처럼 끊기던 것)
+  // 일 · 중 가운데 정렬 글: 구절(쉼표 · 마침표까지) 단위로 채워 꺾음 — 구절 하나가 칸보다 길 때만 그 안에서 글자 단위('経験へ / と移し' · '时 / 代' 처럼 갈리던 것)
+  function clausePack(ctx, text, bw) {
+    var cls = text.match(/[^、，。；！？]+[、，。；！？」』”’）)]*|[、，。；！？]+/g) || [text], out = [], cur = '';
+    cls.forEach(function (cl) {
+      if (ctx.measureText(cur + cl).width <= bw) { cur += cl; return; }
+      if (cur && ctx.measureText(cur).width < bw * 0.4) { cl = cur + cl; cur = ''; }   /* 앞 구절이 짧으면('2019年、' 한 줄) 다음 구절과 함께 나눔 */
+      if (cur) out.push(cur);
+      if (ctx.measureText(cl).width <= bw) { cur = cl; return; }
+      var w = balance(ctx, cl, bw, true); out = out.concat(w.slice(0, -1)); cur = w[w.length - 1];
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  //   원고 줄이 여럿이면(인용 등 구절 단위) 이어 붙이지 않고 그 줄 그대로 — 넘치는 줄만 그 안에서 나눔(이어 붙이면 '之/间' · 'of a / painting' 처럼 갈리던 것)
+  function layPara(ctx, p, bw, full, soft) {
+    var ex = p.split('\n');
+    if (ex.every(function (t) { return ctx.measureText(t).width <= bw; })) return ex;
+    if (CJK && full) { var oc = []; ex.forEach(function (t) { oc = oc.concat(clausePack(ctx, t, bw)); }); return oc; }
+    if (ex.length > 1) {   // 원고 줄(구절)마다 따로 — 영어는 앞에서부터 채우고(구절 끝에서 꺾임) 한 낱말만 남으면 고르게
+      var o = []; ex.forEach(function (t) { var w0 = CJK ? balance(ctx, t, bw, full, soft) : wrap(ctx, t, bw); if (!CJK && w0.length > 1 && w0[w0.length - 1].split(' ').length < 2) w0 = balance(ctx, t, bw, true); o = o.concat(w0); }); return o;
+    }
+    return balance(ctx, ex.join(CJK ? '' : ' '), bw, full, soft);
   }
   var TIGHT = { p_salon_frame: 1, p_notice: 1, p_giverny_map: 1 };   // 글줄 사이가 좁은 판(액자 · 지도 · 표) — 덮개 여백을 줄여 옆 글 · 선을 안 가림
   var lumHex = function (h) { h = h || '#000000'; return (0.299 * parseInt(h.slice(1, 3), 16) + 0.587 * parseInt(h.slice(3, 5), 16) + 0.114 * parseInt(h.slice(5, 7), 16)) / 255; };
@@ -102,18 +143,26 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
         var W8 = b.kind === 'title' || b.kind === 'sub' ? 800 : b.kind === 'label' || b.kind === 'quote' ? 600 : 500, LS = b.kind === 'title' ? 1.22 : b.kind === 'quote' ? 1.6 : P.id === 'p_notice' ? 1.36 : 1.55;
         var f0 = Math.round((b.fs || 30) * s / (CJK ? 0.84 : 0.72)) * (b.kind === 'title' || b.kind === 'sub' ? 1 : 1.08), lines = [], fsz = f0, lw = 0;
         // 11/29 밤 사용자(중국어 살롱 제목이 '权威/评判/美'로 꺾임): 제목 · 이름 · 표지 글은 원고의 줄 그대로 — 칸에 안 맞으면 줄을 더 꺾지 않고 글자를 줄임
-        var keep = b.kind === 'title' || b.kind === 'sub' || b.kind === 'label';
-        for (fsz = f0; fsz > 9; fsz -= 1) {
+        var keep = b.kind === 'title' || b.kind === 'sub' || (b.kind === 'label' && (P.id !== 'p_giverny_map' || CJK)), full = b.align !== 'left' || b.kind === 'quote';   // 표지 글(지도 · 액자)은 칸이 좁으면 두 줄로 나눠 크게
+        // 원고 줄 그대로 먼저(조금 작아져도): 출처 한 줄 · 일 · 중 구절 단위 인용(줄이 여럿) — 글자 단위로 다시 나누면 '二次 / 的なもの' 처럼 낱말이 갈리던 것
+        var multi = b.kind === 'quote' && paras.some(function (p) { return p.indexOf('\n') >= 0; }),   /* 본문은 아님(인물판 중국어 본문이 한 줄로 아주 작아지던 것) */ strictMin = b.kind === 'source' ? 0.75 : multi ? (CJK ? 0.55 : 0.5) : 0, soft = (CJK && full && b.kind !== 'title') ? 2 : (b.kind === 'source' || b.kind === 'label');   /* 일 · 중 가운데 정렬 글은 쉼표 · 마침표 자리를 더 넓게 찾아 꺾음('生き生 / きとした' 처럼 낱말이 갈리던 것) */
+        var fitsNow = function () { lw = Math.max.apply(null, lines.map(function (t) { return ctx.measureText(t).width; })); return lines.length * fsz * LS - fsz * (LS - 1) <= bh * 1.0 && lw <= bw * 1.02; };
+        var done = false;
+        if (strictMin && !keep) for (fsz = f0; fsz >= f0 * strictMin; fsz -= 1) {
           ctx.font = W8 + ' ' + fsz + 'px ' + FONT_FAM; lines = [];
-          paras.forEach(function (p, i) { if (i) lines.push(''); lines = lines.concat(keep ? p.split('\n') : wrap(ctx, p, bw)); });
-          lw = Math.max.apply(null, lines.map(function (t) { return ctx.measureText(t).width; }));
-          if (lines.length * fsz * LS - fsz * (LS - 1) <= bh * 1.06 && lw <= bw * 1.02) break;
+          paras.forEach(function (p, i) { if (i) lines.push(''); lines = lines.concat(p.split('\n')); });
+          if (fitsNow()) { done = true; break; }
+        }
+        if (!done) for (fsz = f0; fsz > 9; fsz -= 1) {
+          ctx.font = W8 + ' ' + fsz + 'px ' + FONT_FAM; lines = [];
+          paras.forEach(function (p, i) { if (i) lines.push(''); lines = lines.concat(keep ? p.split('\n') : layPara(ctx, p, bw, full, soft)); });
+          if (fitsNow()) break;
         }
         var th = lines.length * fsz * LS - fsz * (LS - 1), top = b.align === 'center' ? y0 + Math.max(0, (bh - th) / 2) : y0;
         ctx.textAlign = b.align || 'left'; var tx0 = b.align === 'center' ? (x0 + x1) / 2 : b.align === 'right' ? x1 : x0;
         lines.forEach(function (t, i) { if (t) ctx.fillText(t, tx0, top + fsz * 0.88 + i * fsz * LS); });
-        ctx.textAlign = 'left';
-        var lx = b.align === 'center' ? tx0 - lw / 2 : b.align === 'right' ? tx0 - lw : tx0, tp = fsz * 0.45 + (TIGHT[P.id] ? 4 : 36) * s;   // 번역 글 자리(판 화소)
+        ctx.textAlign = 'left'; (P._lay = P._lay || []).push({ kind: b.kind, lines: lines, fsz: fsz, f0: f0 });   /* 점검용 */
+        var lx = b.align === 'center' ? tx0 - lw / 2 : b.align === 'right' ? tx0 - lw : tx0, tp = TIGHT[P.id] ? fsz * 0.2 + 4 * s : fsz * 0.45 + 36 * s;   // 번역 글 자리(판 화소)
         fr = [Math.min(fr[0], (lx - tp) / s), Math.min(fr[1], (top - tp) / s), Math.max(fr[2], (lx + lw + tp) / s), Math.max(fr[3], (top + th + tp) / s)];
       }
       fr = [Math.max(0, fr[0]), Math.max(0, fr[1]), Math.min(P.size[0], fr[2]), Math.min(P.size[1], fr[3])];
@@ -135,6 +184,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
     F.U = U; F.got = false; return m;
   }
 
+  window.__trTex = function (id) { var P = PANELS.filter(function (x) { return x.id === id; })[0]; P._lay = []; var t = makeTex(P); return { img: t.image.toDataURL('image/png'), fills: P._fills, lay: P._lay, h: t.image.height }; };   /* 점검용(카메라 없이 판 번역 그림) */
   var faces = {}, seen = {}, showT = true, xs = null;
   $('orig').addEventListener('click', function () { showT = !showT; $('orig').textContent = showT ? U.orig : U.show; });
   function trModule() {
