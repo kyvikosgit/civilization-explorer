@@ -170,6 +170,7 @@ export function showComplete(zoneId, { item, title = '', body = '', note = '', m
   if (cc && item) item = { ...item, contain: false };
   // 11/26 클라이언트 완료 문구: 제목 = successTitle, 기존 해설(제목 · 본문)은 그 아래 그대로, 맨 아래 = successGuide(다음 이동 안내)
   const ct = slot >= 0 ? findTask(COLLECT_IDS[slot])?.task : null;
+  note = '';   /* 11/30 사용자: 맺음 문구(그럴듯한 한두 줄)는 어느 완료 화면에서도 안 씀 */
   let guide = '';
   if (ct?.doneTitle) { title = ct.doneTitle; body = ct.doneBody || ''; note = ''; guide = ct.successGuide || ''; }   /* 11/30 사용자: 이동 안내는 '다음 구역으로 이동해 주세요'로 통일(시민사회만 대화 안내 추가) */   /* 11/30 사용자: 완료 화면 = 새 원고(제목 + 본문) · 맺음줄 영역 없앰 */
   else if (ct?.successTitle) { body = (body || '').trim(); title = ct.successTitle; guide = ct.successGuide || ''; }   /* 11/30 점검: 예전 제목(작품명 · 작가 · 연도)이 본문 첫 줄로 다시 붙어 위 이름 · 설명 줄과 같은 말이 두 번 나오던 것 */

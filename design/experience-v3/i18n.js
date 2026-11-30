@@ -15,8 +15,13 @@
   window.M100_LANG = L;
   document.documentElement.lang = L;
   if (L === 'ko') return;
-  if (L === 'ja' || L === 'zh') {
+  if (L === 'zh') {
     document.write('<style>*{word-break:normal!important;line-break:auto!important}</style>');
+  }
+  // 11/30 사용자: 일본어가 낱말 가운데서 끊김('カ/メラ', 'メ/ルソン', 'くださ/い') — 라이브러리 없이: 낱말 덩어리 사이(조사 · 어미 같은 히라가나 뒤에 한자 · 가타카나 · 숫자가 올 때, 문장부호 뒤)에만
+  //   보이지 않는 줄바꿈 자리(U+200B)를 넣고 그 밖에서는 끊지 않게(keep-all). 한 덩어리가 칸보다 길 때만 아무 데서나(overflow-wrap)
+  if (L === 'ja') {
+    document.write('<style>*{word-break:keep-all!important;overflow-wrap:anywhere!important;line-break:strict!important}</style>');
   }
   var me = document.currentScript && document.currentScript.src;
   var dir = me ? me.slice(0, me.lastIndexOf('/') + 1) : '';
@@ -69,9 +74,14 @@
       var h = cache.get(s); if (h !== undefined) return h;
       var m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
       var core = tr(m[2], 0);
+      if (L === 'ja' && core !== m[2]) core = jaBreaks(core);
       var r = core === m[2] ? s : m[1] + core + m[3];
       cache.set(s, r);
       return r;
+    }
+    function jaBreaks(x) {
+      return x.replace(/([\u3041-\u3049\u304B-\u3053\u3055-\u3096])(?=[\u4E00-\u9FFF\u3005\u30A1-\u30FA\u30FC\uFF10-\uFF19A-Za-z0-9\u300C\u300E\uFF08(\u3008\u300A])/g, '$1\u200B')
+        .replace(/([\u3001\u3002\uFF01\uFF1F\u300D\u300F\uFF09\u3009\u300B\u30FB])(?=[^\s\u3001\u3002\uFF01\uFF1F\u300D\u300F\uFF09\u3009\u300B\u200B])/g, '$1\u200B');
     }
     window.M100_T = t;
     var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1 };

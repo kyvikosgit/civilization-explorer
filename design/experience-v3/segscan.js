@@ -374,7 +374,12 @@ export function openSegScan(o) {
       const gy = rx.createLinearGradient(0, 0, 0, rh); gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(f / rh, '#000'); gy.addColorStop(1 - f / rh, '#000'); gy.addColorStop(1, 'rgba(0,0,0,0)');
       rx.fillStyle = gy; rx.fillRect(0, 0, rw, rh);
       let soft = url; try { soft = rc.toDataURL('image/png'); } catch {}
-      o.onFound?.(soft, { l: bx, t: by, r: bx1, b: by1 }, teardown);
+      // 11/30 사용자: 기차표처럼 — 화면 속 물건 자리 · 기울기 · 크기(실루엣의 중심 · 주축 · 넓이)를 넘겨 깨끗한 수집품 그림이 그 자리에서 바로 서며 떠오르게
+      let m0 = 0, mx = 0, my = 0, mxx = 0, myy = 0, mxy = 0;
+      for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { if (al[(g.y + y) * S + g.x + x] < 0.5) continue; const X = (g.x + x - g.px) / g.k, Y = (g.y + y - g.py) / g.k; m0++; mx += X; my += Y; mxx += X * X; myy += Y * Y; mxy += X * Y; }
+      let pose = null;
+      if (m0 > 20) { mx /= m0; my /= m0; const cxx = mxx / m0 - mx * mx, cyy = myy / m0 - my * my, cxy = mxy / m0 - mx * my; pose = { cx: mx, cy: my, ang: 0.5 * Math.atan2(2 * cxy, cxx - cyy) * 180 / Math.PI, area: m0 / (g.k * g.k) }; }
+      o.onFound?.(soft, { l: bx, t: by, r: bx1, b: by1 }, teardown, pose);
       return;
     }
     const img = document.createElement('img'); img.className = 'cut'; img.alt = '';

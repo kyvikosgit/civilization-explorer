@@ -36,7 +36,7 @@ body:not(.walked) #mv{opacity:0!important;pointer-events:none}
 #scCover.off{opacity:0;pointer-events:none}
 
 /* 11/24: 역할 줄 간격 통일(눈썹 → 제목 4px · 제목 → 설명 12px, 다른 체험과 같게) */
-.role-head h1{margin-top:0!important;font-family:Freesentation,-apple-system,sans-serif!important;font-weight:700!important;font-size:24px!important;line-height:1.38!important;letter-spacing:-.01em!important}   /* 11/29 다른 구역과 같은 제목 */
-.role-head p{margin-top:12px!important}
+.role-head h1{margin-top:0!important;font-family:Freesentation,-apple-system,sans-serif!important;font-weight:700!important;font-size:24px!important;line-height:1.32!important;letter-spacing:-.01em!important}   /* 11/29 다른 구역과 같은 제목 */
+.role-head p{margin-top:6px!important;line-height:1.5!important}   /* 11/30 다른 구역과 같은 간격 */
 /* 11/24 위 제목 영역 그늘(다른 체험과 같게) — 맨 위에서 아래로 옅어짐 */
 .role-head { background: linear-gradient(180deg, rgba(12,8,6,.9) 0%, rgba(12,8,6,.8) 50%, rgba(12,8,6,.45) 75%, rgba(12,8,6,0) 100%); padding-bottom: 56px !important; }

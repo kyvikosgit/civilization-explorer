@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#16110c">
-<title>C-4 · 나의 초상 사진</title>
+<script src="i18n.js"></script>   <!-- 11/30 점검: QR 사진 화면에 번역이 없던 것 -->
+<title>나의 초상 사진</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Freesentation/Freesentation.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
@@ -54,7 +55,7 @@ function onImg(p) {
   try { localStorage.setItem('m100v3_nadar', JSON.stringify({ id, img: got, at: Date.now() })); } catch {}
   navigator.vibrate?.(16);
   // 11/18: 사진은 서버 저장소에 올라가고 일정 기간 뒤 자동으로 지워진다 — '이 폰에만 남는다'는 사실이 아니었다. 나다르가 35번지를 쓴 것은 1860년대~1872년
-  showComplete('nadar', { item: { name: '나다르 사진관의 내 초상', sub: '1860년대 파리 · 카퓌신 대로 35번지 나다르 사진관', img: got, contain: true }, body: '사진은 일정 기간이 지나면 자동으로 지워집니다. 아래 단추로 폰 사진첩에 저장해 두세요.', note: '1874년 봄, 나다르가 떠난 이 사진관에서\n첫 인상주의 전시가 열렸다.', more: () => { location.href = 'nadar.html?more'; } });
+  showComplete('nadar', { item: { name: '나다르 사진관의 내 초상', sub: '1860년대 파리 · 카퓌신 대로 35번지 나다르 사진관', img: got, contain: true }, body: '사진은 일정 기간이 지나면 자동으로 지워집니다. 아래 단추로 폰 사진첩에 저장해 두세요.', more: () => { location.href = 'nadar.html?more'; } });
   // 공통 화면 위에 '폰에 사진 저장'을 올린다
   setTimeout(() => { const t = document.querySelector('.v3-done .d-txt'); const dl = $('dl'); if (t && dl) { dl.classList.add('in-done'); t.appendChild(dl); } }, 50);
 }

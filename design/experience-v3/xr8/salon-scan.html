@@ -91,8 +91,9 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 .cap{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 94px);z-index:7;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
 .cap.on{opacity:1}
 .cap span{display:inline-block;max-width:100%;box-sizing:border-box;padding:6px 12px;border-radius:14px;background:rgba(20,16,13,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:rgba(255,247,234,.92);font-size:13px;font-weight:500;line-height:1.4;white-space:normal;text-wrap:balance}   /* 11/30 점검: 영어에서 한 줄 고정 말줄임으로 연도가 잘리던 것 → 두 줄 허용 */
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-6px);z-index:8;padding:9px 16px;border-radius:18px;background:rgba(20,16,13,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:14.5px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.toast{position:fixed;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 94px);transform:translate(-50%,6px);width:max-content;max-width:calc(100% - 32px);text-align:center;z-index:8;padding:9px 16px;border-radius:18px;background:rgba(20,16,13,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:14.5px;font-weight:600;white-space:normal;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+body.wrongmsg .cap{opacity:0!important}   /* 11/30 사용자: 오답 안내가 위에 떠 시선이 갈림 — 아래 그림 정보 자리에서 그 줄을 잠깐 바꿔 보여 줌 */
 .pick button{width:100%;max-width:400px;box-sizing:border-box;min-height:56px;border:0;border-radius:12px;background:#F2EDE2;color:#141210;font:700 17px Freesentation,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 </style>
 </head>
@@ -303,7 +304,7 @@ function paintRect() {   // 정답 그림(액자 안 그림)의 화면 자리 �
   return r.r - r.l > 30 && r.b - r.t > 30 && r.r > 0 && r.l < innerWidth ? r : null;
 }
 let toastT = 0;
-function toast(msg) { const t = $('toast'); t.textContent = T(msg); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+function toast(msg) { const t = $('toast'); t.textContent = T(msg); t.classList.add('on'); document.body.classList.add('wrongmsg'); clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('on'); document.body.classList.remove('wrongmsg'); }, 2200); }
 $('pickGo').addEventListener('click', async () => {
   if (liftT) return;
   if (curI !== WIN) { navigator.vibrate?.([10, 40, 10]); toast('이 그림은 당시 수상작이 아닙니다'); return; }   // 11/29 오답 선택 = 아니라고만

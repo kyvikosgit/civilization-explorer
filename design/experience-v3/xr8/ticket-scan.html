@@ -151,8 +151,8 @@ function auraMesh(pw, ph) {
         /* 11/29 사용자: 안쪽 경계가 직선 — 경계를 노이즈로 흔들고(wob) 표 안쪽으로도 같은 빛이 이어져 스며듦(물감 오라처럼) */
         float wob = (fbm(p * 7.0 + vec2(t * 0.4, -t * 0.3)) - 0.5) * 0.08;
         float dw = d + wob, o = max(dw, 0.0), ii = max(-dw, 0.0);
-        float core = exp(-o * 7.5) * exp(-ii * 10.0);
-        float haze = exp(-o * 2.7) * (0.35 + 0.65 * smoothstep(0.3, 0.85, n * 0.7 + n2 * 0.5)) * (1.0 - smoothstep(0.52, 0.69, o)) * exp(-ii * 16.0);
+        float core = exp(-o * 7.5) * exp(-ii * 26.0);   /* 11/30 점검: 안쪽으로 번지는 빛이 표를 하얗게 덮어 무엇을 찾았는지 안 보이던 것 — 안쪽은 가장자리만 살짝 */
+        float haze = exp(-o * 2.7) * (0.35 + 0.65 * smoothstep(0.3, 0.85, n * 0.7 + n2 * 0.5)) * (1.0 - smoothstep(0.52, 0.69, o)) * exp(-ii * 40.0);
         float a = clamp(core * 0.95 + haze * 0.7, 0.0, 1.0) * op;
         vec3 col = mix(vec3(1.0, 0.86, 0.55), vec3(1.0, 0.98, 0.9), core);
         gl_FragColor = vec4(col * a, a);
@@ -186,7 +186,7 @@ function ticketModule() {
       aura.material.uniforms.op.value = auraK * auraK * (3 - 2 * auraK);
       if (!vis && auraK < 0.02) auraG.visible = false;
       if (winT && !liftT) {
-        $('pick').classList.toggle('on', !!vis && now - winT > 600);
+        $('pick').classList.toggle('on', !!vis && now - winT > 200);   /* 11/30 점검: 찾은 뒤 0.6초 동안 아래가 비어 있던 것 */
         if (vis && !$('card').classList.contains('on')) showCard(); else if (!vis && $('card').classList.contains('on')) { $('card').classList.remove('on'); $('hint').hidden = false; }
       }
     },

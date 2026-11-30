@@ -192,7 +192,10 @@ async function lift() {
   if (liftT) return; liftT = performance.now(); document.body.classList.add('lifting');
   $('top').style.opacity = '0';
   // 떠올라 가운데까지는 이 화면에서, 카드로 들어가는 건 엔진 없이 새로 연 화면에서(살롱과 같음)
-  const held = await liftToCard('sunrise', { from: '../img/sunrise_print.jpg',   /* 11/28 현장 인쇄 색 */ rect: paintRect(), complete: null, hold: true });
+  // 11/30 사용자: 그림이 이어서 떠오르지 않고 몇 장이 다시 떠서 들어가는 느낌 — 처음부터 수집품 그림(액자 포함 lift_sunrise) 한 장으로: 그림 자리에 액자 두께만큼 넓혀 겹친 뒤 그 한 장이 그대로 떠올라 카드로(다른 그림으로 바뀌는 단계 없앰)
+  const pr = paintRect(); let rr = pr;
+  if (pr) { const W0 = (pr.r - pr.l) / (1 - 2 * 0.0322), H0 = (pr.b - pr.t) / (1 - 2 * 0.0408), cx = (pr.l + pr.r) / 2, cy = (pr.t + pr.b) / 2; rr = { l: cx - W0 / 2, r: cx + W0 / 2, t: cy - H0 / 2, b: cy + H0 / 2 }; }
+  const held = await liftToCard('sunrise', { from: new URL('../img/lift_sunrise.webp', location.href).href, rect: rr, complete: null, hold: true });
   // 11/28 페이지를 새로 열지 않고 이 화면에서 엔진만 끄고 이어 감(새로 열 때 한 프레임 비어 깜빡이던 것)
   ended = true;
   try { XR8.stop(); } catch {}

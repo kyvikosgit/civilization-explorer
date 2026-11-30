@@ -32,7 +32,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
   background:linear-gradient(180deg,rgba(242,239,231,0),rgba(242,239,231,.92) 22%,var(--bg))}
 .lg{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s}
 .lg i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-style:normal;font-family:Paperlogy,Freesentation,sans-serif;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
-.lg b{font-weight:600;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg b{font-weight:600;font-size:14px;line-height:1.25;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}   /* 11/30 점검: 영어 이름이 …으로 잘리던 것 — 두 줄 허용 */
 .lg.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
 
 /* 3D 위 글자: 구역 번호 · 시설 */
@@ -48,6 +48,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 @media (max-width:360px){.tab span{font-size:11px}.lg b{font-size:13px}}
 
 .pin{z-index:2}
+.pin.left{flex-direction:row-reverse;transform:translate(calc(-100% + 15px),-50%)}
 /* 미리보기 그림 찍을 때(?shot) — 글자 단추 숨김 */
 body.shot .mhead,body.shot .reset,body.shot .legend,body.shot .hint,body.shot .poi,body.shot .pin b{display:none}
 

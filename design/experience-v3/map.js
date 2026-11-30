@@ -12,15 +12,15 @@ const TXT = {
     p: { entrance: '입구', exit: '출구', ticket: '티켓·안내', wc_f: '여자 화장실', wc_m: '남자 화장실', escalator: '에스컬레이터', elevator: '엘리베이터', stairs: '비상구', shop: '아트숍' } },
   en: { title: 'Floor map', hall1n: '4F', hall1s: 'Floor of Understanding', hall2n: '3F', hall2s: 'Floor of Experience', top: 'Top view', d3: '3D view', hint: 'Drag to rotate, pinch to zoom', reset: 'Reset view',
     booth: { c1: 'Civil Society · Café', c2: 'Industrial Revolution · Office', c3: "Painter's Atelier · Étretat", c4: 'Nadar Studio' },
-    z: { hall1: ['Salon', 'Corridor of Change', 'Impressionist Exhibition', 'Media Exhibition'], hall2: ['Monet Series', 'Giverny', 'Haystacks', 'Lineage of Senses'] },
+    z: { hall1: ['The Académie Salon', 'Corridor of Change', 'The Impressionist Exhibition', 'Main Media Hall'], hall2: ['Monet Gallery', 'Giverny', 'Haystacks', 'Lineage of Senses'] },
     p: { entrance: 'Entrance', exit: 'Exit', ticket: 'Tickets & Info', wc_f: 'Women', wc_m: 'Men', escalator: 'Escalator', elevator: 'Elevator', stairs: 'Emergency exit', shop: 'Art shop' } },
   ja: { title: '館内マップ', hall1n: '4階', hall1s: '理解のフロア', hall2n: '3階', hall2s: '体験のフロア', top: '真上から', d3: '立体で見る', hint: 'ドラッグで回転、ピンチで拡大できます', reset: '元に戻す',
     booth: { c1: '市民社会・カフェ', c2: '産業革命・実業家の部屋', c3: '画家のアトリエ・エトルタ', c4: 'ナダール写真館' },
-    z: { hall1: ['サロン', '変化の回廊', '印象派展', 'メディア展示'], hall2: ['モネの連作', 'ジヴェルニー', '積みわら', '感覚の系譜'] },
+    z: { hall1: ['アカデミー・サロン', '変化の回廊', '印象派展', 'メインメディア館'], hall2: ['モネ展示室', 'ジヴェルニー', '積みわら', '感覚の系譜'] },
     p: { entrance: '入口', exit: '出口', ticket: 'チケット・案内', wc_f: '女性トイレ', wc_m: '男性トイレ', escalator: 'エスカレーター', elevator: 'エレベーター', stairs: '非常口', shop: 'アートショップ' } },
   zh: { title: '馆内地图', hall1n: '4楼', hall1s: '理解之层', hall2n: '3楼', hall2s: '体验之层', top: '俯视', d3: '立体视图', hint: '拖动旋转，双指缩放', reset: '恢复视角',
     booth: { c1: '市民社会·咖啡馆', c2: '工业革命·商人的房间', c3: '画家工作室·埃特尔塔', c4: '纳达尔照相馆' },
-    z: { hall1: ['沙龙', '变革长廊', '印象派画展', '媒体展'], hall2: ['莫奈系列', '吉维尼', '干草堆', '感知的谱系'] },
+    z: { hall1: ['学院沙龙', '变革长廊', '印象派画展', '主媒体馆'], hall2: ['莫奈展厅', '吉维尼', '干草堆', '感知的谱系'] },
     p: { entrance: '入口', exit: '出口', ticket: '售票·咨询', wc_f: '女卫生间', wc_m: '男卫生间', escalator: '自动扶梯', elevator: '电梯', stairs: '安全出口', shop: '艺术商店' } },
 }[LANG];
 document.documentElement.lang = LANG;
@@ -177,7 +177,7 @@ function buildHall(key) {
   scene.add(g); g.visible = false;
   // 글자(구역 번호 · 시설) — HTML 을 3D 점에 붙인다
   const pins = d.zones.map((z, i) => {
-    const el = document.createElement('div'); el.className = 'pin'; el.innerHTML = `<i>${z.n}</i><b>${TXT.z[key][i]}</b>`;
+    const el = document.createElement('div'); el.className = 'pin' + (key === 'hall1' && z.n === 2 ? ' left' : ''); el.innerHTML = `<i>${z.n}</i><b>${TXT.z[key][i]}</b>`;   /* 11/30 점검: 4층 2번(변화의 복도) 이름표가 4번 핀 · 이름표와 겹치던 것 — 핀 왼쪽으로 */
     labels.appendChild(el); return { el, v: new T.Vector3(X(z.p[0]), 2.4, Z(z.p[1])), n: z.n };
   });
   const pois = d.poi.map((p) => {
@@ -308,7 +308,7 @@ function frame(now) {
   const place = (p, isPoi) => {
     v3.copy(p.v).project(cam);
     const off = v3.z > 1 || Math.abs(v3.x) > 1.2 || Math.abs(v3.y) > 1.2;
-    p.el.style.transform = `translate(${((v3.x + 1) / 2 * W).toFixed(1)}px, ${((1 - v3.y) / 2 * H).toFixed(1)}px) translate(${isPoi ? '-50%' : '-15px'}, -50%)`;
+    p.el.style.transform = `translate(${((v3.x + 1) / 2 * W).toFixed(1)}px, ${((1 - v3.y) / 2 * H).toFixed(1)}px) translate(${isPoi ? '-50%' : p.el.classList.contains('left') ? 'calc(-100% + 15px)' : '-15px'}, -50%)`;
     p.el.style.visibility = off ? 'hidden' : 'visible';
     if (isPoi) p.el.classList.toggle('far', view.r > fitR(cur) * (p.booth ? 0.62 : 0.78));   // 멀리서는 아이콘만(부스 이름은 다가가면)
   };

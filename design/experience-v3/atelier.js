@@ -20,7 +20,26 @@ import { openDetect, closeDetect } from './detect.js';
 import { openSegScan, preloadSeg } from './segscan.js';
 import { ZONES } from './data.js';
 import { store } from './store.js';
-import { collect, endRow, mountEnd, showComplete, liftToCard } from './done.js';
+import { collect, endRow, mountEnd, showComplete, liftToCard, liftImg } from './done.js';
+// 11/30 화구 상자 바로 세우기(ticket-scan.html upright 와 같은 방식) — 수집품 그림(lift_paint.webp 888×909)의 실루엣 기준: 넓이 53.2% · 주축 124.1도(아래로 y) · 무게중심(0.567, 0.516)
+const LP = { w: 888, h: 909, area: 0.5325, ang: 124.06, cx: 0.567, cy: 0.516 };
+window.__paintLift = async (pose) => { const ur = await uprightPaint(pose); setTimeout(() => window.__upEl?.remove(), 240); return liftToCard('paint', { from: liftImg('paint'), rect: ur, cleanup() {}, complete: () => showResult() }); };   /* 점검용 */
+async function uprightPaint(p) {
+  if (!p || !(p.area > 200)) return null;
+  const s0 = Math.sqrt(p.area / (LP.area * LP.w * LP.h));   // 화면 속 크기(그림 1px = 화면 s0 px)
+  let turn = ((p.ang - LP.ang) % 180 + 180) % 180; if (turn > 90) turn -= 180;   // 주축은 방향이 없으니 ±90도 안에서 가까운 쪽
+  const w = Math.min(innerWidth * 0.8, 320), h = w * LP.h / LP.w, k0 = Math.max(0.3, Math.min(1.6, (s0 * LP.w) / w));
+  const el = document.createElement('img'); el.src = liftImg('paint'); el.alt = '';
+  try { await el.decode(); } catch {}
+  const L = p.cx - LP.cx * w, T = p.cy - LP.cy * h;   // 무게중심을 화면 속 상자 중심에
+  Object.assign(el.style, { position: 'fixed', zIndex: 9000, left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', pointerEvents: 'none', transformOrigin: `${LP.cx * 100}% ${LP.cy * 100}%`, filter: 'drop-shadow(0 12px 18px rgba(0,0,0,.35))', opacity: '0' });
+  document.body.appendChild(el);
+  await el.animate([{ opacity: 0, transform: `rotate(${turn}deg) scale(${k0})` }, { opacity: 1, transform: `rotate(${turn}deg) scale(${k0})` }], { duration: 180, fill: 'forwards' }).finished.catch(() => {});
+  const cx = innerWidth / 2, cy = innerHeight * 0.46, dx = cx - p.cx, dy = cy - p.cy;
+  await el.animate([{ opacity: 1, transform: `rotate(${turn}deg) scale(${k0})` }, { opacity: 1, transform: `translate(${dx}px, ${dy}px) rotate(0deg) scale(1)` }], { duration: 560, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }).finished.catch(() => {});
+  window.__upEl = el;
+  const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+}
 import { makeGuide } from './guide.js';
 
 const $ = (s) => document.querySelector(s);
@@ -239,10 +258,14 @@ function startScan() {
     lift: true,
     // 11/28 사용자: 다 찾아도 저절로 넘기지 않고 — 금빛 오라 + 아래 설명 카드 + [선택](살롱 · 전단지와 같음). 글은 원고(data.js successBody · after)
     pick: { img: V3 + 'img/cc_paint.jpg', kicker: '1841년 · 주석 튜브물감', title: TASK.item.name, sub: '화구 상자', desc: TASK.successBody.split('\n\n')[1].split('\n').slice(0, 2).join(' ') },
-    onFound: (cut, rect, teardown) => {
+    onFound: async (cut, rect, teardown, pose) => {
       if (store.saved(TASK.id)) { teardown(); return reveal('tube'); }
       store.solve(TASK.id); collect(TASK.id); closeAll(true);
-      liftToCard('paint', { from: cut, rect, xfade: 820, cleanup: teardown, complete: () => showResult() });   // 넉넉한 네모 사진 → 천천히 물감통 사진으로
+      // 11/30 사용자: 기차표와 똑같이 — 오린 카메라 사진으로 바꿔치기하지 않고, 깨끗한 화구 상자 그림(수집품 카드 속 그림)이 화면 속 상자 자리 · 기울기로 겹쳐 뜬 뒤
+      //   카드와 같은 방향으로 돌며 바로 서고 그대로 떠올라 수집품으로(겹쳐 보이는 그림 없게 — 바로 선 그림 위로 같은 그림이 덮인 뒤 걷음)
+      const ur = await uprightPaint(pose) || rect;
+      setTimeout(() => window.__upEl?.remove(), 240);
+      liftToCard('paint', { from: liftImg('paint'), rect: ur, cleanup: teardown, complete: () => showResult() });
     },
     onClose: () => showGuide(),
   });
