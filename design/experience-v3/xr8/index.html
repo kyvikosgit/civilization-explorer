@@ -78,7 +78,7 @@ document.getElementById('close').addEventListener('click', function () { if (win
       { x: 0.84, y: 0.461, t: '예전엔 다들 비슷하게 입고 다녔는데, 요즘은 다들 자기만의 느낌이 있는 것 같아. 취향과 개성이 중요해졌어.' }],
   };
   // 붙음 시험용 영상(tools/xr8/make_text_video.py): 그림은 멈춘 채 머리 위 대사만 한 글자씩 — '달라진 곳만 덮기'라 글자만 보인다. ref = 첫 장면(글 없음)
-  var VIDEO = { cafe: q.get('v') === 'all' ? { src: 'cafe_live.mp4', ref: 'cafe_live_ref.jpg', px: [1600, 1004] } : { src: 'cafe_turns.mp4', ref: 'cafe_turns_ref.jpg', px: [1600, 1004], full: true }   /* 11/25 기본 = 말하는 테이블만 그 대사 6초 동안 움직임(총 18초) · ?v=all = 전체가 움직임 */, street: { src: 'street_lit.mp4?v=1129n' /* 11/29 밤 같은 이름이면 앱 안 브라우저가 예전 영상을 그대로 씀 — 바꿀 때마다 v 올림 */, ref: 'street_lit_ref.jpg', px: [864, 1226], toneRef: 'street_tone_ref.jpg', noTone: true /* 11/29 밤 사용자: 아래 실제 벽과 색이 안 맞음 → 실시간 맞춤 끄고 영상에 고정 보정(tools/xr8/grade_street_field.py — 폰 화면 이음선 기준 + 현장 조명 위→아래 모양) */,   /* 11/29 사용자: 아래 실제 벽과 색 차이 → 카메라 화면 ↔ 현장 사진(gen/expo/photo_rect.jpg 0~2185줄)으로 실시간 맞춤 · 아래는 연석 윗선(2185줄) 일직선 — 연석 모양 자르기 되돌림 */ ownText: true, full: true, mask: 'street_mask.png' },   /* 11/28 새 Veo 영상 전체를 덮되 현장 사진(사용자 11/28)으로 가공: 벽 조명 · 색을 입히고(street_lit) 앞을 가리는 천장 턱 · 기둥 · 카페 벽체와 차양 · 연석은 비움(street_mask) — 가장자리 흐림 없이 그림 테두리에 맞춤 · 대사는 화면에서 */
+  var VIDEO = { cafe: q.get('v') === 'all' ? { src: 'cafe_live.mp4', ref: 'cafe_live_ref.jpg', px: [1600, 1004] } : { src: 'cafe_turns.mp4', ref: 'cafe_turns_ref.jpg', px: [1600, 1004], full: true }   /* 11/25 기본 = 말하는 테이블만 그 대사 6초 동안 움직임(총 18초) · ?v=all = 전체가 움직임 */, street: { src: 'street_lit.mp4?v=1129n' /* 11/29 밤 같은 이름이면 앱 안 브라우저가 예전 영상을 그대로 씀 — 바꿀 때마다 v 올림 */, ref: 'street_lit_ref.jpg', px: [864, 1226], toneRef: 'street_tone_ref.jpg', seam: { u: [0.06, 0.38], v: [1.012, 1.04], R: [1.171, 1.195, 1.197], T: [159.8, 123.9, 107.9] } /* 11/30 사용자: 아래 실제 벽과 여전히 차이 — 고정 보정(tools/xr8/grade_street_field.py, 11/29 폰 화면 한 장 기준)은 카메라 노출이 바뀌면 어긋남 → 영상 바로 아래(연석 윗선 아래 왼쪽) 실제 벽을 카메라에서 0.25초마다 읽어, 영상 이음선 위 색(T, 영상 파일 값)이 그 벽 × 현장 사진의 위/아래 비(R)가 되게 채널별 배율만 맞춤(예전 실시간 맞춤은 벽 전체를 사진과 비교해 영상을 1.25배쯤 밝게 만들던 것) */,   /* 11/29 사용자: 아래 실제 벽과 색 차이 → 카메라 화면 ↔ 현장 사진(gen/expo/photo_rect.jpg 0~2185줄)으로 실시간 맞춤 · 아래는 연석 윗선(2185줄) 일직선 — 연석 모양 자르기 되돌림 */ ownText: true, full: true, mask: 'street_mask.png' },   /* 11/28 새 Veo 영상 전체를 덮되 현장 사진(사용자 11/28)으로 가공: 벽 조명 · 색을 입히고(street_lit) 앞을 가리는 천장 턱 · 기둥 · 카페 벽체와 차양 · 연석은 비움(street_mask) — 가장자리 흐림 없이 그림 테두리에 맞춤 · 대사는 화면에서 */
     // 11/27 현장 창문(카페 그림 오른쪽 위 x 0.68–0.91 · y 0.24–0.65, 특징점 185개로 맞춤) — 3번 구간(12–18초)만 창문 모양에 맞게 펴서 얹음. 영상에 박힌 글은 지우고(인물만 움직임) 대사는 화면에서 따로 씀(ownText)
     // 11/28 카페 창 = 새 Veo 영상(반사 없는 원본에서)에 현장 사진 창살을 구워 넣은 것 — 사용자: 해돋이처럼 영상 전체를 창에 덮음(달라진 곳만 얹으면 실제 창살이 가려져 사라져 보임)
     //   (같은 날 시험한 '창 전체 덮기 + 창살 깊이 계산'(glass)은 판이 떠 보여 안 씀 — liveMat 의 uGlass 코드는 남겨 둠)
@@ -153,7 +153,7 @@ document.getElementById('close').addEventListener('click', function () { if (win
     Object.keys(VIDEO).forEach(function (k) { toneFace(k, cpa, now); });
   }
   function toneFace(k, cpa, now) {
-    if (VIDEO[k].noTone) return; var f = faces[k], rp = refPx[k], TN = TONE[k]; if (!TN || !rp || !cpa || !cpa.pixels || !f || !f.g.visible || !f.sized) return;
+    var f = faces[k], rp = refPx[k], TN = TONE[k]; if (!TN || !rp || !cpa || !cpa.pixels || !f || !f.g.visible || !f.sized) return;
     if (now - (seen[k] || 0) > 600) return;
     tp = tp || new THREE.Vector3();
     var W = window.innerWidth, H = window.innerHeight, ac = cpa.cols / cpa.rows, as = W / H, pts = [];
@@ -172,6 +172,24 @@ document.getElementById('close').addEventListener('click', function () { if (win
     var R = pts.map(function (p) { return lum(p.r); }), c0 = samp(false), c1 = samp(true);
     var k0 = corr(c0.map(lum), R), k1 = corr(c1.map(lum), R); flipVote = Math.max(-20, Math.min(20, flipVote + (k1 > k0 ? 1 : -1)));
     var cam = flipVote > 0 ? c1 : c0, kk = Math.max(k0, k1); if (kk < 0.4) return;   // 그림과 잘 안 맞는 순간(가림 · 반사)은 건너뜀
+    var SM = VIDEO[k].seam;
+    if (SM) {   // 이음선 아래 실제 벽 → 채널별 배율(gain)만, off 0
+      var sp = [];
+      for (var a = 0; a < 6; a++) for (var b2 = 0; b2 < 3; b2++) {
+        var su = SM.u[0] + (SM.u[1] - SM.u[0]) * (a + 0.5) / 6, sv = SM.v[0] + (SM.v[1] - SM.v[0]) * (b2 + 0.5) / 3;
+        tp.set(su - 0.5, 0.5 - sv, 0); f.m.localToWorld(tp); tp.project(camera); if (tp.z > 1) continue;
+        var qx = (tp.x + 1) / 2, qy = (1 - tp.y) / 2; if (qx < 0.02 || qx > 0.98 || qy < 0.02 || qy > 0.98) continue;
+        var ccx = ac > as ? (qx - 0.5) * (as / ac) + 0.5 : qx, ccy = ac > as ? qy : (qy - 0.5) * (ac / as) + 0.5;
+        var col2 = Math.round(ccx * (cpa.cols - 1)), row2 = Math.round((flipVote > 0 ? 1 - ccy : ccy) * (cpa.rows - 1)), i3 = row2 * cpa.rowBytes + col2 * 4;
+        sp.push([cpa.pixels[i3], cpa.pixels[i3 + 1], cpa.pixels[i3 + 2]]);
+      }
+      if (sp.length < 5) return;   // 이음선 아래가 화면 밖이면 마지막 값 유지
+      sp.sort(function (x, y) { return (x[0] + x[1] + x[2]) - (y[0] + y[1] + y[2]); });
+      var md = sp[Math.floor(sp.length / 2)];
+      for (var c3 = 0; c3 < 3; c3++) { var gg = Math.max(0.55, Math.min(1.6, md[c3] * SM.R[c3] / SM.T[c3])); TN.gain.setComponent(c3, TN.gain.getComponent(c3) * 0.85 + gg * 0.15); TN.off.setComponent(c3, 0); }
+      dbg['seam_' + k] = 'cam ' + md.join(',') + ' gain ' + TN.gain.toArray().map(function (x) { return x.toFixed(2); }).join(',') + ' n' + sp.length + ' corr ' + kk.toFixed(2);
+      return;
+    }
     for (var ch = 0; ch < 3; ch++) {
       var mr = 0, mc = 0, vr = 0, vc = 0, n = pts.length;
       for (var i2 = 0; i2 < n; i2++) { mr += pts[i2].r[ch]; mc += cam[i2][ch]; } mr /= n; mc /= n;
@@ -338,7 +356,7 @@ document.getElementById('close').addEventListener('click', function () { if (win
     } };
   }
   function boot() {
-    Promise.all(['street', 'cafe3', 'cafe3a1', 'cafe1', 'cafe2'].map(function (n) {   /* 11/29 10개 → 5개: 저전력 모드에서 인식이 안 되던 것(대조할 그림이 많아 처리가 밀림) */   /* 11/28 엔진 한도 10개 — 현장에서 안 보이는 카페 전체 그림(cafe) · 오른쪽 창 각도 2장은 뺌 */   /* 11/28 cafe3a1–a4 = 현장 사진 여러 각도(tools/xr8/make_cafe3_angles.mjs) — 모두 cafe3 로 */ return fetch('image-targets/' + n + '.json').then(function (r) { return r.json(); }); })).then(function (data) {
+    Promise.all(['street', 'cafe3', 'cafe1', 'cafe2'].map(function (n) {   /* 11/30 사용자: 중앙창이 자꾸 비틀림 — 비스듬히 찍은 사진을 편 타깃(cafe3a1)은 창살(그림보다 앞)이 그림과 어긋나 있어 그걸로 잡히면 판이 틀어짐 → 정면 사진 한 장만 */   /* 11/29 10개 → 5개: 저전력 모드에서 인식이 안 되던 것(대조할 그림이 많아 처리가 밀림) */   /* 11/28 엔진 한도 10개 — 현장에서 안 보이는 카페 전체 그림(cafe) · 오른쪽 창 각도 2장은 뺌 */   /* 11/28 cafe3a1–a4 = 현장 사진 여러 각도(tools/xr8/make_cafe3_angles.mjs) — 모두 cafe3 로 */ return fetch('image-targets/' + n + '.json').then(function (r) { return r.json(); }); })).then(function (data) {
       XR8.XrController.configure({ imageTargetData: data, disableWorldTracking: !SLAM });
       XR8.addCameraPipelineModules([
         XR8.GlTextureRenderer.pipelineModule(), XR8.CameraPixelArray.pipelineModule({ luminance: false, maxDimension: 192 }), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(),
