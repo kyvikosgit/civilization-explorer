@@ -167,7 +167,7 @@ document.getElementById('close').addEventListener('click', function () { if (win
     }
     if (pts.length < 10) return;
     var pk = CM.pick(camSt, cpa, pts), TT = pk.T, kk = pk.k;
-    if (kk < 0.4) { dbg['map_' + k] = 'T' + TT + ' corr ' + kk.toFixed(2) + ' (건너뜀)'; return; }   // 그림과 잘 안 맞는 순간(가림 · 반사)은 건너뜀
+    if (kk < 0.4) { dbg['map_' + k] = 'T' + TT + ' corr ' + kk.toFixed(2) + ' skip'; return; }   // 그림과 잘 안 맞는 순간(가림 · 반사)은 건너뜀
     var cam = pts.map(function (p) { return CM.read(cpa, p.sx, p.sy, TT) || [0, 0, 0]; });
     var SM = VIDEO[k].seam;
     if (SM) {   // 이음선 아래 실제 벽 → 채널별 배율(gain)만, off 0
