@@ -54,7 +54,7 @@ void scanMind;
 function scanMind() {
   guide.busy('카메라를 켜는 중');
   openCam({
-    title: '사업가의 사무실 · 기차표 찾기', find: task.find, hint: '기차표가 화면에 가득 차도록\n조금 더 가까이 다가가 보세요',
+    title: '사업가의 방 · 기차표 찾기', find: task.find, hint: '기차표가 화면에 가득 차도록\n조금 더 가까이 다가가 보세요',
     mind: task.mind ? V3 + task.mind : null, pending: task.pending,
     targets: task.targets.map((t) => ({ ...t, img: V3 + t.img })), hold: true,
     nfc: { ticket: 0, c2: 0 }, nfcAny: 0, nfcMsg: '기차표에 휴대폰 윗부분을 가까이 대세요', nfcBtn: '기차표 태그로 찍기', nfcFind: '기차표를 비추거나 휴대폰을 대 보세요',
@@ -87,7 +87,7 @@ function showResult() {
   const [head, ...body] = task.successBody.split('\n\n');
   showComplete('industry', { item: task.item, title: head, body: body.join('\n\n'), note: task.after, more: (done) => { done.hide(); openMore(); } });
 }
-if (store.saved(task.id)) { won = true; clearTimeout(askT); setTimeout(new URLSearchParams(location.search).get('more') === '1' ? openMore : showResult, 0); }   // 11/29 스캔 화면 완료의 '체험 더보기'에서 왔으면(more=1) 바로 더보기
+if (store.saved(task.id)) { won = true; clearTimeout(askT); setTimeout(showResult, 0);   /* 11/30 사용자: 체험 더보기는 폐기 — ?more=1 로 열리던 길도 없앰 */ }   // 11/29 스캔 화면 완료의 '체험 더보기'에서 왔으면(more=1) 바로 더보기
 async function win() {
   if (won) return;
   won = true;

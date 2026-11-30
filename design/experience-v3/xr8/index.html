@@ -19,6 +19,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@8thwall/xrextras@1.0.0/dist/xrextras.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Freesentation/Freesentation.css">   <!-- 11/30 점검: 이 화면만 글꼴을 안 불러 시스템 글꼴로 보이던 것 -->
 <style>
 html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:hidden}
 #c{position:fixed;left:0;top:0}
@@ -42,7 +43,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:-apple-
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="start" id="start"><i class="spin"></i><p id="lead">카메라를 켜고 있어요</p><p id="err"></p><button type="button" id="go" hidden>다시 시도</button></div>
+<div class="start" id="start"><i class="spin"></i><p id="lead">카메라를 켜는 중입니다</p><p id="err"></p><button type="button" id="go" hidden>다시 시도</button></div>
 <div class="xbar"><button type="button" id="close" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15.375 5.25L8.625 12l6.75 6.75" style="stroke-width:2.25"/></svg></button><b>시민사회</b><span></span></div>
 <div class="hint" id="hint" hidden><span>카페 벽과 만국박람회 벽을 비춰 주세요</span></div>
 <div id="dbg" hidden></div>

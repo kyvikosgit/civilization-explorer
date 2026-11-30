@@ -156,7 +156,7 @@ const SAVED0 = new Set(COLLECT_IDS.filter((id) => store.saved(id)));
 const CC = { salon: 'img/cc_salon.jpg', flyer: 'img/cc_flyer.jpg', ticket: 'img/cc_ticket.jpg', paint: 'img/cc_paint.jpg', sunrise: 'img/cc_sunrise.jpg' };
 const ccOf = (id) => (CC[id] ? new URL(CC[id], V3).href : '');
 // 11/26 위 가운데 = 앱 구역 화면과 같은 구역 이름(구역 번호 B · C-2 같은 운영 코드는 안 보임)
-const ZONE_NAME = { salon: '아카데미 살롱', society: '시민사회', industry: '사업가의 방', atelier: '화가의 작업 공간', nadar: '나다르 사진관', monet: '인상파 전시회' };
+export const ZONE_NAME = { salon: '아카데미 살롱', society: '시민사회', industry: '사업가의 방', atelier: '화가의 작업 공간', nadar: '나다르 사진관', monet: '인상파 전시회' };
 export function showComplete(zoneId, { item, title = '', body = '', note = '', more, cap = '미션 완료', then = null } = {}) {
   style();
   void more;
@@ -171,7 +171,8 @@ export function showComplete(zoneId, { item, title = '', body = '', note = '', m
   // 11/26 클라이언트 완료 문구: 제목 = successTitle, 기존 해설(제목 · 본문)은 그 아래 그대로, 맨 아래 = successGuide(다음 이동 안내)
   const ct = slot >= 0 ? findTask(COLLECT_IDS[slot])?.task : null;
   let guide = '';
-  if (ct?.successTitle) { body = [title, (body || '').trim()].filter(Boolean).join('\n\n'); title = ct.successTitle; guide = ct.successGuide || ''; }
+  if (ct?.doneTitle) { title = ct.doneTitle; body = ct.doneBody || ''; note = ''; guide = ''; }   /* 11/30 사용자: 아래 회색 이동 안내 상자도 뺌 */   /* 11/30 사용자: 완료 화면 = 새 원고(제목 + 본문) · 맺음줄 영역 없앰 */
+  else if (ct?.successTitle) { body = (body || '').trim(); title = ct.successTitle; guide = ct.successGuide || ''; }   /* 11/30 점검: 예전 제목(작품명 · 작가 · 연도)이 본문 첫 줄로 다시 붙어 위 이름 · 설명 줄과 같은 말이 두 번 나오던 것 */
   const el = document.createElement('div');
   el.className = 'v3-done';
   el.innerHTML = `<div class="d-bar"><a href="${esc(HUB)}" aria-label="목록으로"><svg viewBox="0 0 24 24"><path d="M15.375 5.25L8.625 12l6.75 6.75" style="stroke-width:2.25"/></svg></a>

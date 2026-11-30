@@ -95,7 +95,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 <body>
 <canvas id="c"></canvas>
 <div class="top" id="top"><button type="button" id="back" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M15.375 5.25L8.625 12l6.75 6.75" style="stroke-width:2.25"/></svg></button><b>사업가의 방</b><span></span></div>
-<div class="start" id="start"><i class="spin"></i><p id="lead">카메라를 켜고 있어요</p><p id="err"></p><button type="button" id="go" hidden>다시 시도</button></div>
+<div class="start" id="start"><i class="spin"></i><p id="lead">카메라를 켜는 중입니다</p><p id="err"></p><button type="button" id="go" hidden>다시 시도</button></div>
 <div class="hint" id="hint" hidden><span>책상 위의 기차표를 찾아<br>가까이 다가가 비춰 보세요</span></div>
 <div class="card" id="card"><img id="cardImg" class="tk" src="../img/t_ticket_final.png" alt=""><div class="ct"><b id="cardT"></b><small id="cardS"></small></div><p class="r" id="cardR"></p></div>
 <div class="focus" id="focus"><i></i><i></i><i></i><i></i></div>
@@ -120,8 +120,7 @@ const TK = {"ticket_a0f": [0, 1.0, 0.8958333333333334], "ticket_a90f": [90, 1.0,
 
 function finish() {   // industry.js showResult 와 같은 완료 화면 — 체험 더보기는 사무실 화면에서(르아브르 노선 · 발권 연출)
   const [head, ...body] = String(task.successBody || '').split('\n\n');
-  return showComplete('industry', { item: task.item, title: head, body: body.join('\n\n'), note: task.after,
-    more: () => { location.href = new URL('../industry.html?more=1', location.href).href; } });
+  return showComplete('industry', { item: task.item, title: head, body: body.join('\n\n'), note: task.after });
 }
 // 이미 찾은 체험(앱 수집 목록 · 이 폰 기록) = 카메라 없이 바로 완료 화면
 if (store.saved(task.id)) { $('start').style.display = 'none'; $('top').style.display = 'none'; finish(); }
@@ -272,7 +271,7 @@ function statusModule() {
   } };
 }
 function boot() {
-  const fail = (msg, why) => { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = T(msg) + (why ? `  (${why})` : ''); };
+  const fail = (msg, why) => { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = T(msg); if (why) console.warn('[m100]', why);   /* 11/30 점검: 관람객 화면에 내부 코드(targets t404 등)가 보이던 것 */ };
   const run = async () => {
     let data;
     try { const only = new URLSearchParams(location.search).get('tk'); data = await Promise.all(Object.keys(TK).filter((n) => !only || only.split(',').includes(n)).map((n) => fetch(`image-targets-ticket/${n}.json`, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('t' + r.status); return r.json(); }))); }

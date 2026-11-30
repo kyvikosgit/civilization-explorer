@@ -669,7 +669,7 @@ if (document.body.classList.contains('more')) mountEnd($('#meEnd'), 'nadar', {})
 // 11/18: 살롱과 같은 안내 시트 — 촬영 방식(nadar-booth.html: 누르는 순간 바로 찍힘)과 액자 시간(frame.html: 생성 약 30초 안 · 걸림 10초)에 맞춘 문장
 const guide = makeGuide();
 const SHOOT = {
-  coach: { img: '../../experience-v3/img/nadar_monet.jpg', kind: 'paper' },   // 평소 벽 액자에 걸린 사진(frame.html 의 평소 화면) — 비출 곳
+  coach: { img: '../../experience-v3/img/nadar_idle_renoir_v2.jpg', kind: 'paper' },   // 평소 벽 액자에 걸린 그림(frame.html 의 평소 화면, 11/28부터 르누아르 초상) — 11/30 점검: 예전 나다르 사진이 남아 실제 액자와 달랐음
   title: '옛 카메라 앞에 앉아\n버튼을 누르면 바로 찍힙니다',
   sub: '약 30초 뒤, 벽 액자에 그 시대 사진관의 사진으로 걸립니다',
   buttons: [{ label: 'QR 스캔하고 사진 받기', on: () => openQR({ onUrl: (u) => { location.href = u; } }) }],

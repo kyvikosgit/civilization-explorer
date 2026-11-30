@@ -166,8 +166,10 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
         var lx = b.align === 'center' ? tx0 - lw / 2 : b.align === 'right' ? tx0 - lw : tx0, tp = TIGHT[P.id] ? fsz * 0.2 + 4 * s : fsz * 0.45 + 36 * s;   // 번역 글 자리(판 화소)
         fr = [Math.min(fr[0], (lx - tp) / s), Math.min(fr[1], (top - tp) / s), Math.max(fr[2], (lx + lw + tp) / s), Math.max(fr[3], (top + th + tp) / s)];
       }
+      var tight = b.kind === 'title' || TIGHT[P.id];
+      if (b.kind === 'title') { var bot = Math.max(o[3], fr[1]); fr[3] = Math.min(fr[3], Math.max(o[3] + 14, (typeof top === 'number' ? (top + th) / s : o[3]) + 14)); void bot; }   /* 11/30 점검: 제목 아래 구분선까지 덮어 흐려지던 것 — 제목 덮개는 아래로 14화소만 */
       fr = [Math.max(0, fr[0]), Math.max(0, fr[1]), Math.min(P.size[0], fr[2]), Math.min(P.size[1], fr[3])];
-      P._fills.push({ r: fr, light: lumHex(b.ink) > 0.5 });
+      P._fills.push({ r: fr, light: lumHex(b.ink) > 0.5, tight: tight });
     });
     var tex = new THREE.CanvasTexture(c); tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4;
     return tex;
@@ -175,7 +177,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
   // ── 덮는 판: 둘레 색(위 · 아래 8점, 좌우 4점)을 안쪽으로 부드럽게 이은 작은 격자(8×4) — 조명이 둥글게 퍼진 벽에서도 네모가 티 나지 않게 · 가장자리 40화소 번짐 · 카메라 같은 잔결
   var GX = 8, GY = 4;
   function fillMesh(P, F) {
-    var r = F.r, w = (r[2] - r[0]) / P.size[0], h = (r[3] - r[1]) / P.size[0], FE = TIGHT[P.id] ? 10 : 40;
+    var r = F.r, w = (r[2] - r[0]) / P.size[0], h = (r[3] - r[1]) / P.size[0], FE = F.tight ? 10 : 40;
     F.grid = new Float32Array(GX * GY * 3); F.data = new Uint8Array(GX * GY * 4); F.tex = new THREE.DataTexture(F.data, GX, GY, THREE.RGBAFormat); F.tex.magFilter = F.tex.minFilter = THREE.LinearFilter; F.tex.needsUpdate = true;
     var U = { t: { value: F.tex }, op: { value: 0 }, fe: { value: new THREE.Vector2(FE / (r[2] - r[0]), FE / (r[3] - r[1])) }, g: { value: new THREE.Vector2(GX, GY) } };
     var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthTest: false,
@@ -308,7 +310,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
         XR8.run({ canvas: $('c') }); running = true;
       };
       if (!XR8.XrController && XR8.loadChunk) XR8.loadChunk('slam').then(go); else go();
-    }).catch(function (e) { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = U.err + ' (' + (e && e.message) + ')'; });
+    }).catch(function (e) { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = U.err; console.warn('[m100]', e && e.message); });
   }
   if (window.XR8) boot(); else window.addEventListener('xrloaded', boot, { once: true });
 })();

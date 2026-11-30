@@ -7,8 +7,8 @@ const qs = new URLSearchParams(location.search);
 const LANG = ['ko', 'en', 'ja', 'zh'].includes(qs.get('lang')) ? qs.get('lang') : 'ko';
 const TXT = {
   ko: { title: '관람 지도', hall1n: '4F', hall1s: '이해의 층', hall2n: '3F', hall2s: '체험의 층', top: '위에서 보기', d3: '입체로 보기', hint: '끌어서 돌리고, 두 손가락으로 확대해 보세요', reset: '처음 모양으로',
-    booth: { c1: '시민사회 · 카페', c2: '산업혁명 · 사업가의 방', c3: '화가의 아틀리에 · 에트르타', c4: '나다르 사진관' },
-    z: { hall1: ['살롱', '변화의 복도', '인상파 전시회', '미디어 전시'], hall2: ['모네 연작', '지베르니', '건초더미', '감각의 계보'] },
+    booth: { c1: '시민사회', c2: '사업가의 방', c3: '화가의 작업 공간', c4: '나다르 사진관' },
+    z: { hall1: ['아카데미 살롱', '변화의 복도', '인상파 전시회', '메인 미디어관'], hall2: ['모네 전시관', '지베르니', '건초더미', '감각의 계보'] },
     p: { entrance: '입구', exit: '출구', ticket: '티켓·안내', wc_f: '여자 화장실', wc_m: '남자 화장실', escalator: '에스컬레이터', elevator: '엘리베이터', stairs: '비상구', shop: '아트숍' } },
   en: { title: 'Floor map', hall1n: '4F', hall1s: 'Floor of Understanding', hall2n: '3F', hall2s: 'Floor of Experience', top: 'Top view', d3: '3D view', hint: 'Drag to rotate, pinch to zoom', reset: 'Reset view',
     booth: { c1: 'Civil Society · Café', c2: 'Industrial Revolution · Office', c3: "Painter's Atelier · Étretat", c4: 'Nadar Studio' },

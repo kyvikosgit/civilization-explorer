@@ -80,7 +80,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 <body>
 <canvas id="c"></canvas>
 <div class="top" id="top"><button type="button" id="back" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M15.375 5.25L8.625 12l6.75 6.75" style="stroke-width:2.25"/></svg></button><b>인상파 전시회</b><span></span></div>
-<div class="start" id="start"><i class="spin"></i><p id="lead">카메라를 켜고 있어요</p><p id="err"></p><button type="button" id="go" hidden>다시 시도</button></div>
+<div class="start" id="start"><i class="spin"></i><p id="lead">카메라를 켜는 중입니다</p><p id="err"></p><button type="button" id="go" hidden>다시 시도</button></div>
 <div class="hint" id="hint" hidden><span>〈인상, 해돋이〉에<br>카메라를 비춰 보세요</span></div>
 <div class="card win" id="card"><img src="../img/sunrise_print.jpg" alt=""><div class="ct"><b>인상, 해돋이</b><small>클로드 모네 · 1872</small><span class="v"><span>인상주의라는 이름을 낳은 그림</span></span></div></div>
 <div class="focus" id="focus"><i></i><i></i><i></i><i></i></div>
@@ -159,7 +159,7 @@ window.__sunSim = () => { if (!foundT) found(); };   // 점검용(화면에 안 
 let skipF = null;
 function found() {
   // 11/29 사용자: 가로 꽉 채우기 빼고 원래대로 액자(그림) 안에서만 영상 → 끝나면 영상이 걷히며 실제 그림 → 아래 설명 카드 + [확인]
-  foundT = performance.now(); $('hint').hidden = true; document.body.classList.add('found');
+  foundT = performance.now(); $('hint').hidden = true; document.body.classList.add('got');   /* 11/30 점검: 'found' 는 '찾았습니다' 알림 모양(.found — 화면 고정 · 투명)과 이름이 같아 인식 순간 화면 전체가 까맣게 꺼지던 것 */
   navigator.vibrate?.([20, 60, 30]);
   store.solve(task.id); collect(task.id);                         // 정답과 함께 저절로 — 영상 중간에 나가도 수집품은 남는다
   let over = false, blocked = false;
@@ -209,7 +209,7 @@ function statusModule() {
   } };
 }
 function boot() {
-  const fail = (msg, why) => { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = T(msg) + (why ? `  (${why})` : ''); };
+  const fail = (msg, why) => { $('start').classList.add('fail'); $('lead').hidden = true; $('go').hidden = false; $('err').textContent = T(msg); if (why) console.warn('[m100]', why);   /* 11/30 점검: 관람객 화면에 내부 코드(targets t404 등)가 보이던 것 */ };
   vid.load();   // 영상은 미리 받아 둠(비추자마자 바로 살아나게)
   const run = async () => {
     let data;
@@ -240,7 +240,7 @@ $('go').addEventListener('click', () => { if (window.ReactNativeWebView) window.
 </script>
 <script>
 /* 11/29 가운데 맞출 자리 틀(인식되면 사라짐) · '찾았습니다' 한 줄 = [선택/확인] 단추와 함께 */
-(function tick() { var pk = document.getElementById('pick'), st = document.getElementById('start'); var on = !!(pk && pk.classList.contains('on')), hit = on || document.body.classList.contains('found') || document.body.classList.contains('lifting');
+(function tick() { var pk = document.getElementById('pick'), st = document.getElementById('start'); var on = !!(pk && pk.classList.contains('on')), hit = on || document.body.classList.contains('got') || document.body.classList.contains('lifting');
   document.getElementById('capf').classList.toggle('on', on && !document.body.classList.contains('lifting')); document.getElementById('focus').classList.toggle('off', hit || (st && st.style.display !== 'none'));
   requestAnimationFrame(tick); })();
 </script>
