@@ -114,6 +114,7 @@ img{display:block;max-width:none}
 .rsvp .att{display:flex;gap:8px}.rsvp .att.cp button{font-family:var(--sans,inherit);font-size:15px}.rsvp .att.tm button{font-family:var(--sans,inherit);font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .rsvp .att button{flex:1;font:400 15px/1 var(--serif);color:var(--ink);background:#FAF9F6;border:1px solid #D9D6CE;border-radius:999px;padding:13px 0;cursor:pointer}
 .rsvp .att button[aria-pressed="true"],.rsvp .att button[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.rsvp .att button:disabled{color:#BDBAB2;border-color:#E6E3DC;background:#F3F2EE;cursor:default}   /* 11/30 앞 타임 마감 */
 .rsvp .zip{display:flex;gap:8px}.rsvp .zip input{flex:1}
 .rsvp .zip .find{flex:none;font:400 14px/1 var(--serif);color:var(--ink);background:none;border:1px solid var(--gold);border-radius:999px;padding:0 16px;cursor:pointer;white-space:nowrap}
 .rsvp .send{margin-top:6px;font:400 16px/1 var(--serif);color:#fff;background:var(--ink);border:0;border-radius:999px;padding:15px 0;cursor:pointer;letter-spacing:.04em}
@@ -193,7 +194,7 @@ img{display:block;max-width:none}
       <p>참석 여부를 알려 주시기 바랍니다.</p>
       <form id="rForm" novalidate>
         <div class="att" role="group" aria-label="참석 여부"><button type="button" data-a="1" aria-pressed="false">참석</button><button type="button" data-a="0" aria-pressed="false">불참석</button></div>
-        <div class="f" id="rYes0" hidden><span class="lab" id="rTimeL">관람 시간</span><div class="att tm" role="radiogroup" aria-labelledby="rTimeL"><button type="button" role="radio" data-s="1" aria-checked="false">14:00 – 16:00</button><button type="button" role="radio" data-s="2" aria-checked="false">15:00 – 17:00</button></div></div>
+        <div class="f" id="rYes0" hidden><span class="lab" id="rTimeL">관람 시간</span><div class="att tm" role="radiogroup" aria-labelledby="rTimeL"><button type="button" role="radio" data-s="1" aria-checked="false" disabled aria-disabled="true">14:00 – 16:00</button><button type="button" role="radio" data-s="2" aria-checked="false">15:00 – 17:00</button></div><small>앞 타임(14:00 – 16:00)은 마감되었습니다.</small></div>
         <div class="f" id="rYes3" hidden><span class="lab" id="rCompL">동반인</span><div class="att cp" role="radiogroup" aria-labelledby="rCompL"><button type="button" role="radio" data-c="0" aria-checked="true">없음</button><button type="button" role="radio" data-c="1" aria-checked="false">1명</button><button type="button" role="radio" data-c="2" aria-checked="false">2명</button></div><small>본인 외 최대 2명까지 함께 오실 수 있습니다.</small></div>
         <div class="f" id="rYes" hidden><label for="rName">성함</label><input id="rName" type="text" autocomplete="name" maxlength="40" placeholder="성함"></div>
         <div class="f" id="rYes2" hidden><label for="rPhone">전화번호</label><input id="rPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000"></div>
@@ -295,6 +296,7 @@ img{display:block;max-width:none}
     var name = $('rName').value.trim(), phone = ph.value.replace(/\D/g, '');
     if (att) {
       if (!SESSION) { msg.textContent = '관람 시간을 골라 주십시오.'; return; }
+      if (SESSION === 1) { msg.textContent = '앞 타임은 마감되었습니다. 15:00 – 17:00 으로 골라 주십시오.'; return; }   // 11/30 앞 타임 마감
       if (!name) { msg.textContent = '성함을 입력해 주십시오.'; $('rName').focus(); return; }
       if (phone.length < 9) { msg.textContent = '전화번호를 다시 확인해 주십시오.'; ph.focus(); return; }
     }
