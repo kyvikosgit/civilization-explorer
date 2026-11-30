@@ -28,7 +28,7 @@ body.c4.intro-on .v3-guide{display:none}
 /* 더보기(내 초상) 끝 — 빈 안내 줄이 자리를 차지하지 않게 */
 .frame-st:empty{display:none}
 /* c4.css 는 모든 글자의 자간을 없앤다(!important) — 역할 줄은 살롱과 같은 자간으로 되돌린다 */
-body.c4 .v3-role .eyebrow{letter-spacing:3px!important}
+body.c4 .v3-role .eyebrow{letter-spacing:0!important}   /* 11/30 칩으로 */
 body.c4 .v3-role h1{letter-spacing:-.02em!important}
 /* 섬광 연기(.smoke, z 101)가 안내 시트 글을 덮지 않게 */
 body.c4 .v3-guide{z-index:102}
