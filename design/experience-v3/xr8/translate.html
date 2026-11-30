@@ -11,6 +11,7 @@
      판 목록 · 번역 = panels.js · 타깃 = image-targets-tr/<id>.json(tools/xr8/make_panel_targets.mjs) -->
 <script src="../i18n.js"></script>
 <script src="panels.js"></script>
+<script src="cammap.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@8thwall/xrextras@1.0.0/dist/xrextras.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
@@ -45,7 +46,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 <div class="start" id="start"><i class="spin"></i><p id="lead"></p><p id="err"></p><button type="button" id="go" hidden></button></div>
 <div class="hint" id="hint" hidden><span id="hintT"></span></div>
 <button type="button" class="orig" id="orig"></button>
-<div class="grp" id="grp"><button type="button" data-g="0"></button><button type="button" data-g="1"></button><button type="button" data-g="2"></button></div>
+<!-- 11/30 사용자: 층 고르기 단추 없앰 — 판 20장을 한 번에(엔진이 20장도 잡음, 데스크톱 시험 1.7~2.2초) -->
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -215,12 +216,12 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
     };
   }
   function place(e) {
-    var d = e.detail, f = faces[d.name]; if (!f) return;
+    var d = e.detail, f = faces[d.name]; window.__trLast = d.name; if (!f) return;
     f.g.position.copy(d.position); f.g.quaternion.copy(d.rotation);
     var s = d.scale * d.scaledWidth; f.g.scale.set(s, s, s); f.g.visible = true; seen[d.name] = Date.now();   // 타깃 = 판 정면 사진 전체(3:4) — 판 폭 = 1
   }
   // ── 바탕색 읽기: 카메라 화소(192px로 줄인 것)에서 덮을 자리 안 · 둘레 점들의 색 → 글색 반대쪽으로 치우친 값(글자 빼고 바탕) · 0.2초마다 · 천천히 따라감
-  var REF = {}, tp = null, lastS = 0, flipVote = 0;
+  var REF = {}, tp = null, lastS = 0, camSt = {};
   PANELS.forEach(function (P) { var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = 60; c.height = 80; var x = c.getContext('2d'); x.drawImage(im, 0, 0, 60, 80); REF[P.id] = x.getImageData(0, 0, 60, 80).data; }; im.src = 'image-targets-tr/' + P.id + '_luminance.jpg'; });
   function sampleAll(cpa, now) {
     if (!cpa || !cpa.pixels || now - lastS < 200) return; lastS = now;
@@ -229,28 +230,28 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
   function sampleFace(f, cpa) {
     var P = f.P, W = window.innerWidth, H = window.innerHeight, ac = cpa.cols / cpa.rows, as = W / H, AR = P.size[1] / P.size[0];
     tp = tp || new THREE.Vector3(); f.g.updateMatrixWorld(true);
-    var proj = function (u, v) {
+    var CM = window.M100CamMap;
+    var proj = function (u, v) {   // 판 자리 → 화면 0..1
       tp.set(u - 0.5, (0.5 - v) * AR, 0); f.m.localToWorld(tp); tp.project(xs.camera); if (tp.z > 1) return null;
       var sx = (tp.x + 1) / 2, sy = (1 - tp.y) / 2; if (sx < 0.01 || sx > 0.99 || sy < 0.01 || sy > 0.99) return null;
-      return [ac > as ? (sx - 0.5) * (as / ac) + 0.5 : sx, ac > as ? sy : (sy - 0.5) * (ac / as) + 0.5];
+      return [sx, sy];
     };
-    var pix = function (q, flip) { var col = Math.round(q[0] * (cpa.cols - 1)), row = Math.round((flip ? 1 - q[1] : q[1]) * (cpa.rows - 1)), i = row * cpa.rowBytes + col * 4; return [cpa.pixels[i] / 255, cpa.pixels[i + 1] / 255, cpa.pixels[i + 2] / 255]; };
-    var lum = function (c) { return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]; };
-    var ref = REF[P.id];
-    if (ref) {   // 카메라 화소 줄 순서(위아래 뒤집힘)를 판 사진과 맞춰 봄
-      var A = [], B0 = [], B1 = [];
-      for (var j = 0; j < 7; j++) for (var i = 0; i < 6; i++) { var u = 0.1 + i * 0.16, v = 0.08 + j * 0.14, q = proj(u, v); if (!q) continue; A.push(ref[(Math.round(v * 79) * 60 + Math.round(u * 59)) * 4] / 255); B0.push(lum(pix(q, false))); B1.push(lum(pix(q, true))); }
-      var corr = function (X, Y) { var n = X.length, mx = 0, my = 0, sxy = 0, sxx = 0, syy = 0; for (var t = 0; t < n; t++) { mx += X[t]; my += Y[t]; } mx /= n; my /= n; for (t = 0; t < n; t++) { sxy += (X[t] - mx) * (Y[t] - my); sxx += (X[t] - mx) * (X[t] - mx); syy += (Y[t] - my) * (Y[t] - my); } return sxy / Math.sqrt(sxx * syy + 1e-9); };
-      if (A.length > 12) flipVote = Math.max(-20, Math.min(20, flipVote + (corr(A, B1) > corr(A, B0) ? 1 : -1)));
-      window.__trDbg = { id: P.id, k0: corr(A, B0), k1: corr(A, B1), n: A.length, flipVote: flipVote, cols: cpa.cols, rows: cpa.rows };   /* 점검용 */
+    var lum = CM.lum, ref = REF[P.id], TT = camSt.best || 0;
+    if (ref) {   // 카메라 화소 방향(8가지)을 판 사진과 맞춰 봄
+      var pts = [];
+      for (var j = 0; j < 7; j++) for (var i = 0; i < 6; i++) { var u = 0.1 + i * 0.16, v = 0.08 + j * 0.14, q = proj(u, v); if (q) pts.push({ sx: q[0], sy: q[1], ref: ref[(Math.round(v * 79) * 60 + Math.round(u * 59)) * 4] / 255 }); }
+      var pk = CM.pick(camSt, cpa, pts); TT = pk.T;
+      window.__trDbg = { id: P.id, T: pk.T, k: pk.k, all: pk.all, n: pts.length, cols: cpa.cols, rows: cpa.rows };   /* 점검용 */
+      if (pk.k < 0.35 && P._fills.every(function (F) { return F.got; })) return;   // 판과 잘 안 맞는 순간(가림 · 흔들림)은 색을 안 바꿈(처음엔 그래도 칠함 — 번역이 아예 안 뜨지 않게)
     }
-    var flip = flipVote > 0, all = true;
+    var pix = function (q) { return CM.read(cpa, q[0], q[1], TT) || [0, 0, 0]; };
+    var all = true;
     P._fills.forEach(function (F) {
       var r = F.r, u0 = r[0] / P.size[0], u1 = r[2] / P.size[0], v0 = r[1] / P.size[1], v1 = r[3] / P.size[1];
       // 둘레 한 점 = 바깥으로 1.2 · 2.8 · 4.5% 떨어진 세 점 중 글(튀게 밝거나 어두운 점)이 아닌 가장 가까운 것
       var edgePt = function (u, v, nu, nv) {
         var cs = [];
-        [0.012, 0.028, 0.045].forEach(function (d) { var pu = u + nu * d, pv = v + nv * d / AR; if (pu < 0.01 || pu > 0.99 || pv < 0.01 || pv > 0.99) return; var q = proj(pu, pv); if (!q) return; cs.push(pix(q, flip)); });
+        [0.012, 0.028, 0.045].forEach(function (d) { var pu = u + nu * d, pv = v + nv * d / AR; if (pu < 0.01 || pu > 0.99 || pv < 0.01 || pv > 0.99) return; var q = proj(pu, pv); if (!q) return; cs.push(pix(q)); });
         if (!cs.length) return null;
         var ls = cs.map(lum), base = F.light ? Math.min.apply(null, ls) : Math.max.apply(null, ls);
         for (var c2 = 0; c2 < cs.length; c2++) if (Math.abs(ls[c2] - base) < 0.06) return cs[c2];   /* 가장 가까운 '글 아닌' 점(조명이 둥글게 퍼진 벽에서 멀리 갈수록 어두워 덮개가 어둡게 뜨던 것) */
@@ -294,11 +295,11 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
   var running = false, GROUPS = { '4F': [], '3F': [], 'LG': [] }, ORDER = ['4F', '3F', 'LG'], gi = 0, lastSwap = 0, manualT = 0;
   var GL = { en: ['4F', '3F', 'Lineage'], ja: ['4階', '3階', '感覚の系譜'], zh: ['4楼', '3楼', '感知的谱系'] }[L] || ['4F', '3F', 'Lineage'];
   var Z = q.get('z') || ''; if (/series|giverny|meules/.test(Z)) gi = 1; else if (/lineage/.test(Z)) gi = 2;
-  [].forEach.call(document.querySelectorAll('#grp button'), function (bt) { var k = +bt.dataset.g; bt.textContent = GL[k]; bt.onclick = function () { manualT = Date.now(); useGroup(k); }; });
-  function paintGrp() { [].forEach.call(document.querySelectorAll('#grp button'), function (bt) { bt.classList.toggle('on', +bt.dataset.g === gi); }); }
-  function useGroup(i) { gi = i % ORDER.length; paintGrp(); if (!window.XR8 || !XR8.XrController) return; var d = GROUPS[ORDER[gi]]; if (d.length) XR8.XrController.configure(running ? { imageTargetData: d } : { imageTargetData: d, disableWorldTracking: true }); lastSwap = Date.now(); }   // 11/29 실행 뒤엔 공간 추적 설정을 넘기면 엔진이 오류를 내 묶음이 안 바뀌던 것(3층 · 감각의 계보가 전혀 안 잡힌 원인)
+  
+  function paintGrp() {}
+  function useGroup(i) { gi = i % ORDER.length; paintGrp(); if (!window.XR8 || !XR8.XrController) return; var d = GROUPS['4F'].concat(GROUPS['3F'], GROUPS['LG']); window.__trN = d.length; if (d.length) XR8.XrController.configure(running ? { imageTargetData: d } : { imageTargetData: d, disableWorldTracking: true }); lastSwap = Date.now(); }   // 11/29 실행 뒤엔 공간 추적 설정을 넘기면 엔진이 오류를 내 묶음이 안 바뀌던 것(3층 · 감각의 계보가 전혀 안 잡힌 원인)
   paintGrp();
-  setInterval(function () { if (!window.XR8 || !XR8.XrController || !lastSwap) return; var now = Date.now(), any = Object.keys(seen).some(function (k) { return now - seen[k] < 8000; }); if (!any && now - lastSwap > 8000 && now - manualT > 20000) useGroup(gi + 1); }, 500);
+  /* 11/30 묶음 돌리기 없앰(판 20장을 한 번에) */
   function boot() {
     Promise.all(PANELS.map(function (P) { return fetch('image-targets-tr/' + P.id + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) (GROUPS[P.group] || GROUPS['4F']).push(j); }).catch(function () {}); })).then(function () {
       var go = function () {

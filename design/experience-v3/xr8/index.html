@@ -13,6 +13,7 @@
      11/25 티 안 나게: (1) 움직이는 부분만 덮기 — 영상 화소가 첫 장면(*_ref.jpg)과 달라진 곳만 보이고 나머지는 카메라에 비친 실제 그림
                      (2) 실시간 색 맞춤 — 카메라 화소(CameraPixelArray)를 원본 그림 같은 자리와 비교해 영상 밝기 · 대비 · 색을 맞춤 (3) 카메라 같은 흐림 · 잡티 조금
      ?rot=1 · ?rot=-1 : 영상을 90° 돌려 보기(점검용, 기본 0) · ?debug=1 : 판을 붉게 + 상태 · ?noslam=1 : 공간 고정 끄기(점검용) -->
+<script src="cammap.js"></script>
 <script src="../i18n.js"></script>  <!-- 11/26 앱 언어(영 · 일 · 중) — 안내 글은 사전으로, 벽 위 대사는 아래 makeText 전에 M100_T 로 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -147,7 +148,7 @@ document.getElementById('close').addEventListener('click', function () { if (win
   // ── (2) 실시간 색 맞춤: 카페 면 위 격자 점마다 카메라 색 ↔ 원본 그림 색 → 채널별 대비(gain) · 밝기(off), 천천히 따라감
   var refPx = {};
   Object.keys(VIDEO).forEach(function (k) { var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function () { var c = document.createElement('canvas'); c.width = 240; c.height = 240; var x = c.getContext('2d'); x.drawImage(im, 0, 0, 240, 240); refPx[k] = x.getImageData(0, 0, 240, 240); }; im.src = VIDEO[k].toneRef || VIDEO[k].ref; });   /* 11/29 색 맞춤 기준 = 그 면의 현장 사진(영상 첫 장면은 사람 자리가 그림과 달라 대조가 안 되던 것) */
-  var lastTone = 0, flipVote = 0, tp = null;
+  var lastTone = 0, camSt = {}, tp = null;
   function tone(cpa) {
     var now = Date.now(); if (now - lastTone < 250) return; lastTone = now;
     Object.keys(VIDEO).forEach(function (k) { toneFace(k, cpa, now); });
@@ -156,22 +157,18 @@ document.getElementById('close').addEventListener('click', function () { if (win
     var f = faces[k], rp = refPx[k], TN = TONE[k]; if (!TN || !rp || !cpa || !cpa.pixels || !f || !f.g.visible || !f.sized) return;
     if (now - (seen[k] || 0) > 600) return;
     tp = tp || new THREE.Vector3();
-    var W = window.innerWidth, H = window.innerHeight, ac = cpa.cols / cpa.rows, as = W / H, pts = [];
+    var CM = window.M100CamMap, pts = [];   /* 11/30 화소 방향 8가지 중 맞는 것(cammap.js) — 위아래 뒤집힘만 보던 것 */
     for (var j = 0; j < 6; j++) for (var i = 0; i < 8; i++) {
       var u = 0.08 + i * 0.84 / 7, v = 0.08 + j * 0.84 / 5;
       tp.set(u - 0.5, 0.5 - v, 0); f.m.localToWorld(tp); tp.project(camera); if (tp.z > 1) continue;
       var sx = (tp.x + 1) / 2, sy = (1 - tp.y) / 2; if (sx < 0.02 || sx > 0.98 || sy < 0.02 || sy > 0.98) continue;
-      var cx = ac > as ? (sx - 0.5) * (as / ac) + 0.5 : sx, cy = ac > as ? sy : (sy - 0.5) * (ac / as) + 0.5;
       var ri = Math.round(u * 239) + Math.round(v * 239) * 240, r = [rp.data[ri * 4] / 255, rp.data[ri * 4 + 1] / 255, rp.data[ri * 4 + 2] / 255];
-      pts.push({ cx: cx, cy: cy, r: r });
+      pts.push({ sx: sx, sy: sy, r: r, ref: CM.lum(r) });
     }
     if (pts.length < 10) return;
-    var samp = function (flip) { return pts.map(function (p) { var col = Math.round(p.cx * (cpa.cols - 1)), row = Math.round((flip ? 1 - p.cy : p.cy) * (cpa.rows - 1)), k = row * cpa.rowBytes + col * 4; return [cpa.pixels[k] / 255, cpa.pixels[k + 1] / 255, cpa.pixels[k + 2] / 255]; }); };
-    var lum = function (c) { return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]; };
-    var corr = function (A, B) { var n = A.length, ma = 0, mb = 0, sab = 0, saa = 0, sbb = 0; for (var i = 0; i < n; i++) { ma += A[i]; mb += B[i]; } ma /= n; mb /= n; for (i = 0; i < n; i++) { sab += (A[i] - ma) * (B[i] - mb); saa += (A[i] - ma) * (A[i] - ma); sbb += (B[i] - mb) * (B[i] - mb); } return sab / Math.sqrt(saa * sbb + 1e-9); };
-    var R = pts.map(function (p) { return lum(p.r); }), c0 = samp(false), c1 = samp(true);
-    var k0 = corr(c0.map(lum), R), k1 = corr(c1.map(lum), R); flipVote = Math.max(-20, Math.min(20, flipVote + (k1 > k0 ? 1 : -1)));
-    var cam = flipVote > 0 ? c1 : c0, kk = Math.max(k0, k1); if (kk < 0.4) return;   // 그림과 잘 안 맞는 순간(가림 · 반사)은 건너뜀
+    var pk = CM.pick(camSt, cpa, pts), TT = pk.T, kk = pk.k;
+    if (kk < 0.4) { dbg['map_' + k] = 'T' + TT + ' corr ' + kk.toFixed(2) + ' (건너뜀)'; return; }   // 그림과 잘 안 맞는 순간(가림 · 반사)은 건너뜀
+    var cam = pts.map(function (p) { return CM.read(cpa, p.sx, p.sy, TT) || [0, 0, 0]; });
     var SM = VIDEO[k].seam;
     if (SM) {   // 이음선 아래 실제 벽 → 채널별 배율(gain)만, off 0
       var sp = [];
@@ -179,15 +176,13 @@ document.getElementById('close').addEventListener('click', function () { if (win
         var su = SM.u[0] + (SM.u[1] - SM.u[0]) * (a + 0.5) / 6, sv = SM.v[0] + (SM.v[1] - SM.v[0]) * (b2 + 0.5) / 3;
         tp.set(su - 0.5, 0.5 - sv, 0); f.m.localToWorld(tp); tp.project(camera); if (tp.z > 1) continue;
         var qx = (tp.x + 1) / 2, qy = (1 - tp.y) / 2; if (qx < 0.02 || qx > 0.98 || qy < 0.02 || qy > 0.98) continue;
-        var ccx = ac > as ? (qx - 0.5) * (as / ac) + 0.5 : qx, ccy = ac > as ? qy : (qy - 0.5) * (ac / as) + 0.5;
-        var col2 = Math.round(ccx * (cpa.cols - 1)), row2 = Math.round((flipVote > 0 ? 1 - ccy : ccy) * (cpa.rows - 1)), i3 = row2 * cpa.rowBytes + col2 * 4;
-        sp.push([cpa.pixels[i3], cpa.pixels[i3 + 1], cpa.pixels[i3 + 2]]);
+        var px3 = CM.read(cpa, qx, qy, TT); if (px3) sp.push([px3[0] * 255, px3[1] * 255, px3[2] * 255]);
       }
       if (sp.length < 5) return;   // 이음선 아래가 화면 밖이면 마지막 값 유지
       sp.sort(function (x, y) { return (x[0] + x[1] + x[2]) - (y[0] + y[1] + y[2]); });
       var md = sp[Math.floor(sp.length / 2)];
       for (var c3 = 0; c3 < 3; c3++) { var gg = Math.max(0.55, Math.min(1.6, md[c3] * SM.R[c3] / SM.T[c3])); TN.gain.setComponent(c3, TN.gain.getComponent(c3) * 0.85 + gg * 0.15); TN.off.setComponent(c3, 0); }
-      dbg['seam_' + k] = 'cam ' + md.join(',') + ' gain ' + TN.gain.toArray().map(function (x) { return x.toFixed(2); }).join(',') + ' n' + sp.length + ' corr ' + kk.toFixed(2);
+      dbg['seam_' + k] = 'T' + TT + ' cam ' + md.map(Math.round).join(',') + ' gain ' + TN.gain.toArray().map(function (x) { return x.toFixed(2); }).join(',') + ' n' + sp.length + ' corr ' + kk.toFixed(2);
       return;
     }
     for (var ch = 0; ch < 3; ch++) {
@@ -197,7 +192,7 @@ document.getElementById('close').addEventListener('click', function () { if (win
       var g = Math.max(0.4, Math.min(1.6, Math.sqrt(vc / (vr + 1e-6)))), o = Math.max(-0.35, Math.min(0.35, mc - g * mr));
       TN.gain.setComponent(ch, TN.gain.getComponent(ch) * 0.8 + g * 0.2); TN.off.setComponent(ch, TN.off.getComponent(ch) * 0.8 + o * 0.2);
     }
-    dbg['tone_' + k] = 'gain ' + TN.gain.toArray().map(function (x) { return x.toFixed(2); }).join(',') + ' off ' + TN.off.toArray().map(function (x) { return x.toFixed(2); }).join(',') + ' corr ' + kk.toFixed(2) + (flipVote > 0 ? ' flip' : '');
+    dbg['tone_' + k] = 'gain ' + TN.gain.toArray().map(function (x) { return x.toFixed(2); }).join(',') + ' off ' + TN.off.toArray().map(function (x) { return x.toFixed(2); }).join(',') + ' corr ' + kk.toFixed(2) + ' T' + TT;
   }
 
   function wallModule() {
