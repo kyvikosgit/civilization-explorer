@@ -103,7 +103,7 @@ function render() {
   h += `<div class="ex-row">${COLLECT_IDS.map((id) => { const { zone, task } = findTask(id); const it = task.item, on = store.saved(id);
     return `<div class="ex-it ${on ? '' : 'off'}"><i class="${it.contain ? 'contain' : ''}">${on ? `<img src="${esc(it.img)}" alt="">` : ''}</i><b>${esc(it.name)}</b>${on ? '' : `<small>${esc(ZONE_NAME[zone.id] || '')}</small>`}</div>`   /* 11/30 점검: 구역 코드(B · C-1 …) 대신 구역 이름 */; }).join('')}</div>`;
   if (all) {
-    h += `<p class="d-note">${esc(COMPLETE_MESSAGE)}</p>`;
+    void COMPLETE_MESSAGE;   /* 11/30 사용자: 그럴듯한 맺음 문구 전부 뺌 */
     h += red
       ? `<div class="ticket used"><div class="stamp"><div>교환 완료<small>${fmt(red)}</small></div></div><p class="k">SOUVENIR</p><h3>기념품을 받으셨습니다</h3><p>MONET 100을 함께해 주셔서 고맙습니다</p></div>`
       : `<div class="ticket"><p class="k">SOUVENIR</p><h3>기념품 교환권</h3><p>출구 데스크에서 이 화면을 보여 주세요</p>
