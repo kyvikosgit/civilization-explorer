@@ -867,5 +867,8 @@
  "액자와 연결되지 않았습니다. 벽 액자에 사진이 걸려 있는 동안 다시 스캔해 주세요.": "Could not connect to the frame.\nPlease scan again while your photo is displayed in the wall frame.",
  "나다르 사진관 화풍의 내 사진": "My photo in the style of Nadar's Studio",
  "당신의 초상": "Your portrait",
- "QR을 다시 스캔해 주세요.": "Please scan the QR code again."
+ "QR을 다시 스캔해 주세요.": "Please scan the QR code again.",
+ "그 모임의 이름을 찾아 주세요": "Find the name of that group",
+ "칼럼에 붙은 전단지 가운데 그 모임의 이름이 적힌 전단지를 비춰 주세요": "Among the flyers on the column, point your camera at the one with the group's name",
+ "칼럼에 붙은 전단지 가운데\n그 모임의 이름이 적힌 전단지를 비춰 주세요": "Among the flyers on the column,\npoint your camera at the one with the group's name"
 }

@@ -269,6 +269,13 @@ async function uncurl(o, fr, curl) {
   });
   fr.style.opacity = '1'; box.remove();
 }
+// 11/30 바로 세우기(기차표 · 화구 상자) 동안 카메라 속 실물이 사본과 함께 두 장으로 보이지 않게 — 사본 아래를 흰 바탕으로 덮는 막(사본보다 아래 z)
+export function liftVeil(ms = 360) {
+  style(); const v = document.createElement('i'); v.className = 'v3-veil';
+  Object.assign(v.style, { position: 'fixed', inset: '0', zIndex: '8990', background: '#fff', opacity: '0', pointerEvents: 'none' });
+  document.body.appendChild(v); v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
+  return () => setTimeout(() => v.remove(), 700);
+}
 export function liftImg(id) { return new URL(`img/lift_${id}.webp`, V3).href; }
 export async function liftToCard(id, { from = '', rect = null, complete, cleanup, lifted = false, hold = false, curl = 0, xfade = 420, replace = null, still = false, onShown = null } = {}) {
   style();
@@ -291,10 +298,10 @@ export async function liftToCard(id, { from = '', rect = null, complete, cleanup
     else if (fr) await A(fr, [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });     // 비친 그대로의 물건이 화면 위로 겹쳐 올라옴(카메라 화면과 같은 자리)
     else await A(to, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
     navigator.vibrate?.(14);
+    A(bg, [{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });   /* 11/30 사용자: 떠오를 때 카메라 속 실물과 사본이 두 장으로 보임 — 떠오르기 시작과 함께 뒤를 바로 흰 바탕으로 덮어 실물이 안 보이게 */
     await A(o, [{ transform: 'none' }, { transform: 'translateY(-14px) scale(1.06)' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' });   // 붕 — 떠오름
     const glide = A(o, [{ ...pos(r0), transform: 'translateY(-14px) scale(1.06)' }, { ...pos(L), transform: 'none' }], { duration: 760, easing: LIFT_EASE });
     if (fr) { A(to, [{ opacity: 0 }, { opacity: 1 }], { duration: xfade, delay: 160 }); A(fr, [{ opacity: 1 }, { opacity: 0 }], { duration: xfade, delay: 260 }); }
-    A(bg, [{ opacity: 0 }, { opacity: 1 }], { duration: 560, delay: 200, easing: 'ease-out' });
     await glide; await sleep(220);
   }
   if (hold) return el;   // 가운데에 떠 있는 채로 멈춤(흰 바탕) — 부른 쪽이 페이지를 새로 열어 lifted 로 이어 감

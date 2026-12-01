@@ -312,7 +312,10 @@ $('pickGo').addEventListener('click', async () => {
   $('pick').classList.remove('on'); $('cap').classList.remove('on'); $('top').style.opacity = '0';
   store.solve(task.id); collect(task.id);
   // 떠올라 가운데까지는 이 화면에서, 카드로 들어가는 건 엔진 없이 새로 연 화면에서(엔진이 돈 화면 위 완료 화면은 위 막대가 틀어짐)
-  const held = await liftToCard('salon', { from: '../img/salon_03_print.jpg',   /* 11/28 현장 인쇄 색 */ rect: paintRect(), complete: null, hold: true });
+  // 11/30 사용자: 떠오를 때 그림이 바뀌거나 두 장으로 보이지 않게 — 처음부터 수집품 그림(액자 포함 lift_salon) 한 장을 그림 자리(액자 두께만큼 넓힘)에 겹쳐 그대로 떠오름
+  const pr = paintRect(); let rr = pr;
+  if (pr) { const W0 = (pr.r - pr.l) / (1 - 2 * 0.0296), H0 = (pr.b - pr.t) / (1 - 2 * 0.0409), cx = (pr.l + pr.r) / 2, cy = (pr.t + pr.b) / 2; rr = { l: cx - W0 / 2, r: cx + W0 / 2, t: cy - H0 / 2, b: cy + H0 / 2 }; }
+  const held = await liftToCard('salon', { from: new URL('../img/lift_salon.webp', location.href).href, rect: rr, complete: null, hold: true });
   // 11/28 페이지를 새로 열지 않고 이 화면에서 엔진만 끄고 이어 감(새로 열 때 한 프레임 비어 깜빡이던 것)
   ended = true;
   try { XR8.stop(); } catch {}

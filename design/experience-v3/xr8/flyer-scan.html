@@ -322,7 +322,7 @@ $('pickGo').addEventListener('click', async () => {
   store.solve(task.id); collect(task.id);
   // 떠올라 가운데까지는 이 화면에서, 카드로 들어가는 건 엔진 없이 새로 연 화면에서(엔진이 돈 화면 위 완료 화면은 위 막대가 틀어짐)
   await fly3D();   // 11/28 스캔된 그 자리 · 곡면 그대로의 전단지가 떠오르며 펴지고 화면 가운데(수집품 자리)로 — 3D 로
-  const held = await liftToCard('flyer', { from: '../' + TG[0].img, rect: liftRect('flyer'), complete: null, hold: true, still: true, onShown: () => { if (flyG) flyG.visible = false; } });
+  const held = await liftToCard('flyer', { from: '../' + TG[0].img, rect: liftRect('flyer'), complete: null, hold: true, still: true, onShown: () => { if (flyG) flyG.visible = false; } });   /* 흰 막은 엔진을 끌 때까지 그대로(카메라가 다시 비치지 않게) */
   // 11/28 페이지를 새로 열지 않고 이 화면에서 엔진만 끄고 이어 감(새로 열 때 한 프레임 비어 깜빡이던 것)
   ended = true;
   try { XR8.stop(); } catch {}
@@ -353,6 +353,10 @@ function fly3D() {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 48, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
     m.renderOrder = 6; m.frustumCulled = false; bendTo(m, r, Wd, Hd, cyl ? 1 : 0);
     flyG = new THREE.Group(); flyG.add(m); xs.scene.add(flyG);
+    /* 11/30 사용자: 떠오를 때 칼럼 위 실물 전단지와 떠오르는 사본이 두 장으로 보임 — 사본 뒤(카메라 화면 위)를 흰 막으로 빠르게 덮음 */
+    const veil = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false }));
+    veil.renderOrder = 5; veil.frustumCulled = false; xs.scene.add(veil); window.__flyVeil = veil;
+    { const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion); veil.position.copy(cam.position).addScaledVector(fwd, 0.2); veil.quaternion.copy(cam.quaternion); veil.scale.setScalar(4); }
     auraG.updateMatrixWorld(true);
     const p0 = auraG.position.clone(), q0 = auraG.quaternion.clone(), s0 = auraG.scale.x;
     flyG.position.copy(p0); flyG.quaternion.copy(q0); flyG.scale.setScalar(s0);
@@ -369,6 +373,7 @@ function fly3D() {
     const tick = () => {
       const k = Math.min(1, (performance.now() - t0) / T), e = ease(k);
       m.material.opacity = Math.min(1, (performance.now() - t0) / 160);                           // 실제 전단지 위에 같은 자리로 겹쳐 올라옴
+      veil.material.opacity = Math.min(1, Math.max(0, (performance.now() - t0 - 120) / 380));
       const cb = cyl ? 1 - Math.min(1, Math.max(0, (k - 0.08) / 0.62)) : 0;                         // 곡률이 삭 펴짐
       bendTo(m, r, Wd, Hd, cb * cb * (3 - 2 * cb));
       flyG.position.lerpVectors(p0, p1, e); flyG.quaternion.slerpQuaternions(q0, q1, e); flyG.scale.setScalar(s0 + (s1 - s0) * e);

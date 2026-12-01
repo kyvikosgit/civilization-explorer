@@ -20,10 +20,10 @@ import { openDetect, closeDetect } from './detect.js';
 import { openSegScan, preloadSeg } from './segscan.js';
 import { ZONES } from './data.js';
 import { store } from './store.js';
-import { collect, endRow, mountEnd, showComplete, liftToCard, liftImg } from './done.js';
+import { collect, endRow, mountEnd, showComplete, liftToCard, liftImg, liftVeil } from './done.js';
 // 11/30 화구 상자 바로 세우기(ticket-scan.html upright 와 같은 방식) — 수집품 그림(lift_paint.webp 888×909)의 실루엣 기준: 넓이 53.2% · 주축 124.1도(아래로 y) · 무게중심(0.567, 0.516)
 const LP = { w: 888, h: 909, area: 0.5325, ang: 124.06, cx: 0.567, cy: 0.516 };
-window.__paintLift = async (pose) => { const ur = await uprightPaint(pose); setTimeout(() => window.__upEl?.remove(), 240); return liftToCard('paint', { from: liftImg('paint'), rect: ur, cleanup() {}, complete: () => showResult() }); };   /* 점검용 */
+window.__paintLift = async (pose) => { const ur = await uprightPaint(pose); setTimeout(() => window.__upEl?.remove(), 240); window.__veilOff?.(); return liftToCard('paint', { from: liftImg('paint'), rect: ur, cleanup() {}, complete: () => showResult() }); };   /* 점검용 */
 async function uprightPaint(p) {
   if (!p || !(p.area > 200)) return null;
   const s0 = Math.sqrt(p.area / (LP.area * LP.w * LP.h));   // 화면 속 크기(그림 1px = 화면 s0 px)
@@ -33,6 +33,7 @@ async function uprightPaint(p) {
   try { await el.decode(); } catch {}
   const L = p.cx - LP.cx * w, T = p.cy - LP.cy * h;   // 무게중심을 화면 속 상자 중심에
   Object.assign(el.style, { position: 'fixed', zIndex: 9000, left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', pointerEvents: 'none', transformOrigin: `${LP.cx * 100}% ${LP.cy * 100}%`, filter: 'drop-shadow(0 12px 18px rgba(0,0,0,.35))', opacity: '0' });
+  window.__veilOff = liftVeil();   /* 11/30 실물과 사본이 두 장으로 보이지 않게 */
   document.body.appendChild(el);
   await el.animate([{ opacity: 0, transform: `rotate(${turn}deg) scale(${k0})` }, { opacity: 1, transform: `rotate(${turn}deg) scale(${k0})` }], { duration: 180, fill: 'forwards' }).finished.catch(() => {});
   const cx = innerWidth / 2, cy = innerHeight * 0.46, dx = cx - p.cx, dy = cy - p.cy;
@@ -264,7 +265,7 @@ function startScan() {
       // 11/30 사용자: 기차표와 똑같이 — 오린 카메라 사진으로 바꿔치기하지 않고, 깨끗한 화구 상자 그림(수집품 카드 속 그림)이 화면 속 상자 자리 · 기울기로 겹쳐 뜬 뒤
       //   카드와 같은 방향으로 돌며 바로 서고 그대로 떠올라 수집품으로(겹쳐 보이는 그림 없게 — 바로 선 그림 위로 같은 그림이 덮인 뒤 걷음)
       const ur = await uprightPaint(pose) || rect;
-      setTimeout(() => window.__upEl?.remove(), 240);
+      setTimeout(() => window.__upEl?.remove(), 240); window.__veilOff?.();
       liftToCard('paint', { from: liftImg('paint'), rect: ur, cleanup: teardown, complete: () => showResult() });
     },
     onClose: () => showGuide(),

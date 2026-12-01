@@ -60,8 +60,8 @@ function toColumn() { stage = 'walk'; document.body.classList.add('walked'); gui
 // ── 칼럼의 전단지
 const FLYER = {
   coach: COACH,
-  title: '그 모임 이름이 뭐였더라?',
-  sub: '칼럼에 붙은 전단지 가운데\n그 모임 이름이 적힌 것을 찾아 비춰 보세요',
+  title: '그 모임의 이름을 찾아 주세요',   /* 11/30 사용자: 반말 혼잣말 → 존댓말 */
+  sub: '칼럼에 붙은 전단지 가운데\n그 모임의 이름이 적힌 전단지를 비춰 주세요',
   buttons: [{ label: '전단지 찾기', cam: true, on: openFlyer }],
 };
 // 11/28 사용자: 전단지 카메라도 살롱 기준으로 — 8th Wall 스캔 화면(xr8/flyer-scan.html)에서 오라 · 설명 카드 · [선택] → 떠올라 수집품. 앱 안(file://)에는 8th Wall 페이지가 없으므로 사이트에서 연다
