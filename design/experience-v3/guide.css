@@ -98,7 +98,7 @@
 .v3-role.has-back{padding-top:calc(env(safe-area-inset-top) + 64px)}   /* 11/24: 뒤로 단추는 맨 위 단독 줄 · 글은 왼쪽 여백(20px)에 맞춤(시민사회와 같은 자리) */
 .v3-role .eyebrow,.role-head .eyebrow{display:block!important;margin:0 0 8px!important;padding:0!important;background:none!important;border:0!important;text-align:right;font:italic 500 18px/1.2 'Cormorant Garamond',Georgia,'Times New Roman',serif!important;letter-spacing:.01em!important;text-transform:none!important;color:rgba(255,247,234,.74)!important;text-shadow:0 1px 8px rgba(0,0,0,.6)!important}   /* 11/30 사용자: 영문 줄 · 제목 · 설명 간격이 따로 놀던 것 — 8 · 6px 로 한 묶음 · 칩은 더 나쁨 — 오른쪽에 다른 글꼴(세리프 이탤릭)로 영어 그대로, 대문자 · 자간 없음 */
 .v3-role h1{margin:0;font-family:Freesentation,-apple-system,sans-serif;font-weight:700;font-size:24px;line-height:1.32;letter-spacing:-.01em;color:#FFF7EA;text-shadow:0 2px 14px rgba(0,0,0,.55)}
-.v3-role .lead{margin:6px 0 0;font-size:15px;line-height:1.5;letter-spacing:0;color:rgba(255,247,234,.82);text-shadow:0 1px 8px rgba(0,0,0,.6);max-width:340px}
+.v3-role .lead{margin:12px 0 0;font-size:15px;line-height:1.5;letter-spacing:0;color:rgba(255,247,234,.82);text-shadow:0 1px 8px rgba(0,0,0,.6);max-width:340px}
 .v3-role>*{opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
 .v3-role.in>*{opacity:1;transform:none}
 .v3-role.in h1{transition-delay:.15s}

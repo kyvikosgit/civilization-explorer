@@ -34,3 +34,4 @@ body:not(.more) #story,body:not(.more) .more-clues,#today{display:none!important
 .board.painted .bd-row:last-child{border-bottom:0}
 .board.painted .bd-t{display:block;font-family:'Old Standard TT',Georgia,serif;font-weight:700;font-size:17px;line-height:1.25;letter-spacing:.16em;color:#EFE3C4;text-shadow:0 0 1px rgba(239,227,196,.45)}
 .intro-bar{z-index:5}   /* 뒤로 단추가 역할 줄의 어둠 아래로 묻히지 않게 */
+.board,.flaps{visibility:hidden!important}   /* 12/1 사용자: 예전 체험의 출발 안내판(DÉPARTS · 역 이름) 뺌 — 다른 체험 첫 화면과 같게 */
