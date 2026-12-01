@@ -62,8 +62,8 @@ const CSS = `
 .v3-seg .card{z-index:6}.v3-seg .pick{z-index:6}
 /* 11/29 사용자: 설명 카드 없이 '찾았습니다' 한 줄 · 가운데 맞출 자리 틀(찾으면 사라짐) */
 .v3-seg .card.capf{left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 94px);max-width:none;display:block;text-align:center;padding:0;background:none;box-shadow:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
-.v3-seg .card.capf span{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:14px;background:rgba(20,16,13,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:rgba(255,247,234,.95);font-size:13.5px;font-weight:600}
-.v3-seg .card.capf span::before{content:'';width:7px;height:7px;border-radius:50%;background:#E9C77B}
+.v3-seg .card.capf span{display:inline-flex;align-items:center;padding:10px 18px 10px 14px;border-radius:22px;background:rgba(20,16,13,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#FFF7EA;font-size:17px;font-weight:700;line-height:1.3;gap:8px}
+.v3-seg .card.capf span::before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:#E9C77B}
 .v3-seg .sfocus{position:fixed;left:50%;top:46%;width:min(58vw,260px);aspect-ratio:1/1;transform:translate(-50%,-50%);z-index:4;pointer-events:none;transition:opacity .3s}
 .v3-seg .sfocus.off{opacity:0}
 .v3-seg .sfocus i{position:absolute;width:22px;height:22px;border:2.5px solid rgba(255,247,234,.9);filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
@@ -100,7 +100,7 @@ export function openSegScan(o) {
     <div class="ret"><i></i><i></i><i></i><i></i><b></b></div>
     <svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" stroke-dasharray="176" stroke-dashoffset="176"/></svg>
     <div class="msg"><span></span></div><div class="wait">${T('카메라를 켜는 중입니다')}</div>
-    ${o.pick ? `<div class="sfocus"><i></i><i></i><i></i><i></i></div><div class="card capf"><span>${T('찾았습니다')}</span></div><div class="pick"><button type="button">${T('선택')}</button></div>` : ''}`;
+    ${o.pick ? `<div class="sfocus"><i></i><i></i><i></i><i></i></div><div class="card capf"><span>${T(o.foundName || '찾았습니다')}</span></div><div class="pick"><button type="button">${T('선택')}</button></div>` : ''}`;
   if (o.pick) { el.classList.add('pickmode'); if (!document.querySelector('link[href*="Gowun+Batang"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap'; document.head.appendChild(l); } }
   document.body.appendChild(el);
   const $ = (q) => el.querySelector(q);
