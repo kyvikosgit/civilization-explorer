@@ -4,76 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#16110c">
-<script src="i18n.js"></script>   <!-- 11/30 점검: QR 사진 화면에 번역이 없던 것 -->
-<title>나의 초상 사진</title>
+<meta name="theme-color" content="#15110D">
+<script src="i18n.js"></script>
+<title>나다르 사진관의 내 초상</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Freesentation/Freesentation.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
 <style>
-/* QR 로 찾아온 사진 — 앱(수집함) · 앱 없는 폰(웹) 공통. 11/03: 사진을 받으면 수집함에 저절로 → 끝 줄(done.js) [목록으로 | 다음 미션] · 체험 더보기 + 폰에 사진 저장 */
-#end{width:min(100%,360px);margin-top:22px}
-:root{color-scheme:dark}
+/* 12/1 사용자: QR 로 받는 단독 페이지 — 처음부터 다시. 앱이 없어도 열림(누구나), 미션 단추 없음.
+   사진 = 1860년대 나다르 사진관의 명함판 사진(carte de visite)처럼 크림색 대지에 붙여 보여 줌 — 대지 아래 사진관 인쇄(Nadar · 35, Boulevard des Capucines)
+   위 = 전시 로고(MONET 100), 아래 = 저장 단추 하나 · 보관 안내 · 전시 기간 · 장소. 앱 안(앱 QR 스캐너로 연 경우)에서만 [확인] */
+:root{--w:max(230px,min(calc(100vw - 40px),330px,calc((100dvh - 330px) * 0.64)));color-scheme:dark;--bg:#15110D;--ink:#F2EDE2;--mute:rgba(242,237,226,.56);--card:#EEE4CE;--card2:#E2D5B8;--cardLine:#BDA67A;--cardInk:#4B3B26}
 *{margin:0;padding:0;box-sizing:border-box}
-body{min-height:100dvh;background:radial-gradient(90% 60% at 50% 30%,#2a221c,#100c0a);color:#F2EDE2;font-family:Freesentation,sans-serif;display:flex;flex-direction:column;align-items:center;padding:calc(28px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));word-break:keep-all}
-.cap{font-size:13px;font-weight:700;color:#E9C77A}
-h1{font-family:Paperlogy,sans-serif;font-weight:800;font-size:24px;margin-top:4px;text-align:center}
-.ph{margin-top:22px;width:min(100%,360px,calc(56dvh * 3 / 4));aspect-ratio:3/4;display:grid;place-items:center;border-radius:6px;background:rgba(242,237,226,.06);box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden}
-.ph img{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .8s}
+html,body{min-height:100%;background:var(--bg)}
+body{min-height:100dvh;color:var(--ink);font-family:Freesentation,-apple-system,'Apple SD Gothic Neo','Hiragino Sans','PingFang SC',sans-serif;
+  background:radial-gradient(120% 70% at 50% 34%,#2B2219 0%,#1A1511 55%,var(--bg) 100%);
+  display:flex;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 26px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 22px) max(20px,env(safe-area-inset-left,0px));-webkit-font-smoothing:antialiased}
+.logo{width:136px;height:auto;display:block;opacity:.92}
+.cdv{position:relative;margin-top:26px;width:var(--w);background:linear-gradient(160deg,var(--card),var(--card2));border-radius:7px;padding:14px 14px 0;
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 24px 60px rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.35)}
+.cdv::before{content:'';position:absolute;inset:6px;border:1px solid var(--cardLine);border-radius:4px;opacity:.7;pointer-events:none}
+.ph{position:relative;aspect-ratio:3/4;background:#2a231b;overflow:hidden;box-shadow:0 0 0 1px rgba(75,59,38,.35)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
 .ph img.on{opacity:1}
-.ph p{font-size:14px;color:rgba(242,237,226,.6);text-align:center;padding:20px;white-space:pre-line}
-.btns{width:min(100%,360px);display:flex;gap:8px;margin-top:22px}
-.btn{flex:1;height:52px;border-radius:12px;border:0;font:inherit;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.btn.line{background:rgba(242,237,226,.08);color:#F2EDE2;border:1px solid rgba(242,237,226,.2)}
-.btn.fill{background:#E9C77A;color:#1a0d08}
-.btn[disabled]{opacity:.55}
-.dl{margin-top:12px;font-size:14px;color:rgba(242,237,226,.7);background:none;border:0;font-family:inherit}
-.dl.in-done{display:block;margin:20px 0 0;width:100%;min-height:56px;border-radius:12px;border:0;background:#111;color:#fff;font-size:17px;font-weight:700}   /* 11/30 이 화면의 유일한 동작 = 꽉 찬 주 단추 */
+.ph .wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:rgba(242,237,226,.72);font-size:14px;line-height:1.5;text-align:center;padding:20px;white-space:pre-line}
+.ph .wait::before{content:'';width:30px;height:30px;border-radius:50%;border:2.5px solid rgba(242,237,226,.16);border-top-color:#E2C78A;animation:spin .9s linear infinite}
+.ph.err .wait::before{display:none}
+.ph .sheen{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,240,210,.07) 50%,transparent 70%);background-size:220% 100%;animation:sheen 1.8s linear infinite}
+.ph.ok .wait,.ph.ok .sheen,.ph.err .sheen{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sheen{from{background-position:120% 0}to{background-position:-120% 0}}
+.imp{text-align:center;color:var(--cardInk);padding:12px 0 14px}
+.imp b{display:block;font:italic 600 26px/1 'Cormorant Garamond',Georgia,serif}
+.imp small{display:block;margin-top:5px;font:italic 500 13px/1.2 'Cormorant Garamond',Georgia,serif;opacity:.8}
+.act{position:relative;z-index:1;width:var(--w);margin-top:24px;display:flex;flex-direction:column;gap:10px}
+.btn{-webkit-appearance:none;appearance:none;box-shadow:none;height:56px;border-radius:12px;border:0;font:700 17px/1 Freesentation,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.main{background:var(--ink);color:#16110C}
+.btn.main[disabled]{opacity:.4}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(242,237,226,.28)}
+.note{margin-top:14px;width:var(--w);text-align:center;font-size:13px;line-height:1.5;color:var(--mute)}
+.foot{margin-top:auto;padding-top:28px;text-align:center;font-size:12px;line-height:1.6;color:rgba(242,237,226,.42)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.ph .sheen,.ph .wait::before{animation:none}}
 </style>
 </head>
 <body>
-<p class="cap">나다르 사진관</p>
-<h1>당신의 초상</h1>
-<div class="ph" id="ph"><p id="msg">사진을 불러오는 중</p><img id="img" alt="나다르 사진관 화풍의 내 사진"></div>
-<button class="dl" id="dl" type="button" hidden>폰에 사진 저장</button>
-<div id="end"></div>
+<img class="logo" id="logo" src="img/emblem/lockup_tight.png" alt="MONET 100">
+<div class="cdv">
+  <div class="ph" id="ph"><i class="sheen"></i><p class="wait" id="msg">사진을 불러오는 중입니다</p><img id="img" alt="나다르 사진관의 내 초상"></div>
+  <div class="imp"><b>Nadar</b><small>35, Boulevard des Capucines · Paris</small></div>
+</div>
+<div class="act">
+  <button class="btn main" id="dl" type="button" disabled><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>사진 저장하기</span></button>
+  <button class="btn line" id="retry" type="button" hidden>다시 시도</button>
+  <button class="btn line" id="ok" type="button" hidden>확인</button>
+</div>
+<p class="note" id="note">사진은 일정 기간이 지나면 자동으로 지워집니다</p>
+<p class="foot">MONET 100 · 2026. 12. 5 – 2027. 2. 28<br>신세계본점 더 헤리티지 4F 뮤지엄</p>
 <script type="module">
-// 11/13~: 사진은 서버 저장소(nadar-photos)에 있다 — 주소로 바로 받는다(일정 기간 뒤 자동 삭제). 예전 방식 사진은 벽 액자 화면에 '이 사진 주세요'(get)를 보내 받는다
+// 사진 = 서버 저장소(nadar-photos/<room>/<id>) — 주소로 바로 받는다(일정 기간 뒤 자동 삭제). 예전 방식 사진은 벽 액자 화면에 '이 사진 주세요'(get)를 보내 받는다
 import { joinRoom } from './link.js';
-import { showComplete } from './done.js';
-const $ = (s) => document.getElementById(s), id = new URLSearchParams(location.search).get('id');
+const $ = (s) => document.getElementById(s), qs = new URLSearchParams(location.search), id = qs.get('id'), room = qs.get('room') || 'c4';
+const T = (s) => (window.M100_T ? window.M100_T(s) : s);
+const L = window.M100_LANG; if (L && L !== 'ko') $('logo').src = `img/emblem/lockup_tight_${L}.png`;
+const inApp = !!(window.__m100app || window.ReactNativeWebView);
+const STORE = `https://bttjtkhfyzapcsqocick.supabase.co/storage/v1/object/public/nadar-photos/${encodeURIComponent(room)}/${encodeURIComponent(id || '')}`;
 let got = null;
-const room = new URLSearchParams(location.search).get('room') || 'c4';
-const STORE = `https://bttjtkhfyzapcsqocick.supabase.co/storage/v1/object/public/nadar-photos/${encodeURIComponent(room)}/${id}`;
-const link = joinRoom({ img: (p) => onImg(p) });
+const fail = (msg) => { if (got) return; $('ph').classList.add('err'); $('msg').textContent = T(msg); $('dl').hidden = true; $('retry').hidden = false; };
 function onImg(p) {
   if (p?.id !== id || got) return;
-  if (p.missing) { $('msg').textContent = '사진을 찾지 못했습니다.\n벽 액자에 사진이 걸려 있는 동안 다시 스캔해 주세요.'; return; }
-  got = p.url || p.img; $('img').src = got; $('img').classList.add('on'); $('msg').hidden = true;
-  $('dl').hidden = false;
-  // 받은 사진이 곧 수집품 — 저절로 담는다
-  try { localStorage.setItem('m100v3_nadar', JSON.stringify({ id, img: got, at: Date.now() })); } catch {}
+  if (p.missing) { fail('사진을 찾지 못했습니다.\n벽 액자에 사진이 걸려 있는 동안 다시 스캔해 주세요.'); return; }
+  got = p.url || p.img;
+  const im = $('img'); im.onload = () => { $('ph').classList.add('ok'); im.classList.add('on'); }; im.src = got;
+  $('ph').classList.remove('err'); $('retry').hidden = true; $('dl').hidden = false; $('dl').disabled = false;
+  if (inApp) $('ok').hidden = false;
+  try { localStorage.setItem('m100v3_nadar', JSON.stringify({ id, img: got, at: Date.now() })); } catch {}   // 앱 수집함 — 받은 사진이 곧 수집품
   navigator.vibrate?.(16);
-  // 11/18: 사진은 서버 저장소에 올라가고 일정 기간 뒤 자동으로 지워진다 — '이 폰에만 남는다'는 사실이 아니었다. 나다르가 35번지를 쓴 것은 1860년대~1872년
-  showComplete('nadar', { item: { name: '나다르 사진관의 내 초상', sub: '1860년대 파리 · 카퓌신 대로 35번지 나다르 사진관', img: got, contain: true }, body: '사진은 일정 기간이 지나면 자동으로 지워집니다. 아래 단추로 폰 사진첩에 저장해 두세요.', more: () => { location.href = 'nadar.html?more'; } });
-  // 공통 화면 위에 '폰에 사진 저장'을 올린다
-  setTimeout(() => { const t = document.querySelector('.v3-done .d-txt'); const dl = $('dl'); if (t && dl) { dl.classList.add('in-done'); t.appendChild(dl); } }, 50);
-  // 11/30 사용자: 앱 없이 QR 로 받는 사람도 보는 화면 — 미션 단추(목록으로 · 다음 미션 · 다시 체험하기) · '미션 완료' 표시 · 뒤로 화살표는 뺌.
-  //   앱 안(앱의 QR 스캐너로 연 경우)에서는 [확인] 하나만 남겨 구역 화면으로 돌아갈 수 있게
-  const inApp = !!(window.__m100app || window.ReactNativeWebView);
-  const tidy = () => { const d = document.querySelector('.v3-done'); if (!d) return; d.querySelector('.d-again')?.remove(); d.querySelector('.d-cap')?.remove();
-    if (!inApp) { d.querySelector('.d-foot')?.remove(); const a = d.querySelector('.d-bar a'); if (a) a.style.visibility = 'hidden'; } };
-  tidy(); setTimeout(tidy, 60);
 }
-const ask = () => { if (!got) link.send('get', { id }).catch(() => {}); };
-// 11/13: 사진은 서버 저장소에 있다 — 주소로 바로. 없으면(예전 방식 사진) 액자에 요청
-if (id) { const t = new Image(); t.onload = () => onImg({ id, url: STORE }); t.src = STORE; }
-if (!id) $('msg').textContent = 'QR을 다시 스캔해 주세요.';
-else { link.ready.then(ask); [2500, 5000, 8000].forEach((t) => setTimeout(ask, t)); setTimeout(() => { if (!got) $('msg').textContent = '액자와 연결되지 않았습니다.\n벽 액자에 사진이 걸려 있는 동안 다시 스캔해 주세요.'; }, 11000); }
+if (!id) fail('QR을 다시 스캔해 주세요.');
+else {
+  const t = new Image(); t.onload = () => onImg({ id, url: STORE }); t.src = STORE;
+  const link = joinRoom({ img: (p) => onImg(p) });
+  const ask = () => { if (!got) link.send('get', { id }).catch(() => {}); };
+  link.ready.then(ask); [2500, 5000, 8000].forEach((ms) => setTimeout(ask, ms));
+  setTimeout(() => fail('액자와 연결되지 않았습니다.\n벽 액자에 사진이 걸려 있는 동안 다시 스캔해 주세요.'), 11000);
+}
+$('retry').onclick = () => location.reload();
+$('ok').onclick = () => { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'close' })); else history.back(); };
 $('dl').onclick = async () => {
-  const blob = await (await fetch(got)).blob(), file = new File([blob], `nadar_${id}.jpg`, { type: 'image/jpeg' });
-  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  if (!got) return;
+  try {
+    const blob = await (await fetch(got)).blob(), file = new File([blob], `nadar_${id}.jpg`, { type: blob.type || 'image/jpeg' });
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } catch { window.open(got, '_blank'); }
 };
 </script>
 </body>

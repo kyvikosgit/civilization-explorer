@@ -187,7 +187,7 @@ async function shoot() {
   let cw = zw, chh = zh; if (cw / chh > 3 / 4) cw = chh * 3 / 4; else chh = cw * 4 / 3;
   const c = document.createElement('canvas'); c.width = Math.round(cw); c.height = Math.round(chh);
   c.getContext('2d').drawImage(src, (iw - cw) / 2, (ih - chh) / 2, cw, chh, 0, 0, c.width, c.height);
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(20)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');   /* 12/1 사용자: 사진 주소를 유추할 수 없게 — 시각+3글자(추측 가능) → 무작위 20글자(약 103비트) */
   const comp = c;
   if (DEBUG) console.log('[shot]', iw + '×' + ih, '→', c.width + '×' + c.height);
   // 진행 신호: 1초마다 액자로(단계 · 경과 초). 신호가 끊기면 액자가 '응답 없음'을 띄운다
