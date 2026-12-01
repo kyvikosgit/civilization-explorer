@@ -47,6 +47,7 @@ body{min-height:100dvh;color:var(--ink);font-family:Freesentation,-apple-system,
 .btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(242,237,226,.28)}
 .note{margin-top:14px;width:var(--w);text-align:center;font-size:13px;line-height:1.5;color:var(--mute)}
 .foot{margin-top:auto;padding-top:28px;text-align:center;font-size:12px;line-height:1.6;color:rgba(242,237,226,.42)}
+.btn.main.done{background:#DCE6D2;color:#24361E}   /* 12/1 저장 뒤 잠깐: 초록 기운 + 체크 */
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.ph .sheen,.ph .wait::before{animation:none}}
 </style>
@@ -94,12 +95,19 @@ else {
 }
 $('retry').onclick = () => location.reload();
 $('ok').onclick = () => { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'close' })); else history.back(); };
+// 12/1 사용자: 저장하면 저장됐다고 알려 줘야 — 단추가 잠깐 '저장했습니다'(체크)로 바뀜
+const DL0 = $('dl').innerHTML; let savedT = 0;
+function saved() {
+  const b = $('dl'); b.classList.add('done'); b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${T('사진을 저장했습니다')}</span>`;
+  navigator.vibrate?.(14); clearTimeout(savedT); savedT = setTimeout(() => { b.classList.remove('done'); b.innerHTML = DL0; }, 2600);
+}
 $('dl').onclick = async () => {
   if (!got) return;
   try {
     const blob = await (await fetch(got)).blob(), file = new File([blob], `nadar_${id}.jpg`, { type: blob.type || 'image/jpeg' });
-    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); saved(); return; } catch (e) { if (e?.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    saved();
   } catch { window.open(got, '_blank'); }
 };
 </script>
