@@ -129,7 +129,7 @@ export const ZONES = [
     id: 'atelier', no: 'C-3', loc: '4F · C-3 화가의 작업 공간', title: '화가를 밖으로 이끈 것',
     tasks: [{
       id: 'paint', collect: true,
-      question: '화가의 작업 공간에서 금속 튜브물감을 찾아 카메라에 담아 주세요.',
+      question: '화가의 작업 공간에서 화구 상자를 찾아 카메라에 담아 주세요.',
       find: '소품에 카메라를 비추세요',
       mind: null, // 소품 라벨(평면 인쇄면)로 타깃 생성 예정
       pending: '소품 실물 사진을 받으면 인식 타깃을 만듭니다',
