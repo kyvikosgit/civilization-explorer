@@ -161,7 +161,7 @@ export function showComplete(zoneId, { item, title = '', body = '', note = '', m
   style();
   void more;
   const zone = ZONES.find((z) => z.id === zoneId);
-  const total = COLLECT_IDS.length, got = COLLECT_IDS.filter((id) => store.saved(id)).length;
+  const total = COLLECT_IDS.length, got = COLLECT_IDS.filter((id) => store.has(id)).length;
   const slot = COLLECT_IDS.findIndex((id) => ZONES.find((z) => z.id === zoneId)?.tasks.some((t) => t.id === id));   // 이 구역 수집품 칸(없으면 -1 · 나다르)
   const cc = slot >= 0 ? ccOf(COLLECT_IDS[slot]) : '';   // 11/23 수집품 카드 그림(앱과 같은 것) — 큰 카드 · 날아가는 사본 · 칸 모두
   const img = cc || (item?.img ? new URL(item.img, V3).href : '');
@@ -183,7 +183,7 @@ export function showComplete(zoneId, { item, title = '', body = '', note = '', m
       <p class="d-cap">${esc(cap)}</p>
       ${img ? `<div class="d-card"><img src="${esc(big)}" alt=""></div>` : ''}
       ${item?.name ? `<p class="d-name">${esc(item.name)}</p>` : ''}${item?.sub ? `<p class="d-sub">${esc(item.sub)}</p>` : ''}
-      ${slot >= 0 ? `<div class="d-col"><p class="d-colt">나의 수집품<span class="d-cnt"><b>${got - 1}</b> / ${total}</span></p><div class="d-slots">${COLLECT_IDS.map((id, i) => { const it = findTask(id)?.task?.item; const on = i !== slot && store.saved(id); return `<span class="${on ? 'on' : ''}${i === slot ? ' me' : ''}">${on && (ccOf(id) || it?.img) ? `<img src="${esc(ccOf(id) || new URL(it.img, V3).href)}" alt="">` : ''}</span>`; }).join('')}</div></div>` : ''}
+      ${slot >= 0 ? `<div class="d-col"><p class="d-colt">나의 수집품<span class="d-cnt"><b>${COLLECT_IDS.filter((id, i) => i !== slot && store.has(id)).length}</b> / ${total}</span></p><div class="d-slots">${COLLECT_IDS.map((id, i) => { const it = findTask(id)?.task?.item; const on = i !== slot && store.has(id); return `<span class="${on ? 'on' : ''}${i === slot ? ' me' : ''}">${on && (ccOf(id) || it?.img) ? `<img src="${esc(ccOf(id) || new URL(it.img, V3).href)}" alt="">` : ''}</span>`; }).join('')}</div></div>` : ''}
       <div class="d-txt">${title ? `<p class="d-title">${esc(title)}</p>` : ''}${body ? `<p class="d-body">${esc(body)}</p>` : ''}${note ? `<p class="d-note">${esc(note)}</p>` : ''}${guide ? `<p class="d-guide">${esc(guide)}</p>` : ''}</div>
     </div></div>
     <div class="d-foot"></div>`;

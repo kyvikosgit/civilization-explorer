@@ -95,12 +95,12 @@ function fitEmblem() {   /* 11/30 점검: 영 · 일 · 중에서 엠블럼 글�
   fit(); setTimeout(fit, 300); setTimeout(fit, 1200);
 }
 function render() {
-  const got = COLLECT_IDS.filter((id) => store.saved(id)), n = got.length, all = n === COLLECT_IDS.length, red = store.redeemed();
+  const got = COLLECT_IDS.filter((id) => store.has(id)), n = got.length, all = n === COLLECT_IDS.length, red = store.redeemed();
   let h = `<div class="d-bar"><a href="index.html" aria-label="체험 목록으로">${BACK}</a><div class="d-loc">출구</div><span></span></div><div class="d-scroll"><div class="d-in">`;
   h += `<section class="ex-hero ${all ? 'done' : 'not'}"><div class="ex-medal">${emblem(all)}</div>
         <h1 class="ex-title">${all ? '변화의 시대를<br>지나왔습니다' : `${n} / ${COLLECT_IDS.length}`}</h1>
         <p class="ex-sub">${all ? '다섯 이야기를 모두 모아 완주 엠블럼이 완성되었습니다' : '다섯 이야기를 모두 모으면 완주 엠블럼이 완성되고, 출구에서 기념품을 드립니다'}</p></section>`;
-  h += `<div class="ex-row">${COLLECT_IDS.map((id) => { const { zone, task } = findTask(id); const it = task.item, on = store.saved(id);
+  h += `<div class="ex-row">${COLLECT_IDS.map((id) => { const { zone, task } = findTask(id); const it = task.item, on = store.has(id);
     return `<div class="ex-it ${on ? '' : 'off'}"><i class="${it.contain ? 'contain' : ''}">${on ? `<img src="${esc(it.img)}" alt="">` : ''}</i><b>${esc(it.name)}</b>${on ? '' : `<small>${esc(ZONE_NAME[zone.id] || '')}</small>`}</div>`   /* 11/30 점검: 구역 코드(B · C-1 …) 대신 구역 이름 */; }).join('')}</div>`;
   if (all) {
     void COMPLETE_MESSAGE;   /* 11/30 사용자: 그럴듯한 맺음 문구 전부 뺌 */

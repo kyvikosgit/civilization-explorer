@@ -28,6 +28,7 @@ export function replay(ids) { try { sessionStorage.setItem(AG, JSON.stringify(id
 export const store = {
   solved: (id) => !again().includes(id) && !!read().solved?.[id],      // 정답을 맞힘
   saved: (id) => window.M100_INTRO?.mode !== 'only' && !again().includes(id) && !!read().saved?.[id],        // 수집함에 담음 (11/20: 도입만 볼 때는 늘 처음처럼 — 결과 화면이 도입 위에 뜨지 않게)
+  has: (id) => !!read().saved?.[id],   // 12/1 수집함에 실제로 있는지('다시 체험하기' 중에도 그대로 — 개수 · 칸 표시는 이걸로. 한 번 담긴 건 빠져 보이지 않게)
   solve(id) { const s = read(); (s.solved ||= {})[id] = Date.now(); write(s); },
   save(id) { unagain(id); const s = read(); (s.saved ||= {})[id] = Date.now(); (s.solved ||= {})[id] ||= Date.now(); write(s); },
   redeemed: () => read().redeemed || 0,       // 굿즈 수령 시각
