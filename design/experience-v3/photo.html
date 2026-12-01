@@ -28,7 +28,7 @@ h1{font-family:Paperlogy,sans-serif;font-weight:800;font-size:24px;margin-top:4p
 .btn.fill{background:#E9C77A;color:#1a0d08}
 .btn[disabled]{opacity:.55}
 .dl{margin-top:12px;font-size:14px;color:rgba(242,237,226,.7);background:none;border:0;font-family:inherit}
-.dl.in-done{display:block;margin:16px 0 0;width:100%;min-height:48px;border-radius:12px;border:1px solid #DDD8CE;color:#111;font-size:15px;font-weight:700}
+.dl.in-done{display:block;margin:20px 0 0;width:100%;min-height:56px;border-radius:12px;border:0;background:#111;color:#fff;font-size:17px;font-weight:700}   /* 11/30 이 화면의 유일한 동작 = 꽉 찬 주 단추 */
 </style>
 </head>
 <body>
@@ -58,6 +58,12 @@ function onImg(p) {
   showComplete('nadar', { item: { name: '나다르 사진관의 내 초상', sub: '1860년대 파리 · 카퓌신 대로 35번지 나다르 사진관', img: got, contain: true }, body: '사진은 일정 기간이 지나면 자동으로 지워집니다. 아래 단추로 폰 사진첩에 저장해 두세요.', more: () => { location.href = 'nadar.html?more'; } });
   // 공통 화면 위에 '폰에 사진 저장'을 올린다
   setTimeout(() => { const t = document.querySelector('.v3-done .d-txt'); const dl = $('dl'); if (t && dl) { dl.classList.add('in-done'); t.appendChild(dl); } }, 50);
+  // 11/30 사용자: 앱 없이 QR 로 받는 사람도 보는 화면 — 미션 단추(목록으로 · 다음 미션 · 다시 체험하기) · '미션 완료' 표시 · 뒤로 화살표는 뺌.
+  //   앱 안(앱의 QR 스캐너로 연 경우)에서는 [확인] 하나만 남겨 구역 화면으로 돌아갈 수 있게
+  const inApp = !!(window.__m100app || window.ReactNativeWebView);
+  const tidy = () => { const d = document.querySelector('.v3-done'); if (!d) return; d.querySelector('.d-again')?.remove(); d.querySelector('.d-cap')?.remove();
+    if (!inApp) { d.querySelector('.d-foot')?.remove(); const a = d.querySelector('.d-bar a'); if (a) a.style.visibility = 'hidden'; } };
+  tidy(); setTimeout(tidy, 60);
 }
 const ask = () => { if (!got) link.send('get', { id }).catch(() => {}); };
 // 11/13: 사진은 서버 저장소에 있다 — 주소로 바로. 없으면(예전 방식 사진) 액자에 요청
