@@ -21,9 +21,7 @@ body{min-height:100dvh;color:var(--ink);font-family:Freesentation,-apple-system,
   background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 18%,rgba(0,0,0,0) 82%,rgba(0,0,0,.28)),linear-gradient(rgba(70,38,20,.35),rgba(70,38,20,.35)),url(img/nadar_wall/walnut.jpg) center/260px auto,#3A2416;
   display:flex;flex-direction:column;align-items:center;
   padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(16px,env(safe-area-inset-left,0px))}
-/* 판벽 좌우 기둥의 금색 몰딩 패널(시안의 양옆 칸) */
-body::before,body::after{content:'';position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);bottom:14px;width:max(10px,calc((100vw - var(--bay)) / 2 - 22px));border:2px solid var(--gold);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.35);border-radius:2px;pointer-events:none;opacity:.85}
-body::before{left:10px}body::after{right:10px}
+/* 12/1 사용자: 좌우 금색 직사각형 뺌 */
 :root{--bay:min(100vw - 56px,360px)}
 .logo{width:128px;height:auto;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
 .wall{width:var(--bay);margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -31,10 +29,9 @@ body::before{left:10px}body::after{right:10px}
 .row.bot{align-items:flex-start}
 .row img{display:block;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
 .row .a{width:25%}.row .b{width:22.5%}.row .c{width:24%}
-.big{position:relative;width:min(54%,calc((100dvh - 480px) * 0.5636));min-width:118px;aspect-ratio:510/905;padding:7px;
-  background:linear-gradient(135deg,var(--goldHi),var(--gold) 30%,var(--goldLo) 55%,var(--goldHi) 80%,var(--gold));box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,240,200,.5)}
-.ph{position:relative;width:100%;height:100%;background:#0B0907;box-shadow:inset 0 0 0 3px #0B0907,inset 0 0 0 4px rgba(201,164,92,.6);overflow:hidden}
-.ph img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:cover;object-position:50% 35%;opacity:0;transition:opacity .9s ease}
+.big{position:relative;width:min(54%,calc((100dvh - 480px) * 0.6));min-width:118px;aspect-ratio:600/1000;background:url(img/nadar_wall/na_frame.jpg) center/100% 100% no-repeat;box-shadow:0 14px 30px rgba(0,0,0,.6)}   /* 12/1 사용자: 액자 = 시안 가운데 액자 그대로(옅은 금색 평판 몰딩 + 검은 테) — 시안에서 잘라 낸 액자 그림 위 안쪽 자리에 내 사진 */
+.ph{position:absolute;left:7.6%;right:7.6%;top:4.6%;bottom:4.6%;background:#14110E;overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;opacity:0;transition:opacity .9s ease}
 .ph img.on{opacity:1}
 .ph .wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:rgba(242,237,226,.72);font-size:13px;line-height:1.5;text-align:center;padding:14px;white-space:pre-line}
 .ph .wait::before{content:'';width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(242,237,226,.16);border-top-color:var(--goldHi);animation:spin .9s linear infinite}
