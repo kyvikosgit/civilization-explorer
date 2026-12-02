@@ -118,19 +118,26 @@ async function setZoom(z) {
   try { localStorage.setItem('m100-booth-zoom', String(ZOOM)); } catch {}
   await applyZoom();
 }
+/* 12/2 사용자: [카메라 다시 켜기]가 눌리지도 않고 카메라도 안 켜짐 — 첫 카메라 켜기를 모듈 맨 위에서 기다리고 있어서(await startCam()),
+   카메라가 응답하지 않으면 그 아래 단추 · 3키 패드 · 태블릿 연결 코드가 아예 실행되지 않았음. 이제 기다리지 않고, 켜기마다 8초 제한 · 한 번에 하나만 */
+let camTry = 0;
+const within = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what + ' timeout')), ms))]);
 async function startCam() {
+  const my = ++camTry;
   try {
-    video.srcObject?.getTracks().forEach((t) => t.stop());
-    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 4032 }, height: { ideal: 3024 }, aspectRatio: { ideal: 4 / 3 } }, audio: false });   // 누르는 순간 이 영상 화면을 그대로 씀 — 가능한 최대 해상도
-    video.srcObject = st; await video.play();
+    video.srcObject?.getTracks().forEach((t) => t.stop()); video.srcObject = null;
+    const st = await within(navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 4032 }, height: { ideal: 3024 }, aspectRatio: { ideal: 4 / 3 } }, audio: false }), 8000, 'camera');   // 누르는 순간 이 영상 화면을 그대로 씀 — 가능한 최대 해상도
+    if (my !== camTry) { st.getTracks().forEach((t) => t.stop()); return false; }   // 그 사이 다시 켜기를 눌렀으면 이건 버림
+    video.srcObject = st; await within(video.play(), 5000, 'play').catch(() => {});
     const tr = st.getVideoTracks()[0];
     tr.addEventListener('ended', () => { status('카메라가 꺼짐 · 다시 켜는 중', true); setTimeout(startCam, 1500); });
     try { live?.restream(); } catch {}
     await applyZoom();
+    if (camTry > 1) status('카메라 켜짐');   // 다시 켜진 경우 '켜지 못함' 글을 바꿈
     return true;
-  } catch (e) { status('카메라를 켜지 못함 · 권한 확인', true); setTimeout(startCam, 4000); return false; }
+  } catch (e) { console.warn('[cam]', e); if (my !== camTry) return false; status('카메라를 켜지 못함 · ' + (e?.name === 'NotReadableError' ? '다른 앱 · 탭이 카메라를 쓰는 중' : e?.message?.includes('timeout') ? '카메라 응답 없음' : '권한 확인') + ' · 다시 시도 중', true); setTimeout(() => { if (my === camTry) startCam(); }, 4000); return false; }
 }
-await startCam();
+startCam();
 // 태블릿 실시간 미리보기(nadar-live.html) — 영상은 기기끼리 직접, 서버는 연결 신호만
 // 위쪽 줄: 태블릿 연결 상황(연결되면 10초 뒤 숨김, ?debug=1 이면 계속)
 let lvT = 0;
