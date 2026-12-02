@@ -174,12 +174,12 @@ async function localPhoto(card, id) {
 }
 // 누르는 순간의 카메라 영상 화면(지연 없음). 원본 사진 촬영(takePhoto)은 초점 · 노출을 다시 잡느라 0.5–1초 늦어서 쓰지 않음
 function grab() { const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight; c.getContext('2d').drawImage(video, 0, 0); return c; }
-let busy = false, lockUntil = 0, busyAt = 0;
-/* 12/2 사용자: 만드는 중 연타하면 사진이 연달아 생성됨 — ① 만드는 동안 눌린 입력은 끝난 뒤 들어와도 버림(눌린 시각으로)
-   ② 사진이 액자에 걸린 10초(frame.html HOLD) 동안 촬영 금지(실패면 3초) ③ 예비 경로에 시간 제한, 끝나면 반드시 잠금 해제 */
+let busy = false, lockUntil = 0;
+/* 12/2 사용자: 만드는 중 연타하면 사진이 연달아 생성됨 — ① 만드는 동안 · 사진이 액자에 걸린 10초(frame.html HOLD, 실패면 3초) 동안 촬영 금지
+   (만드는 동안 눌려 쌓였던 입력도 끝나는 순간 잠금이 먼저 걸려 버려짐) ② 예비 경로에 시간 제한, 끝나면 반드시 잠금 해제
+   (눌린 시각(timeStamp)으로 거르던 것은 뺌 — 블루투스 3키 패드의 엔터가 안 먹던 원인으로 보임) */
 async function shoot(ev) {
   if (busy || Date.now() < lockUntil || video.readyState < 2) return;
-  if (ev && ev.timeStamp && ev.timeStamp < busyAt) return;
   busy = true;
   // 11/13: 누르는 순간 바로 찍음(3초 노출 연출 없앰) — 찍고 나서 폰 번쩍 · 액자 마그네슘 섬광
   const src = grab();
@@ -213,7 +213,7 @@ async function shoot(ev) {
   if (res === 'ok') { if (DEBUG || how !== 'AI') status(how === 'AI' ? `액자로 보냄 · AI 사진 · ${sec()}초` : `액자로 보냄 · 기기 사진(AI 실패) · ${sec()}초`); } else status('액자로 보내지 못함 · 인터넷(와이파이) 확인');
   try { localStorage.setItem('m100-booth-last', JSON.stringify({ id, how, sec: sec(), at: new Date().toISOString() })); } catch {}
   } catch (e) { console.warn('[shoot]', e); status('사진을 보내지 못함 · 다시 찍어 주세요'); }
-  finally { clearInterval(hb); const L = res === 'ok' ? 10000 : 3000; lockUntil = Date.now() + L; busyAt = performance.now() + L; busy = false; }
+  finally { clearInterval(hb); const L = res === 'ok' ? 10000 : 3000; lockUntil = Date.now() + L; busy = false; }
 }
 // 화면 손짓: 두 손가락 벌리기 · 오므리기 = 줌(1~10배, 이 기기에 기억). 11/20: 한 손가락 누름으로는 찍지 않음 — 촬영은 3키 패드(엔터)나 디버그 판 [촬영]만
 const pts = new Map(); let pinch = null, zBusy = false, zWant = 0, zlT = 0;
