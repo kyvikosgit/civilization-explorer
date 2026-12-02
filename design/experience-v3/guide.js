@@ -4,7 +4,7 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const coachHTML = (c) => `<div class="g-coach${c.land ? ' land' : ''}" aria-hidden="true">
   <div class="c-art ${c.kind || 'gilt'}"><img src="${esc(c.img)}" alt=""></div>
-  <div class="c-phone"${c.ax ? ` style="--ax:${+c.ax}px"` : ''}><i class="c-cam"></i><span class="c-finder"><i></i><i></i><i></i><i></i></span></div>
+  <div class="c-phone"${c.ax || c.ay ? ` style="--ax:${+c.ax || 0}px;--ay:${+c.ay || 0}px"` : ''}><i class="c-cam"></i><span class="c-finder"><i></i><i></i><i></i><i></i></span></div>
   <i class="c-ping"${c.ax ? ` style="--ax:${+c.ax}px"` : ''}></i>
 </div>`;
 export function makeGuide(host = document.body) {

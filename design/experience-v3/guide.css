@@ -34,7 +34,7 @@
 .g-coach .c-art.paper img{width:82px;height:122px}
 .g-coach .c-art.photo{padding:3px;background:#E6DBC3}
 .g-coach .c-art.photo img{width:170px;height:100px}
-.g-coach .c-art.wall{padding:0}.g-coach .c-art.wall img{width:236px;height:auto}   /* 11/30 점검: 살롱 벽 다섯 점 전부(잘라 쓰면 '다섯 점'인데 3점 반만 보였음) */
+.g-coach .c-art.wall{padding:0}.g-coach .c-art.wall img{width:330px;height:auto}   /* 12/2 사용자: 다섯 그림을 더 크게(236 → 330) */   /* 11/30 점검: 살롱 벽 다섯 점 전부(잘라 쓰면 '다섯 점'인데 3점 반만 보였음) */
 .g-coach .c-art.obj{box-shadow:none;background:none}.g-coach .c-art.obj img{width:128px;height:128px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}   /* 11/29 물건(투명 바탕) */
 .g-coach .c-art.ticket{transform:translate(-50%,-50%) rotate(-3deg)}
 .g-coach .c-art.ticket img{width:176px;height:auto}
@@ -114,4 +114,7 @@
 .stage .wall-top .tb-title{opacity:1!important}   /* 살롱 벽 화면에서도 제목이 늘 보이게(그림을 고르면 그 그림 이름으로 바뀜) */
 
 .icon-btn i{display:grid;place-items:center;line-height:0}.icon-btn svg{display:block}   /* 11/28 아이콘을 감싼 i 의 글자 줄 맞춤 때문에 화살표가 2px 뜨던 것 */
-.g-coach .c-phone,.g-coach .c-ping{left:calc(50% + var(--ax,0px))}   /* 11/30 점검: 폰이 비추는 자리(ax) — 살롱은 정답(가운데 〈환영〉)이 아닌 그림 위로(뒤 규칙보다 뒤에 둬야 먹음) */
+.g-coach .c-phone,.g-coach .c-ping{left:calc(50% + var(--ax,0px));top:calc(50% + var(--ay,0px))}
+/* 12/2 사용자: 전단지만 있으면 어디를 비추는지 모름 — 모리스 칼럼(3D 칼럼 그림)째 보여 주고 그 칼럼의 카페 게르부아 전단지 위에 폰 */
+.g-coach:has(.c-art.column){height:200px}
+.g-coach .c-art.column{box-shadow:none;background:none}.g-coach .c-art.column img{width:auto;height:200px;object-fit:contain;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}   /* 11/30 점검: 폰이 비추는 자리(ax) — 살롱은 정답(가운데 〈환영〉)이 아닌 그림 위로(뒤 규칙보다 뒤에 둬야 먹음) */

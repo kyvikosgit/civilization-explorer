@@ -17,7 +17,7 @@ let stage = 'start', ended = false;
 
 // ── 거리에서: 칼럼으로
 // 11/18: 안내 그림은 글자 없는 빈 전단지 — 후보 전단지(오답 · 정답)를 미리 보여 주지 않는다
-const COACH = { img: V3 + 'img/fl_guerbois_real.jpg', kind: 'leaf' }   /* 11/30 'flyer' 는 칼럼 3D 전단지(c1.css .flyer, 높이 375px)와 이름이 겹쳐 안내 그림 상자가 길게 늘어나 폰이 전단지 아래를 비추던 것 */;   // 11/29 사용자: 실제 바티뇰파 전단지에 갖다 대는 그림
+const COACH = { img: V3 + 'img/coach_column.webp', kind: 'column', ax: -21, ay: 35 }   /* 12/2 사용자: 모리스 칼럼째 — 칼럼에 붙은 카페 게르부아 전단지 위에 폰 */   /* 11/30 'flyer' 는 칼럼 3D 전단지(c1.css .flyer, 높이 375px)와 이름이 겹쳐 안내 그림 상자가 길게 늘어나 폰이 전단지 아래를 비추던 것 */;   // 11/29 사용자: 실제 바티뇰파 전단지에 갖다 대는 그림
 const START = {
   coach: COACH,
   title: '카페 게르부아에 자주 모였던\n화가들의 모임, 바티뇰파의\n전단지를 찾아주세요',   /* 12/2 클라이언트 수정 안내 05 미션 수행 안내 */
