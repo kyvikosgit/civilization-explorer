@@ -110,6 +110,13 @@ details[open] summary{border-color:var(--ink)}
 .pager .btn{min-height:40px;padding:0 14px;font-size:14px}
 @media (max-width:560px){.log .x{display:none}}
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:52px 1fr}.row .acts{grid-column:1/-1;justify-content:stretch}.row .acts .btn{flex:1}}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg,#F3EFE6);display:flex;align-items:center;justify-content:center;padding:24px}
+#gate form{width:min(360px,100%);display:flex;flex-direction:column;gap:12px;text-align:center}
+#gate h1{margin:0;font-family:Paperlogy,sans-serif;font-size:26px}
+#gate p{margin:0;color:#6B6A66;font-size:16px}
+#gate input{height:56px;border-radius:12px;border:1.5px solid #D5D3CD;padding:0 16px;font-size:18px;background:#fff}
+#gate button{height:56px;border:0;border-radius:12px;background:#1A1A18;color:#fff;font-size:18px;font-weight:700}
+#gate .err{color:#B3261E;font-size:15px;min-height:20px}
 </style>
 </head>
 <body>
@@ -169,7 +176,14 @@ details[open] summary{border-color:var(--ink)}
 <script type="module">
 import { call, qs, esc, ago, say } from './wait.js';
 const $ = (id) => document.getElementById(id);
-const KEY = qs('k');
+/* 12/2 사용자: 주소에 열쇠(?k=) 대신 비밀번호를 쳐서 들어가게 — 주소에 k 가 있으면 그대로, 없으면 이 기기에 저장된 비밀번호, 그것도 없으면 입력 화면 */
+let KEY = qs('k'); try { if (KEY) localStorage.setItem('m100_wait_staff', KEY); else KEY = localStorage.getItem('m100_wait_staff'); } catch {}
+function gate(msg) {
+  const g = document.createElement('div'); g.id = 'gate';
+  g.innerHTML = `<form><h1>대기 관리</h1><p>직원 비밀번호를 입력해 주세요</p><input type="password" id="gPw" autocomplete="current-password" autofocus><button type="submit">들어가기</button><p class="err">${msg || ''}</p></form>`;
+  document.body.appendChild(g);
+  g.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = $('gPw').value.trim(); if (!v) return; KEY = v; try { localStorage.setItem('m100_wait_staff', v); } catch {} g.remove(); load(); };
+}
 let data = null, cnt = 1, busy = false;
 const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); };
 const MSG = { join: '접수', soon: '곧 차례', call: '호출' };
@@ -203,7 +217,11 @@ function render() {
   if (document.activeElement?.closest?.('.set') == null) { $('cTitle').value = data.config.title; $('cMax').value = data.config.max_party; $('cMin').value = data.config.call_minutes; $('cAhead').value = data.config.notice_ahead; $('cPath').value = data.config.exhibit_path || ''; }
 }
 function drawCnt() { $('cnt').textContent = cnt; $('callNext').textContent = `다음 ${cnt}팀 호출`; $('callNext').disabled = !data || !data.rows.some((r) => r.status === 'waiting'); }
-async function load() { try { data = await call('list', { key: KEY }); render(); } catch (e) { if (e.code === 'bad_key') document.body.innerHTML = '<p style="padding:40px;text-align:center;font-size:17px">접속 주소가 올바르지 않습니다.</p>'; } }
+async function load() {
+  if (!KEY) { if (!$('gate')) gate(''); return; }
+  try { data = await call('list', { key: KEY }); render(); }
+  catch (e) { if (e.code === 'bad_key') { KEY = null; try { localStorage.removeItem('m100_wait_staff'); } catch {} if (!$('gate')) gate('비밀번호가 맞지 않습니다'); } }
+}
 async function act(fn, ok) { if (busy) return; busy = true; try { await fn(); if (ok) toast(ok); await load(); if (lPage === 1) loadLog(); } catch (e) { toast(say(e.code)); } finally { busy = false; } }
 
 $('minus').onclick = () => { cnt = Math.max(1, cnt - 1); drawCnt(); };
