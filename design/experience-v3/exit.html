@@ -113,22 +113,11 @@ function render() {
   if (all) {
     /* 12/2 클라이언트 수정 안내 05: 완료 문구(원문) + '아트샵에서 기념품을 받아 가세요.' + [기념품 받기] — 별도 교환권 안내 없음. 누르면 한 번 확인 후 받은 것으로 표시 */
     h += `<p class="ex-msg">${esc(T(COMPLETE_MESSAGE))}</p>`;
-    h += red
-      ? `<div class="ticket used"><p class="shop">${T('아트샵에서 기념품을 받아 가세요.')}</p><p class="got">${T('기념품을 받았습니다')} · ${fmt(red)}</p></div>`
-      : `<div class="ticket"><p class="shop">${T('아트샵에서 기념품을 받아 가세요.')}</p>
-          <button class="hold" id="hold" type="button"><span>${T('기념품 받기')}</span></button>
-          <div class="ask" id="ask" hidden><p>${T('아트샵에서 기념품을 받으셨습니까?')}</p><div><button type="button" id="askNo">${T('아니요')}</button><button type="button" id="askYes">${T('예')}</button></div></div></div>`;
+    h += `<div class="ticket"><h3>${T('기념품 교환권')}</h3><p>${T('아트샵에서 기념품을 받아 가세요.')}</p></div>`;   /* 12/2 사용자: [기념품 받기] 단추 없앰 — 보여 주기만(앱 엠블럼 화면과 같게) */
   }
   h += `</div></div>`;
   page.innerHTML = h;
   fitEmblem();
-  const b = document.getElementById('hold');
-  if (b) {
-    const ask = document.getElementById('ask');
-    b.onclick = () => { b.hidden = true; ask.hidden = false; };
-    document.getElementById('askNo').onclick = () => { ask.hidden = true; b.hidden = false; };
-    document.getElementById('askYes').onclick = () => { store.redeem(); navigator.vibrate?.([20, 40, 20]); render(); };
-  }
 }
 render();
 </script>
