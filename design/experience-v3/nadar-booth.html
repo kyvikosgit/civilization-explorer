@@ -120,7 +120,7 @@ async function setZoom(z) {
 }
 /* 12/2 사용자: [카메라 다시 켜기]가 눌리지도 않고 카메라도 안 켜짐 — 첫 카메라 켜기를 모듈 맨 위에서 기다리고 있어서(await startCam()),
    카메라가 응답하지 않으면 그 아래 단추 · 3키 패드 · 태블릿 연결 코드가 아예 실행되지 않았음. 이제 기다리지 않고, 켜기마다 8초 제한 · 한 번에 하나만 */
-let camTry = 0;
+let camTry = 0, camErr = '';   // 12/2 마지막 카메라 오류(점검표에 그대로)
 const within = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what + ' timeout')), ms))]);
 async function startCam() {
   const my = ++camTry;
@@ -133,9 +133,10 @@ async function startCam() {
     tr.addEventListener('ended', () => { status('카메라가 꺼짐 · 다시 켜는 중', true); setTimeout(startCam, 1500); });
     try { live?.restream(); } catch {}
     await applyZoom();
+    camErr = ''; try { $('dCam').textContent = '카메라 다시 켜기'; dbgInfo(); } catch {}
     if (camTry > 1) status('카메라 켜짐');   // 다시 켜진 경우 '켜지 못함' 글을 바꿈
     return true;
-  } catch (e) { console.warn('[cam]', e); if (my !== camTry) return false; status('카메라를 켜지 못함 · ' + (e?.name === 'NotReadableError' ? '다른 앱 · 탭이 카메라를 쓰는 중' : e?.message?.includes('timeout') ? '카메라 응답 없음' : '권한 확인') + ' · 다시 시도 중', true); setTimeout(() => { if (my === camTry) startCam(); }, 4000); return false; }
+  } catch (e) { console.warn('[cam]', e); if (my !== camTry) return false; camErr = (e?.name || '') + ' ' + (e?.message || ''); try { $('dCam').textContent = '카메라 다시 켜기'; dbgInfo(); } catch {} status('카메라를 켜지 못함 · ' + (e?.name === 'NotReadableError' ? '다른 앱 · 탭이 카메라를 쓰는 중' : e?.message?.includes('timeout') ? '카메라 응답 없음' : '권한 확인') + ' · 다시 시도 중', true); setTimeout(() => { if (my === camTry) startCam(); }, 4000); return false; }
 }
 startCam();
 // 태블릿 실시간 미리보기(nadar-live.html) — 영상은 기기끼리 직접, 서버는 연결 신호만
@@ -262,7 +263,7 @@ function dbgInfo() {
   const ai = { ok: ['ok', '정상'], low: ['warn', '정상 · 충전 잔액이 얼마 안 남음(관리자에게 알려 주세요)'], empty: ['bad', '충전 필요 — 지금은 AI 없이 기기 사진으로 나갑니다(관리자에게 알려 주세요)'],
     nokey: ['bad', '연결 키 없음 — 처음 받은 연결 주소(QR)로 다시 열어 주세요'], err: ['bad', '서버에 연결 안 됨 — 인터넷(와이파이) 확인'], wait: ['wait', '확인 중'] }[aiState] || ['wait', '확인 중'];
   const rows = [
-    ['카메라', camOn ? ['ok', '켜짐'] : ['bad', '꺼짐 — 아래 [카메라 다시 켜기]']],
+    ['카메라', camOn ? ['ok', '켜짐'] : ['bad', '꺼짐 — ' + (camErr ? '오류: ' + camErr.trim() + (/NotReadable|Could not start/i.test(camErr) ? ' (다른 앱 · 탭이 카메라를 쓰는 중 — 다른 탭 · 카메라 앱을 닫아 주세요)' : /NotAllowed|Permission/i.test(camErr) ? ' (크롬 카메라 권한이 꺼짐 — 주소창 왼쪽 자물쇠 → 권한 → 카메라 허용)' : '') : '아래 [카메라 다시 켜기]')]],
     ['액자 화면', frameOk ? ['ok', '연결됨'] : ['bad', '응답 없음 — 액자 화면(컴퓨터 · TV)이 켜져 있는지 확인']],
     ['태블릿 미리보기', tabs ? ['ok', '연결됨'] : tabsR ? ['warn', '연결됨(서버 경유 — 와이파이가 기기끼리 직접 연결을 막아 조금 느림)'] : ['bad', '연결 안 됨 — 태블릿 화면이 켜져 있는지 확인']],
     ['AI 사진 서버', ai],
@@ -288,7 +289,7 @@ function setDebug(on) {
 $('dShot').onclick = () => shoot();
 try { if (localStorage.getItem('m100-booth-admin') === '1') setDebug(true); } catch {}
 $('dZ1').onclick = async () => { await setZoom(1); zLabel(); dbgInfo(); };
-$('dCam').onclick = () => { startCam(); };
+$('dCam').onclick = () => { $('dCam').textContent = '켜는 중…'; startCam(); };   // 12/2 누른 게 보이게
 $('dRe').onclick = () => location.reload();
 $('dX').onclick = () => setDebug(false);
 if (DEBUG) setDebug(true);
