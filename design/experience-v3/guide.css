@@ -116,5 +116,8 @@
 .icon-btn i{display:grid;place-items:center;line-height:0}.icon-btn svg{display:block}   /* 11/28 아이콘을 감싼 i 의 글자 줄 맞춤 때문에 화살표가 2px 뜨던 것 */
 .g-coach .c-phone,.g-coach .c-ping{left:calc(50% + var(--ax,0px));top:calc(50% + var(--ay,0px))}
 /* 12/2 사용자: 전단지만 있으면 어디를 비추는지 모름 — 모리스 칼럼(3D 칼럼 그림)째 보여 주고 그 칼럼의 카페 게르부아 전단지 위에 폰 */
-.g-coach:has(.c-art.column){height:200px}
-.g-coach .c-art.column{box-shadow:none;background:none}.g-coach .c-art.column img{width:auto;height:200px;object-fit:contain;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}   /* 11/30 점검: 폰이 비추는 자리(ax) — 살롱은 정답(가운데 〈환영〉)이 아닌 그림 위로(뒤 규칙보다 뒤에 둬야 먹음) */
+.g-coach:has(.c-art.column){height:240px}
+.g-coach .c-art.column{left:0;top:0;transform:none;width:236px;height:240px;overflow:hidden;box-shadow:none;background:none;-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 86%,transparent)}
+.g-coach .c-art.column img{position:absolute;left:79.1px;top:-70.6px;width:auto;height:280px;max-width:none}   /* 12/2 사용자: 전단지가 정중앙 — 원본 560×1140 의 카페 게르부아 전단지 (82,592)–(235,960) 가운데 (158.5,776) 를 상자 가운데(118,120)에 맞춤(배율 280/1140) */
+.g-coach:has(.c-art.column) .c-phone{width:70px;height:150px;margin:-75px 0 0 -35px}
+.g-coach:has(.c-art.column) .c-finder{inset:24px 12px}   /* 조준 틀 46×102 ⊃ 전단지 38×90 — 틀이 전단지에 딱 맞게 */
