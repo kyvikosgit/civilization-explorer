@@ -324,6 +324,27 @@ $('pickGo').addEventListener('click', async () => {
   await liftToCard('salon', { lifted: true, replace: held, complete: () => finish() });
 });
 
+// 12/2 ?debug — 엔진이 카메라 영상을 받는지(프레임 수 · 카메라 픽셀 밝기) · 화면에 그리는지(캔버스 픽셀 밝기) · 상태 · 오류를 화면 위에 글로
+function camDebugModule() {
+  const box = document.createElement('pre'); Object.assign(box.style, { position: 'fixed', left: '8px', right: '8px', top: '90px', zIndex: 99999, background: 'rgba(0,0,0,.75)', color: '#7CFC9A', font: '12px/1.4 monospace', padding: '8px', whiteSpace: 'pre-wrap', pointerEvents: 'none' });
+  document.body.appendChild(box);
+  const st = { ua: navigator.userAgent, status: [], frames: 0, camLum: '-', canvasLum: '-', canvas: '', gl: '', err: '' };
+  const show = () => { box.textContent = Object.entries(st).map(([k, v]) => k + ': ' + (Array.isArray(v) ? v.join(' > ') : v)).join('\n'); };
+  let last = 0;
+  return { name: 'm100camdebug',
+    onStart(e) { const c = e.canvas || $('c'); st.canvas = (c?.width || 0) + 'x' + (c?.height || 0); const g = e.GLctx; st.gl = g ? (typeof WebGL2RenderingContext !== 'undefined' && g instanceof WebGL2RenderingContext ? 'webgl2' : 'webgl1') + ' ' + (g.getParameter(g.VERSION) || '') : 'none'; show(); },
+    onCameraStatusChange(e) { st.status.push(e.status + (e.config ? '' : '')); show(); },
+    onException(e) { st.err = String(e?.message || e); show(); },
+    onUpdate({ processCpuResult, frameStartResult }) {
+      st.frames++;
+      const now = performance.now(); if (now - last < 500) return; last = now;
+      const px = processCpuResult?.camerapixelarray;
+      if (px?.pixels) { let s = 0, n = 0; for (let i = 0; i < px.pixels.length; i += 7) { s += px.pixels[i]; n++; } st.camLum = Math.round(s / Math.max(1, n)) + ' (' + px.cols + 'x' + px.rows + ')'; } else st.camLum = 'no pixels';
+      try { const c = $('c'), g = c.getContext('webgl2') || c.getContext('webgl'); if (g) { const b = new Uint8Array(4 * 16); g.readPixels(Math.floor(c.width / 2), Math.floor(c.height / 2), 4, 4, g.RGBA, g.UNSIGNED_BYTE, b); let s = 0; for (let i = 0; i < b.length; i += 4) s += b[i] + b[i + 1] + b[i + 2]; st.canvasLum = Math.round(s / 48); } } catch (e) { st.canvasLum = 'read err ' + e.name; }
+      st.canvas = $('c').width + 'x' + $('c').height + ' css ' + $('c').clientWidth + 'x' + $('c').clientHeight + ' vis ' + getComputedStyle($('c')).visibility;
+      show();
+    } };
+}
 function statusModule() {
   const ready = () => { $('start').style.display = 'none'; $('hint').hidden = false; };
   return { name: 'm100status', onStart: ready, onCameraStatusChange(e) {
@@ -345,6 +366,7 @@ function boot() {
       XR8.addCameraPipelineModules([
         XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(),
         XRExtras.FullWindowCanvas.pipelineModule(), statusModule(), salonModule()]);
+      if (new URLSearchParams(location.search).has('debug')) XR8.addCameraPipelineModules([XR8.CameraPixelArray.pipelineModule({ luminance: true, maxDimension: 64 }), camDebugModule()]);   /* 12/2 아이폰 18 Pro 검은 화면 진단 */
       XR8.run({ canvas: $('c') });
     } catch (e) { fail('카메라를 켜지 못했습니다. 다시 시도해 주세요.', 'xr ' + (e?.message || e)); }
   };
