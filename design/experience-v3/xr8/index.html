@@ -18,8 +18,16 @@
   <!-- 11/26 앱 언어(영 · 일 · 중) — 안내 글은 사전으로, 벽 위 대사는 아래 makeText 전에 M100_T 로 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@8thwall/xrextras@1.0.0/dist/xrextras.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
+<!-- 12/3 사용자: 로딩 동안 검은 화면만 — 앱은 페이지가 '다 불러와질 때'까지 검은 판으로 가리는데, 엔진(xr.js)이 그 '다 불러옴'을 몇 초씩 붙잡고 있었음.
+     엔진 두 파일은 페이지가 뜬 뒤(load)에 불러옴 → 판이 바로 걷히고 '카메라를 켜는 중' 안내가 보임. 아래 boot() 는 원래대로 xrloaded 를 기다림 -->
+<script>
+window.addEventListener('load', function () {
+  function add(src, attrs, done) { var e = document.createElement('script'); e.src = src; e.crossOrigin = 'anonymous'; for (var k in attrs) e.setAttribute(k, attrs[k]); if (done) e.onload = done; document.head.appendChild(e); }
+  add('https://cdn.jsdelivr.net/npm/@8thwall/xrextras@1.0.0/dist/xrextras.js', {}, function () {
+    add('https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js', { 'data-preload-chunks': 'slam' });
+  });
+});
+</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Freesentation/Freesentation.css">   <!-- 11/30 점검: 이 화면만 글꼴을 안 불러 시스템 글꼴로 보이던 것 -->
 <style>
 html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:hidden}
@@ -38,10 +46,10 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:-apple-
 .xbar button{width:40px;height:40px;padding:0;margin:0;border:0;border-radius:20px;background:none;color:inherit;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .xbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .xbar b{text-align:center;font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.backbar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:31;display:flex;justify-content:center;pointer-events:none}   /* 12/2 사용자: 카메라 화면에서 나가려면 위 뒤로만 있었음 → 아래 [돌아가기] */
-.backbar button{pointer-events:auto;min-width:148px;min-height:52px;box-sizing:border-box;padding:0 28px;border:1px solid rgba(255,255,255,.28);border-radius:26px;background:rgba(20,16,13,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 16px Freesentation,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-.backbar button:active{opacity:.7}
-.hint{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}   /* 아래 단추 위로 */
+.backbar{position:fixed;left:0;right:0;bottom:0;z-index:31;padding:16px 20px calc(18px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none}   /* 12/3 사용자: 다른 스캔 화면 아래 단추(.pick)와 같은 모양 */
+.backbar button{pointer-events:auto;width:100%;max-width:400px;box-sizing:border-box;min-height:56px;border:0;border-radius:12px;background:#F2EDE2;color:#141210;font:700 17px Freesentation,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
+.backbar button:active{opacity:.85}
+.hint{bottom:calc(env(safe-area-inset-bottom,0px) + 106px)!important}   /* 아래 단추 위로 */
 .credit{position:fixed;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));font-size:9px;color:rgba(255,255,255,.45);z-index:5}
 .credit a{color:inherit}
 </style>
@@ -403,7 +411,8 @@ document.getElementById('close').addEventListener('click', function () { if (win
   // 11/26: 시작 단추 없이 바로 카메라(공간 고정을 끄면 동작 센서 허락이 필요 없어 터치 없이 시작 가능) — 못 켜면 그때만 단추
   function start() {
     $('go').hidden = true; $('lead').hidden = false; $('err').textContent = ''; $('start').classList.remove('fail');
-    Object.keys(videos).forEach(function (k) { videos[k].play().then(function () { videos[k].pause(); }).catch(function () {}); });
+    var prime = function () { Object.keys(videos).forEach(function (k) { videos[k].play().then(function () { videos[k].pause(); }).catch(function () {}); }); };
+    if (document.readyState === 'complete') prime(); else window.addEventListener('load', prime, { once: true });   /* 12/3 영상 받기는 처음부터 그대로 — 시작 순간만 페이지가 뜬 직후로(앱의 검은 판이 '다 불러옴'을 기다리느라 안내가 안 보이던 것) */
     var asks = [window.DeviceOrientationEvent, window.DeviceMotionEvent].filter(function (E) { return SLAM && E && typeof E.requestPermission === 'function'; }).map(function (E) { return E.requestPermission().catch(function () { return 'denied'; }); });
     Promise.all(asks).then(function () {
       var fontReady = document.fonts && document.fonts.load ? document.fonts.load(FONT, '가나다').catch(function () {}) : Promise.resolve();
