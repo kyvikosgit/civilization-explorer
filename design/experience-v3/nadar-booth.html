@@ -174,9 +174,11 @@ async function localPhoto(card, id) {
 }
 // 누르는 순간의 카메라 영상 화면(지연 없음). 원본 사진 촬영(takePhoto)은 초점 · 노출을 다시 잡느라 0.5–1초 늦어서 쓰지 않음
 function grab() { const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight; c.getContext('2d').drawImage(video, 0, 0); return c; }
-let busy = false;
+let busy = false, lockUntil = 0;
+/* 12/2 사용자: 만드는 중에 연타하면 끝없이 다시 만듦 — 만드는 동안은 막혀 있었지만, 끝나는 순간 계속 누르던 손가락에 바로 다음 촬영이 시작됐음.
+   이제 사진이 액자에 걸려 있는 10초(frame.html HOLD) 동안도 막고, 실패면 3초 */
 async function shoot() {
-  if (busy || video.readyState < 2) return; busy = true;
+  if (busy || Date.now() < lockUntil || video.readyState < 2) return; busy = true;
   // 11/13: 누르는 순간 바로 찍음(3초 노출 연출 없앰) — 찍고 나서 폰 번쩍 · 액자 마그네슘 섬광
   const src = grab();
   link.send('count', { n: 0 });
@@ -211,7 +213,7 @@ async function shoot() {
   if (res === 'ok') { if (DEBUG || how !== 'AI') status(how === 'AI' ? `액자로 보냄 · AI 사진 · ${sec()}초` : `액자로 보냄 · 기기 사진(AI 실패) · ${sec()}초`); } else status('액자로 보내지 못함 · 인터넷(와이파이) 확인');
   try { localStorage.setItem('m100-booth-last', JSON.stringify({ id, how, sec: sec(), at: new Date().toISOString() })); } catch {}
   } catch (e) { console.warn('[shoot]', e); status('사진을 보내지 못함 · 다시 찍어 주세요'); }
-  finally { clearInterval(hb); busy = false; }
+  finally { clearInterval(hb); lockUntil = Date.now() + (res === 'ok' ? 10000 : 3000); busy = false; }
 }
 // 화면 손짓: 두 손가락 벌리기 · 오므리기 = 줌(1~10배, 이 기기에 기억). 11/20: 한 손가락 누름으로는 찍지 않음 — 촬영은 3키 패드(엔터)나 디버그 판 [촬영]만
 const pts = new Map(); let pinch = null, zBusy = false, zWant = 0, zlT = 0;
