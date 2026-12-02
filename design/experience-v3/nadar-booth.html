@@ -126,7 +126,9 @@ async function startCam() {
   const my = ++camTry;
   try {
     video.srcObject?.getTracks().forEach((t) => t.stop()); video.srcObject = null;
-    const st = await within(navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 4032 }, height: { ideal: 3024 }, aspectRatio: { ideal: 4 / 3 } }, audio: false }), 8000, 'camera');   // 누르는 순간 이 영상 화면을 그대로 씀 — 가능한 최대 해상도
+    const gum = navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 4032 }, height: { ideal: 3024 }, aspectRatio: { ideal: 4 / 3 } }, audio: false });
+    gum.then((x) => { if (my !== camTry || video.srcObject !== x) setTimeout(() => { if (video.srcObject !== x) x.getTracks().forEach((t) => t.stop()); }, 0); }, () => {});   // 12/2 제한 시간 뒤 늦게 열린 카메라는 바로 닫음(붙잡혀 있으면 다음 켜기가 실패)
+    const st = await within(gum, 8000, 'camera');   // 누르는 순간 이 영상 화면을 그대로 씀 — 가능한 최대 해상도
     if (my !== camTry) { st.getTracks().forEach((t) => t.stop()); return false; }   // 그 사이 다시 켜기를 눌렀으면 이건 버림
     video.srcObject = st; await within(video.play(), 5000, 'play').catch(() => {});
     const tr = st.getVideoTracks()[0];
@@ -261,7 +263,7 @@ function dbgInfo() {
   const ai = { ok: ['ok', '정상'], low: ['warn', '정상 · 충전 잔액이 얼마 안 남음(관리자에게 알려 주세요)'], empty: ['bad', '충전 필요 — 지금은 AI 없이 기기 사진으로 나갑니다(관리자에게 알려 주세요)'],
     nokey: ['bad', '연결 키 없음 — 처음 받은 연결 주소(QR)로 다시 열어 주세요'], err: ['bad', '서버에 연결 안 됨 — 인터넷(와이파이) 확인'], wait: ['wait', '확인 중'] }[aiState] || ['wait', '확인 중'];
   const rows = [
-    ['카메라', camOn ? ['ok', '켜짐'] : ['bad', '꺼짐 — ' + (camErr ? '오류: ' + camErr.trim() + (/NotReadable|Could not start/i.test(camErr) ? ' (다른 앱 · 탭이 카메라를 쓰는 중 — 다른 탭 · 카메라 앱을 닫아 주세요)' : /NotAllowed|Permission/i.test(camErr) ? ' (크롬 카메라 권한이 꺼짐 — 주소창 왼쪽 자물쇠 → 권한 → 카메라 허용)' : '') : '아래 [카메라 다시 켜기]')]],
+    ['카메라', camOn ? ['ok', '켜짐'] : ['bad', '꺼짐 — ' + (camErr ? '오류: ' + camErr.trim() + (/NotReadable|Could not start/i.test(camErr) ? ' (다른 앱 · 탭이 카메라를 쓰는 중 — 다른 탭 · 카메라 앱을 닫아 주세요)' : /NotAllowed|Permission/i.test(camErr) ? ' (크롬 카메라 권한이 꺼짐 — 주소창 왼쪽 자물쇠 → 권한 → 카메라 허용)' : /NotFound/i.test(camErr) ? ' (폰에서 카메라를 찾지 못함 — 빠른 설정의 카메라 접근이 꺼졌는지 확인, 안 되면 폰 다시 켜기)' : '') : '아래 [카메라 다시 켜기]')]],
     ['액자 화면', frameOk ? ['ok', '연결됨'] : ['bad', '응답 없음 — 액자 화면(컴퓨터 · TV)이 켜져 있는지 확인']],
     ['태블릿 미리보기', tabs ? ['ok', '연결됨'] : tabsR ? ['warn', '연결됨(서버 경유 — 와이파이가 기기끼리 직접 연결을 막아 조금 느림)'] : ['bad', '연결 안 됨 — 태블릿 화면이 켜져 있는지 확인']],
     ['AI 사진 서버', ai],
