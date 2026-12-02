@@ -60,7 +60,8 @@ document.getElementById('close').addEventListener('click', function () { if (win
   ROTATED.cafe1 = false; ROTATED.cafe2 = false;
   // 11/27 현장: 카페 그림 앞에 창문 벽체 — 창 안(그림 오른쪽 위)만 보여 카페 전체 인식이 안 됨 → 창 안 장면을 따로 인식(cafe3 = 사용자 현장 사진, tools/xr8/make_cafe3_target.mjs)
   //   영상 = 3번 구간을 창 모양에 맞춘 cafe3_turns.mp4, 대사는 화면에서. 글 폭은 창이 좁아 그림 폭의 절반(TW)
-  var ALLSAY = { cafe1: true, cafe2: true, cafe3: true };   // 11/29 카페 창: 보이면 대사가 이미 다 떠 있음(박람회는 가운데 사람 한 명씩)
+  var ALLSAY = { cafe1: true, cafe2: true, cafe3: true };
+  var SEQ = { street: 4500 };   /* 12/2 사용자: 박람회 대사 세 개가 제대로 안 나옴 — 11/28 글 없는 영상(street_lit)으로 바꾼 뒤 화면 대사가 빠져 있었음. 보이는 동안 세 사람이 차례로(한 사람 4.5초 = 영상 한 바퀴) */   // 11/29 카페 창: 보이면 대사가 이미 다 떠 있음(박람회는 가운데 사람 한 명씩)
   var TW = { cafe: 0.24, street: 0.24, cafe3: 0.41, cafe1: 0.44, cafe2: 0.74 };   /* 11/29 문 창 대사가 작아 거의 안 보이던 것 — 키움(유리 폭 안) */   // cafe3 판이 창틀까지 커진 만큼 줄임(글 크기 그대로)
   var ALIAS = { cafe3a1: 'cafe3', cafe3a2: 'cafe3', cafe3a3: 'cafe3', cafe3a4: 'cafe3', cafe1a: 'cafe1', cafe1b: 'cafe1', cafe2a: 'cafe2', cafe2b: 'cafe2' }, lock = {};
   var HEADS = {
@@ -338,7 +339,7 @@ document.getElementById('close').addEventListener('click', function () { if (win
     if (!camera) return;
     var W = window.innerWidth, H = window.innerHeight, best = null, bd = 1e9, now = Date.now();
     Object.keys(faces).forEach(function (k) {
-      var f = faces[k]; if (ALLSAY[k] || (VIDEO[k] && !VIDEO[k].ownText) || !f.g.visible || !f.sized || now - (seen[k] || 0) > 4000) return;
+      var f = faces[k]; if (ALLSAY[k] || SEQ[k] || (VIDEO[k] && !VIDEO[k].ownText) || !f.g.visible || !f.sized || now - (seen[k] || 0) > 4000) return;
       f.heads.forEach(function (h) {
         h.o.getWorldPosition(v3); v3.project(camera); if (v3.z > 1) return;
         var x = (v3.x + 1) / 2 * W, y = (1 - v3.y) / 2 * H; if (x < 0 || x > W || y < 0 || y > H) return;
@@ -348,8 +349,17 @@ document.getElementById('close').addEventListener('click', function () { if (win
     // 바뀐 인물은 0.5초 이상 계속 가장 가까울 때만 넘어감(왔다 갔다 방지)
     if (best !== cand) { cand = best; candAt = now; }
     if (cand !== curHead && now - candAt > 500) { curHead = cand; if (curHead) curHead.t0 = now; }
+    Object.keys(SEQ).forEach(function (k) {   /* 차례 대사: 처음 잡힌 때부터 순서대로, 놓친 지 1.5초 넘으면 다음에 다시 1번부터 */
+      var f = faces[k]; if (!f) return;
+      var vis = f.g.visible && f.sized && now - (seen[k] || 0) < 600;
+      if (!vis) { if (now - (seen[k] || 0) > 1500) { f.seqT0 = 0; f.seqI = -1; } f.seqOn = null; return; }
+      if (!f.seqT0) f.seqT0 = now;
+      var i = Math.floor((now - f.seqT0) / SEQ[k]) % f.heads.length;
+      if (i !== f.seqI) { f.seqI = i; f.heads[i].t0 = now; }
+      f.seqOn = f.heads[i];
+    });
     Object.keys(faces).forEach(function (k) { faces[k].heads.forEach(function (h) {
-      var on = ALLSAY[k] ? (faces[k].g.visible && faces[k].sized && now - (seen[k] || 0) < 600) : h === curHead;   /* 11/29 카페 창 = 보이는 창의 대사 모두 */ h.a = Math.max(0, Math.min(1, h.a + (on ? 0.08 : -0.06)));
+      var on = ALLSAY[k] ? (faces[k].g.visible && faces[k].sized && now - (seen[k] || 0) < 600) : SEQ[k] ? h === faces[k].seqOn : h === curHead;   /* 11/29 카페 창 = 보이는 창의 대사 모두 */ h.a = Math.max(0, Math.min(1, h.a + (on ? 0.08 : -0.06)));
       h.tx.mesh.visible = h.a > 0;
       if (h.a > 0) { minSize(h); drawText(h.tx, on ? (now - h.t0) / 1000 : 99, h.a); }
     }); });
