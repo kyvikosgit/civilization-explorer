@@ -82,7 +82,7 @@ function buildCars() {
   });
 }
 // 역할 문장 — 글자마다 span
-(() => { const h1 = $('.role-head h1'); let k = 0; h1.innerHTML = h1.innerHTML.split(/(<br>)/).map((part) => (part === '<br>' ? part : part.split(/( |\u200B)/).map((w) => { if (w === ' ' || w === '\u200B') return w; const c = [...w].map((ch) => `<span class="ch" style="--k:${k++}">${ch}</span>`).join(''); return /[A-Za-z\uAC00-\uD7A3\u3041-\u30FF]/.test(w) ? `<span class="w" style="white-space:nowrap">${c}</span>` : c; }).join('')   /* 11/30 일본어: 낱말 덩어리(U+200B 사이)는 한 덩어리로 — 글자마다 나뉘어 'パ/リ'처럼 끊기던 것 */)).join(''); })();
+/* 12/2 사용자: 제목이 한 글자씩 찍히던 것 → 산업혁명과 같은 '아래에서 위로'(society.css) — 글자 나누기 뺌 */
 // 질문 문장 — 줄마다 span
 (() => { const q = $('.ask-q'); q.innerHTML = q.innerHTML.split('<br>').map((t, i) => `<span class="ln" style="--i:${i}">${t}</span>`).join('<br>'); })();
 // 누름 반응 — 빛이 한 번 쓸고 지나간다
@@ -95,6 +95,7 @@ setStep(1);
 if (!reduceMotion) document.body.classList.add('intro');   // 무거운 준비(인쇄물 조판·칼럼 생성)가 끝난 뒤 거리 도입을 시작한다 — 그동안 글자는 숨겨 둔다
 
 // ── 두 전시 인쇄물(재현) — 캔버스 조판. 칼럼 텍스처·펼치는 안내문·두 포스터가 모두 같은 그림
+if (!store.saved('flyer')) { window.__m100t0 = Date.now(); document.body.classList.remove('intro'); document.body.classList.add('role-in'); }   /* 12/2 산업혁명처럼 들어오자마자 — 아래 글꼴 · 그림 기다림(1초 안팎) 뒤로 미뤄지던 것 */
 await loadPosterFonts();
 const ART = { salon: { full: drawSalon(), cover: drawSalonCover() }, expo: { full: drawExpo(), cover: drawExpoCover() } };
 const URLS = {};
@@ -163,6 +164,7 @@ async function streetIntro() {
   const cover = document.getElementById('scCover'), uncover = () => { if (cover) { cover.classList.add('off'); setTimeout(() => cover.remove(), 400); } };
   if (store.saved('flyer')) { uncover(); introDone = true; return; }   // 11/17: 이미 맞혔으면 도입 없이 — 결과 화면이 바로 뜬다(society-ar.js)
   // 11/24: 도입(3D · 영상) 없음 — 모네 〈카퓌신 대로〉 거리 배경 위에 역할 줄(제목) · 아래 안내만(살롱 밖 체험 구역 모두 같은 짜임)
+  window.__m100t0 = window.__m100t0 || Date.now();   /* 12/2 안내 시각(1.4초)의 기준 — society-ar.js */
   uncover(); streetEl.classList.remove('push'); $$('.lamp').forEach((l) => l.classList.add('lit')); document.body.classList.remove('intro'); document.body.classList.add('role-in'); introDone = true; showStanding();
   (window.M100_INTRO || { mode: 'normal', ended() {} }).ended(0);
 }

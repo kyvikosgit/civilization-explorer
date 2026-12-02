@@ -12,6 +12,7 @@ import { store } from './store.js';
 import { $, $$, icons, reduceMotion, haptic, toast, saveChoice } from '../experience-v2/proto/js/proto-common.js';
 
 icons();
+if (!store.saved('sunrise')) document.getElementById('role')?.classList.add('in');   /* 12/2 산업혁명처럼 들어오자마자 — 이 모듈의 그림 목록 기다림(await) 때문에 monet-ar.js 가 1초쯤 늦게 돌던 것 */
 const IMG = 'img/c5/';
 const DAY_MS = 32000;                                   // 하루 한 바퀴(첫 때 → 마지막 때)
 const HOLD_MS = 2600, RETURN_MS = 3600;                 // 마지막 때에 잠시 머문 뒤, 처음으로 돌아가는 시간

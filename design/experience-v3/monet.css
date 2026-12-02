@@ -18,3 +18,8 @@ body.c5.spot-on .room .role-hd.v3-role{background:none}
 
 /* 11/18: 그림 둘레 네 귀(비추기 틀)는 보이지 않게 — 자리 · 크기 계산은 그대로 쓰므로 display 대신 visibility */
 body.c5 .sun-stage .scan-frame{visibility:hidden}
+
+/* 12/2 사용자: 산업혁명과 같은 제목 효과 — v2 c5.css 의 1.4초 페이드(.role-hd > *)가 v3-role 의 '아래에서 위로'를 덮던 것 */
+body.c5 .room .role-hd.v3-role>*{transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+body.c5 .room .role-hd.v3-role.in h1{transition-delay:.15s}
+body.c5 .room .role-hd.v3-role.in .lead{transition-delay:.6s}

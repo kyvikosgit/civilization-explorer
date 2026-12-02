@@ -31,10 +31,10 @@ const INFO = {
 };
 const SOLVED = store.saved(task.id);
 function showGuide() { if (!SOLVED && !guide.shown && window.__c5sun?.state === 'scan') guide.show(INFO); }
-const guideT = SOLVED ? 0 : setTimeout(showGuide, 3200);                     // 조명이 다 켜진 뒤
+const guideT = SOLVED ? 0 : setTimeout(showGuide, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1400);   // 12/2 사용자: 산업혁명과 같게 — 역할 글이 다 뜬 뒤(1.4초) 안내(예전 3.2초 = 조명이 다 켜진 뒤)
 window.addEventListener('c5:scan', showGuide);
 // 역할 줄 — 조명이 켜질 때(monet.js 의 lit, 1.9초) 함께
-if (!SOLVED) setTimeout(() => document.getElementById('role')?.classList.add('in'), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1900);
+if (!SOLVED) document.getElementById('role')?.classList.add('in');   // 12/2 사용자: 산업혁명과 같게 — 들어오자마자 아래에서 위로(예전 1.9초 뒤 조명과 함께)
 // 다시 보기: 페이지 액자 속 그림이 그 자리에서 다시 장면이 된다
 window.addEventListener('c5:replay', () => {
   document.getElementById('sunEnd').classList.remove('on');

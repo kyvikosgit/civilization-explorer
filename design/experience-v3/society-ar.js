@@ -137,15 +137,16 @@ window.addEventListener('c1:ready', () => {
   // 11/24: 칼럼으로 걸어가기 · 거리 확대 · 읽는 틈 없이 바로 전단지 안내(칼럼 3D 걷어냄)
   stage = 'walk'; document.body.classList.add('walked');
   const now = () => (c1()?.arriveNow ? c1().arriveNow() : setTimeout(now, 30));
-  const n = document.querySelectorAll('.role-head h1 .ch').length || 30;
-  setTimeout(now, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 150 + n * 40 + 340 + 150);   // 위 역할 문장이 다 찍힌 뒤(c1.css typeIn: 150ms + 글자 × 40ms + .34초) 바로
+  setTimeout(now, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.max(0, 1400 - (Date.now() - (window.__m100t0 || Date.now()))));   // 12/2 사용자: 산업혁명과 같게 — 들어온 지 1.4초(역할 글이 다 뜬 뒤) 안내
 });
 if (window.__c1ready) window.dispatchEvent(new CustomEvent('c1:ready'));   // 11/24: 이 모듈보다 먼저 준비가 끝났으면 다시 알림
 window.addEventListener('c1:step', (e) => {
   if (ended) return;
-  if (e.detail === 2) { stage = 'flyer'; setTimeout(() => guide.show(FLYER), 0); }   // 칼럼 앞에 도착
+  if (e.detail === 2) { stage = 'flyer'; setTimeout(() => { if (!guide.shown) guide.show(FLYER); }, 0); }   /* 12/2 이미 1.4초에 떠 있으면 다시 띄우지 않음 */   // 칼럼 앞에 도착
   else if (e.detail === 3) guide.hide();                                              // 포스터를 떼어 읽는 동안
   else if (e.detail === 1 && stage !== 'start') { stage = 'start'; document.body.classList.remove('walked'); setTimeout(() => { if (stage === 'start') toColumn(); }, 600); }   // 거리로 돌아와도 단추 없이 다시 칼럼으로
 });
 // 11/17: 이미 맞혔으면 들어오자마자 결과 화면(다시 체험 화면이 아니라)
 if (store.saved(flyer.id)) { ended = true; document.body.classList.add('ended'); setTimeout(showEnd, 0); }
+// 12/2 사용자: 안내 목업 타이밍도 산업혁명처럼 — 들어온 지 1.4초에 바로(거리 장면 준비 c1:ready 를 기다리면 2초 넘게 늦던 것). 장면이 준비되면 위 c1:step 2 가 단계만 맞춤
+else setTimeout(() => { if (!ended && !guide.shown) { stage = 'flyer'; document.body.classList.add('walked'); guide.show(FLYER); } }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.max(0, 1400 - (Date.now() - (window.__m100t0 || Date.now()))));

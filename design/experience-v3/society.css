@@ -41,3 +41,10 @@ body:not(.walked) #mv{opacity:0!important;pointer-events:none}
 .role-head{padding-top:calc(76px + var(--safe-t, env(safe-area-inset-top))) !important}   /* 12/1 다른 체험과 같은 자리 */   /* 11/30 다른 구역과 같은 간격 */
 /* 11/24 위 제목 영역 그늘(다른 체험과 같게) — 맨 위에서 아래로 옅어짐 */
 .role-head { background: linear-gradient(180deg, rgba(12,8,6,.9) 0%, rgba(12,8,6,.8) 50%, rgba(12,8,6,.45) 75%, rgba(12,8,6,0) 100%); padding-bottom: 56px !important; }
+
+/* 12/2 사용자: 체험마다 제목 효과가 달랐음 → 산업혁명(guide.css .v3-role)과 같게 — 머리글 · 제목(.15초) · 설명(.6초)이 아래에서 위로. 예전 한 글자씩(c1.css typeIn)은 뺌 */
+.role-head .eyebrow,.role-head h1,.role-head .lead{opacity:0;transform:translateY(8px);animation:none!important;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+body.role-in .role-head .eyebrow,body.role-in .role-head h1,body.role-in .role-head .lead{opacity:1;transform:none}
+body.role-in .role-head h1{transition-delay:.15s}
+body.role-in .role-head .lead{transition-delay:.6s}
+@media (prefers-reduced-motion:reduce){.role-head .eyebrow,.role-head h1,.role-head .lead{transition:none}}
