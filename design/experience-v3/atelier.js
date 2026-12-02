@@ -16,7 +16,6 @@
 //  · 르누아르의 말: Jean Renoir, "Renoir, My Father"(1962) — "Without colours in tubes, there would be no Cézanne, no Monet, no Pissarro, and no Impressionism."
 import { toast } from '../experience-v2/proto/js/proto-common.js';
 import { openCam, closeCam } from './camui.js';
-import { openDetect, closeDetect } from './detect.js';
 import { openSegScan, preloadSeg } from './segscan.js';
 import { ZONES } from './data.js';
 import { store } from './store.js';
@@ -206,8 +205,6 @@ if (q === 'tube' && !SOLVED) { document.body.classList.add('no-intro'); setTimeo
 const scanBtn = $('#scanBtn');
 if (IOS_UL && !SOLVED) setTimeout(() => toast('튜브물감 상자에 휴대폰 윗부분을 대 보세요 · 화면 위에 알림이 뜨면 눌러 주세요'), 2600);
 document.body.classList.add('can-scan');
-// 소품 인식 모델(model/props.tflite) — 지금은 대체 소품(공개 사진)으로 학습한 시험판. 돼지 방광은 대체 분류가 없어 빠져 있다
-const MODEL = V3 + 'model/props.tflite';
 // 11/27 현장 화구 상자(나무 트레이 + 뚜껑 + 물감 · 화구) 실루엣 인식 — 현장 영상 22초로 학습(tools/seg/paintbox). 조준점을 대고 2.2초 → 화면을 멈추고 상자를 오려 수집 완료로
 const SEG_MODEL = V3 + 'model/paintbox-seg-320.onnx';
 // 11/06: 미션은 튜브물감 하나 찾기 — 다른 소품은 인식 · 고르기 대상이 아니다(둘러보기는 체험 더보기)
@@ -270,7 +267,7 @@ function startScan() {
     },
     onClose: () => showGuide(),
   });
-  void openDetect; void closeDetect; void MODEL; void pickFallback;   // (10월 시험판 소품 인식 — 안 씀)
+  void pickFallback;   // 12/2 10월 시험판 소품 인식(detect.js · props.tflite · MediaPipe)은 앱 용량 정리로 뺌
 }
 
 // 태그 주소 → 물건: …/n/?t=bladder 또는 …/c3-tube.html?o=bladder
