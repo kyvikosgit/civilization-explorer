@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.kyvikos.kippu",
+      "sha256_cert_fingerprints": [
+        "7C:64:3A:39:B5:6A:E8:0D:46:19:75:FA:2A:B0:4A:DF:52:31:F6:0C:9A:21:A7:12:96:3B:51:DB:D2:12:45:0C",
+        "C8:A4:0C:76:E6:6B:67:7A:5F:19:0A:8E:69:3D:A4:8F:F9:7D:4B:8A:CF:B6:02:70:38:0C:12:34:83:69:8E:91"
+      ]
+    }
+  }
+]

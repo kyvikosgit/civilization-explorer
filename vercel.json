@@ -18,6 +18,13 @@
       "continue": true
     },
     {
+      "src": "/.well-known/assetlinks.json",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "continue": true
+    },
+    {
       "src": "/monet100-web/?",
       "has": [
         {
