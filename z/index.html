@@ -17,6 +17,7 @@ h1{font-family:Paperlogy,Freesentation,sans-serif;font-weight:700;font-size:28px
 p{font-size:17px;line-height:1.5;color:#5F5F58;margin:12px 0 0}
 .btn{display:flex;align-items:center;justify-content:center;height:56px;border-radius:12px;background:#111;color:#fff;font-size:17px;font-weight:700;text-decoration:none;margin-top:24px}
 .stores{display:flex;gap:8px;margin-top:10px}
+.web{display:flex;align-items:center;justify-content:center;height:52px;border-radius:12px;border:1px solid #D9D9D3;background:#fff;color:#111;font-size:16px;font-weight:600;text-decoration:none;margin-top:10px}   /* 12/3 앱 없이 브라우저로 — 같은 구역을 웹 앱(app.it-ta.com)에서 */
 .stores a{flex:1;display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:#F1F1EF;color:#111;font-size:15px;font-weight:600;text-decoration:none}
 </style></head><body>
 <div class="card">
@@ -24,6 +25,7 @@ p{font-size:17px;line-height:1.5;color:#5F5F58;margin:12px 0 0}
   <h1 id="name">잇다</h1>
   <p id="msg">잇다 앱에서 열립니다</p>
   <a class="btn" id="open" href="civilization-explorer://">앱으로 열기</a>
+  <a class="web" id="web" href="https://app.it-ta.com/">앱 없이 웹으로 보기</a>
   <div class="stores">
     <a href="https://apps.apple.com/kr/app/id6821820351">App Store</a>
     <a href="https://play.google.com/store/apps/details?id=com.kyvikos.kippu">Google Play</a>
@@ -41,9 +43,9 @@ var Z={start:['4층','전시 시작','stop/entrance?a=1'],entrance:['4층','프�
 // 기기 언어(앱 언어 설정과 같은 판정) — 영 · 일 · 중
 var LG=(navigator.language||'ko').toLowerCase();LG=LG.indexOf('ko')===0?'ko':LG.indexOf('ja')===0?'ja':LG.indexOf('zh')===0?'zh':'en';
 var TX={
- en:{msg:'Opens in the IT-TA app',open:'Open in app',fl:{'4층':'4F','3층':'3F'},n:{start:'Start the exhibition',entrance:'Prologue',salon:'The Salon',society:'Civil Society',talk:'Voices of the City',industry:"The Businessman's Room",atelier:"The Painter's Workspace",nadar:"Nadar's Studio",monet:'The Impressionist Exhibition',down:'Monet Gallery',series:'Monet Gallery · The Series',lazare:'Saint-Lazare Station',rouen:'Rouen Cathedral',london:'The Houses of Parliament, London',poplars:'Poplars',haystacks:'Haystacks',waterlilies:'Water Lilies',giverny:'Giverny',meules:'Haystacks',lineage:'A Lineage of Perception'}},
- ja:{msg:'IT-TAアプリで開きます',open:'アプリで開く',fl:{'4층':'4階','3층':'3階'},n:{start:'展示をはじめる',entrance:'プロローグ',salon:'サロン',society:'市民社会',talk:'人々の会話',industry:'実業家の部屋',atelier:'画家の作業場',nadar:'ナダールの写真館',monet:'印象派展',down:'モネ展示室',series:'モネ展示室・連作',lazare:'サン・ラザール駅',rouen:'ルーアン大聖堂',london:'ロンドン国会議事堂',poplars:'ポプラ並木',haystacks:'積みわら',waterlilies:'睡蓮',giverny:'ジヴェルニー',meules:'積みわら',lineage:'感覚の系譜'}},
- zh:{msg:'将在 IT-TA 应用中打开',open:'在应用中打开',fl:{'4층':'4楼','3층':'3楼'},n:{start:'开始观展',entrance:'序章',salon:'沙龙',society:'市民社会',talk:'人们的对话',industry:'商人的房间',atelier:'画家的工作空间',nadar:'纳达尔照相馆',monet:'印象派展览',down:'莫奈展厅',series:'莫奈展厅·系列作品',lazare:'圣拉扎尔火车站',rouen:'鲁昂大教堂',london:'伦敦国会大厦',poplars:'白杨树',haystacks:'干草堆',waterlilies:'睡莲',giverny:'吉维尼',meules:'干草堆',lineage:'感知的谱系'}}};
+ en:{web:'Continue in the browser',msg:'Opens in the IT-TA app',open:'Open in app',fl:{'4층':'4F','3층':'3F'},n:{start:'Start the exhibition',entrance:'Prologue',salon:'The Salon',society:'Civil Society',talk:'Voices of the City',industry:"The Businessman's Room",atelier:"The Painter's Workspace",nadar:"Nadar's Studio",monet:'The Impressionist Exhibition',down:'Monet Gallery',series:'Monet Gallery · The Series',lazare:'Saint-Lazare Station',rouen:'Rouen Cathedral',london:'The Houses of Parliament, London',poplars:'Poplars',haystacks:'Haystacks',waterlilies:'Water Lilies',giverny:'Giverny',meules:'Haystacks',lineage:'A Lineage of Perception'}},
+ ja:{web:'アプリなしでウェブで見る',msg:'IT-TAアプリで開きます',open:'アプリで開く',fl:{'4층':'4階','3층':'3階'},n:{start:'展示をはじめる',entrance:'プロローグ',salon:'サロン',society:'市民社会',talk:'人々の会話',industry:'実業家の部屋',atelier:'画家の作業場',nadar:'ナダールの写真館',monet:'印象派展',down:'モネ展示室',series:'モネ展示室・連作',lazare:'サン・ラザール駅',rouen:'ルーアン大聖堂',london:'ロンドン国会議事堂',poplars:'ポプラ並木',haystacks:'積みわら',waterlilies:'睡蓮',giverny:'ジヴェルニー',meules:'積みわら',lineage:'感覚の系譜'}},
+ zh:{web:'不安装应用，在网页中查看',msg:'将在 IT-TA 应用中打开',open:'在应用中打开',fl:{'4층':'4楼','3층':'3楼'},n:{start:'开始观展',entrance:'序章',salon:'沙龙',society:'市民社会',talk:'人们的对话',industry:'商人的房间',atelier:'画家的工作空间',nadar:'纳达尔照相馆',monet:'印象派展览',down:'莫奈展厅',series:'莫奈展厅·系列作品',lazare:'圣拉扎尔火车站',rouen:'鲁昂大教堂',london:'伦敦国会大厦',poplars:'白杨树',haystacks:'干草堆',waterlilies:'睡莲',giverny:'吉维尼',meules:'干草堆',lineage:'感知的谱系'}}};
 document.documentElement.lang=LG;
 if(TX[LG]){document.body.style.wordBreak='normal';document.getElementById('msg').textContent=TX[LG].msg;document.getElementById('open').textContent=TX[LG].open;
   for(var k in Z){Z[k]=[TX[LG].fl[Z[k][0]]||Z[k][0],TX[LG].n[k]||Z[k][1],Z[k][2]];}}
@@ -51,5 +53,7 @@ var id=(location.pathname.split('/z/')[1]||'').replace(/\/.*$/,'').toLowerCase()
 var z=Z[id];
 if(z){document.getElementById('floor').textContent='MONET 100 · '+z[0];document.getElementById('name').textContent=z[1];document.title='MONET 100 · '+z[1];}
 document.getElementById('open').href='civilization-explorer://'+(z?z[2]:'');
+document.getElementById('web').href='https://app.it-ta.com/'+(z?z[2]:'');
+if(TX[LG])document.getElementById('web').textContent=TX[LG].web;
 </script>
 </body></html>
