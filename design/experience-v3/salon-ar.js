@@ -39,8 +39,7 @@ function fx({ THREE, anchors }) {
 const guide = makeGuide();
 const INFO = {   // 11/27 다시 현장 스캔: 벽 앞 안내 → [수상작 찾기] → 8th Wall 스캔 화면(xr8/salon-scan.html)
   coach: { img: WALL, kind: 'photo', land: true },
-  title: '벽의 후보작 가운데\n1등급 메달을 받은 그림을 찾아 비춰 보세요',
-  sub: '수상작을 비추면 그림 둘레가 금빛으로 빛납니다',
+  title: '다섯 후보작 가운데\n1등급 메달을 받은 그림을 찾아\n카메라로 비춰 보세요',   /* 12/2 클라이언트 수정 안내 05 */
   buttons: [{ label: '수상작 찾기', cam: true, on: () => toScan() }],
   note: '카메라 권한을 물으면 ‘허용’을 눌러 주세요',
 };
@@ -55,7 +54,7 @@ const wallTargets = targets.map((t, i) => (i === 0 ? { ...t, title: '후보작 �
 function begin() {
   guide.busy('카메라를 켜는 중');
   openCam({
-    title: '아카데미 살롱 · 후보작 벽 비추기',
+    title: '살롱 · 후보작 벽 비추기',
     find: '후보작 다섯 점이 걸린 벽을\n화면에 담아 비춰 보세요',
     hint: '벽에 조금 더 다가가\n그림이 잘 보이게 비춰 보세요',
     mind: V3 + 'mind/salon.mind', targets: wallTargets, pick: 1,
@@ -77,12 +76,12 @@ function begin() {
 // ── 체험 더보기: 후보작을 하나씩 비추면 해설
 function head(i) {
   const t = targets[i];
-  return `<div class="dc${t.correct ? ' gold' : ''}">${t.correct ? '올해의 당선작 · 1873년 살롱' : `아카데미 살롱 · 출품 제${i + 1}호`}</div>
+  return `<div class="dc${t.correct ? ' gold' : ''}">${t.correct ? '올해의 당선작 · 1873년 살롱' : `살롱 · 출품 제${i + 1}호`}</div>
     <div class="dt">${esc(t.title)}</div><div class="ds">${esc(t.sub)}</div>`;
 }
 function more() {
   openCam({
-    title: '아카데미 살롱 · 후보작 살펴보기',
+    title: '살롱 · 후보작 살펴보기',
     find: '후보작 한 점에 카메라를 비춰 보세요',
     hint: '그림이 화면에 가득 차도록\n조금 더 가까이 다가가 보세요',
     mind: V3 + 'mind/salon.mind', targets, demo: store.demo(), fx, releaseOnLost: true, center: true,

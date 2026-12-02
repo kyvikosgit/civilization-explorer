@@ -51,6 +51,13 @@ body{max-width:none}
 .ticket.used{background:transparent;box-shadow:inset 0 0 0 1.5px var(--d-line)}
 .ticket .stamp{position:relative;margin:0 auto 12px;width:104px;height:104px;border-radius:50%;border:3px solid rgba(176,138,62,.85);color:rgba(176,138,62,.95);display:grid;place-items:center;transform:rotate(-14deg);font-family:Paperlogy,sans-serif;font-weight:800;font-size:17px;line-height:1.25;text-align:center}
 .ticket .stamp small{display:block;font-weight:600;font-size:13px;margin-top:3px}
+.ex-msg{margin:34px 0 0;white-space:pre-line;text-align:center;font-size:16.5px;line-height:1.75;color:var(--d-ink)}
+.ticket .shop{margin:0;font-size:17px;font-weight:700;color:var(--d-ink)}
+.ticket .got{margin:12px 0 0;font-size:16px;font-weight:700;color:#5B7559}
+.ticket .ask p{margin:16px 0 0;font-size:16px;color:var(--d-ink)}
+.ticket .ask div{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ticket .ask button{height:52px;border-radius:12px;border:0;font:700 17px Freesentation,sans-serif;background:var(--d-ink);color:#fff}
+.ticket .ask button#askNo{background:transparent;color:var(--d-ink);box-shadow:inset 0 0 0 1.5px var(--d-line)}
 </style>
 </head>
 <body>
@@ -64,6 +71,7 @@ import { COLLECT_IDS, findTask, COMPLETE_MESSAGE } from './data.js';
 import { store } from './store.js';
 import { style, ZONE_NAME } from './done.js';
 style();
+const T = (s) => (window.M100_T ? window.M100_T(s) : s);   /* 번역 사전(i18n.js) — 화면 글은 i18n.js 가 바꾸지만 줄바꿈이 낀 글은 미리 */
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const page = document.getElementById('page');
 const fmt = (t) => { const d = new Date(t); return `${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -98,27 +106,28 @@ function render() {
   const got = COLLECT_IDS.filter((id) => store.has(id)), n = got.length, all = n === COLLECT_IDS.length, red = store.redeemed();
   let h = `<div class="d-bar"><a href="index.html" aria-label="체험 목록으로">${BACK}</a><div class="d-loc">출구</div><span></span></div><div class="d-scroll"><div class="d-in">`;
   h += `<section class="ex-hero ${all ? 'done' : 'not'}"><div class="ex-medal">${emblem(all)}</div>
-        <h1 class="ex-title">${all ? '변화의 시대를<br>지나왔습니다' : `${n} / ${COLLECT_IDS.length}`}</h1>
-        <p class="ex-sub">${all ? '다섯 이야기를 모두 모아 완주 엠블럼이 완성되었습니다' : '다섯 이야기를 모두 모으면 완주 엠블럼이 완성되고, 출구에서 기념품을 드립니다'}</p></section>`;
+        <h1 class="ex-title">${all ? `${T('축하합니다.')}<br>${T('미션을 모두 완료 했습니다.')}` : `${n} / ${COLLECT_IDS.length}`}</h1>
+        ${all ? '' : `<p class="ex-sub">${T('다섯 가지 수집품을 모두 모으면 아트샵에서 기념품을 받을 수 있습니다.')}</p>`}</section>`;   /* 12/2 클라이언트 수정 안내 05 */
   h += `<div class="ex-row">${COLLECT_IDS.map((id) => { const { zone, task } = findTask(id); const it = task.item, on = store.has(id);
     return `<div class="ex-it ${on ? '' : 'off'}"><i class="${it.contain ? 'contain' : ''}">${on ? `<img src="${esc(it.img)}" alt="">` : ''}</i><b>${esc(it.name)}</b>${on ? '' : `<small>${esc(ZONE_NAME[zone.id] || '')}</small>`}</div>`   /* 11/30 점검: 구역 코드(B · C-1 …) 대신 구역 이름 */; }).join('')}</div>`;
   if (all) {
-    void COMPLETE_MESSAGE;   /* 11/30 사용자: 그럴듯한 맺음 문구 전부 뺌 */
+    /* 12/2 클라이언트 수정 안내 05: 완료 문구(원문) + '아트샵에서 기념품을 받아 가세요.' + [기념품 받기] — 별도 교환권 안내 없음. 누르면 한 번 확인 후 받은 것으로 표시 */
+    h += `<p class="ex-msg">${esc(T(COMPLETE_MESSAGE))}</p>`;
     h += red
-      ? `<div class="ticket used"><div class="stamp"><div>교환 완료<small>${fmt(red)}</small></div></div><p class="k">SOUVENIR</p><h3>기념품을 받으셨습니다</h3><p>MONET 100을 함께해 주셔서 고맙습니다</p></div>`
-      : `<div class="ticket"><p class="k">SOUVENIR</p><h3>기념품 교환권</h3><p>출구 데스크에서 이 화면을 보여 주세요</p>
-          <button class="hold" id="hold" type="button"><i></i><span>직원 확인 · 길게 누르기</span></button></div>`;
+      ? `<div class="ticket used"><p class="shop">${T('아트샵에서 기념품을 받아 가세요.')}</p><p class="got">${T('기념품을 받았습니다')} · ${fmt(red)}</p></div>`
+      : `<div class="ticket"><p class="shop">${T('아트샵에서 기념품을 받아 가세요.')}</p>
+          <button class="hold" id="hold" type="button"><span>${T('기념품 받기')}</span></button>
+          <div class="ask" id="ask" hidden><p>${T('아트샵에서 기념품을 받으셨습니까?')}</p><div><button type="button" id="askNo">${T('아니요')}</button><button type="button" id="askYes">${T('예')}</button></div></div></div>`;
   }
   h += `</div></div>`;
   page.innerHTML = h;
   fitEmblem();
   const b = document.getElementById('hold');
   if (b) {
-    let t = 0;
-    const down = (e) => { e.preventDefault(); b.classList.add('ing'); t = setTimeout(() => { store.redeem(); navigator.vibrate?.([20, 40, 20]); render(); }, 1600); };
-    const up = () => { clearTimeout(t); b.classList.remove('ing'); };
-    b.addEventListener('pointerdown', down); ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, up));
-    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    const ask = document.getElementById('ask');
+    b.onclick = () => { b.hidden = true; ask.hidden = false; };
+    document.getElementById('askNo').onclick = () => { ask.hidden = true; b.hidden = false; };
+    document.getElementById('askYes').onclick = () => { store.redeem(); navigator.vibrate?.([20, 40, 20]); render(); };
   }
 }
 render();

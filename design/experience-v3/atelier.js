@@ -129,7 +129,7 @@ function open(id, from) {
   $('#dCredit').textContent = CREDIT[id] || '';
   // 고르기 단추는 쓰지 않는다 — 메인 미션 중엔 아닌 소품에 한 줄, 더보기에선 설명만
   const w = $('#dWhy'), mission = !store.saved(TASK.id) && id !== 'tube';
-  w.hidden = !mission; if (mission) w.textContent = `이 소품이 아닙니다. ${o.why}\n닫고 다른 소품을 찾아 비춰 보세요.`;
+  w.hidden = !mission; if (mission) w.textContent = '정답이 아닙니다. 다른 물건을 찾아보세요.';
   $('#dPick').hidden = true;
   show(detail);
 }
@@ -152,7 +152,7 @@ $('#dPick').addEventListener('click', () => { if (cur) choose(cur); });
 function choose(id) {
   pick = id; const o = BY[id];
   if (id !== 'tube') {                                  // 정답이 아니면 카드 안에서 그 물건의 한 줄
-    const w = $('#dWhy'); w.textContent = `정답이 아닙니다. ${o.why}`; w.hidden = false;
+    const w = $('#dWhy'); w.textContent = '정답이 아닙니다. 다른 물건을 찾아보세요.'; w.hidden = false;   /* 12/2 클라이언트 오답 안내 */
     $('#dPick').hidden = true;
     return;
   }
@@ -214,7 +214,7 @@ const SEG_MODEL = V3 + 'model/paintbox-seg-320.onnx';
 const pickFallback = (why) => {
   const list = [BY.tube];
   openCam({
-    title: '에트르타 · 화구 상자 찾기', find: '', mind: null, reason: why || '카메라 없이 직접 골라 봅니다', dots: false, labels: true,
+    title: '튜브물감 · 튜브물감 찾기', find: '', mind: null, reason: why || '카메라 없이 직접 골라 봅니다', dots: false, labels: true,
     targets: list.map((o) => ({ title: o.name, img: src(o.id) })),
     onFound: (i) => { closeCam(); reveal(list[i].id); },
     onClose: () => showGuide(),
@@ -229,8 +229,8 @@ function showGuide() {
   // 11/18: 제목은 할 일 한 줄(역할 줄의 질문을 되풀이하지 않는다)
   const h = guide.show({
     coach: { img: V3 + 'img/lift_paint.webp', kind: 'obj' },   // 11/29 최신 화구 상자(수집품과 같은 그림)
-    title: IOS_UL ? '화구 상자를 찾아\n휴대폰 윗부분을 대 보세요' : '화구 상자를 찾아\n카메라로 비춰 보세요',   /* 12/1 사용자: 실제로 비추는 건 화구 상자 */
-    buttons: [{ label: '화구 상자 찾기', cam: true, on: startScan }],
+    title: IOS_UL ? '화구 박스에 담긴 튜브물감을 찾아\n휴대폰 윗부분을 대 보세요' : '화구 박스에 담긴 튜브물감을 찾아\n카메라로 비춰 보세요',   /* 12/2 클라이언트 수정 안내 05(12/1 '화구 상자' 문구를 이 원문으로) */
+    buttons: [{ label: '튜브물감 찾기', cam: true, on: startScan }],
     note: IOS_UL ? '' : '카메라 권한을 물으면 ‘허용’을 눌러 주세요',
     // 11/09: 밖으로 나가 칠하기 등 체험 더보기는 미션 완료 화면에서만(시작 화면에 내놓지 않음)
   });
@@ -248,17 +248,17 @@ function startScan() {
   closeAll(true);
   // 앱(NFC 가능): 소품 태그에 대기만 하면 그 소품 — 카메라 인식 대신
   if (APP_NFC && !IOS_UL) {   // 안드로이드: 창 없이 태그를 기다린다
-    openCam({ title: '에트르타 · 화구 상자 찾기', find: '', mind: null, pending: '', targets: [{ title: BY.tube.name, img: src('tube') }], nfc: { tube: 0 }, nfcAny: () => 0, nfcMsg: '튜브물감 상자에 휴대폰 윗부분을 가까이 대세요', nfcBtn: '튜브물감 상자에 폰 대기', nfcAuto: true, onFound: () => { closeCam(); reveal('tube'); } });
+    openCam({ title: '튜브물감 · 튜브물감 찾기', find: '', mind: null, pending: '', targets: [{ title: BY.tube.name, img: src('tube') }], nfc: { tube: 0 }, nfcAny: () => 0, nfcMsg: '튜브물감 상자에 휴대폰 윗부분을 가까이 대세요', nfcBtn: '튜브물감 상자에 폰 대기', nfcAuto: true, onFound: () => { closeCam(); reveal('tube'); } });
     return;
   }
   openSegScan({
-    model: SEG_MODEL, name: '화구 상자', foundName: '화구 상자',   /* 11/30 찾으면 이름을 크게 */
-    title: '에트르타 · 화구 상자 찾기',
-    find: '화구 상자를\n카메라로 비춰 보세요',   // 11/28 조준점 없음(다른 스캔과 같게)
+    model: SEG_MODEL, name: '튜브물감', foundName: '튜브물감',   /* 12/2 확정 명칭 */   /* 11/30 찾으면 이름을 크게 */
+    title: '튜브물감 · 튜브물감 찾기',
+    find: '화구 박스에 담긴 튜브물감을\n카메라로 비춰 보세요',   // 11/28 조준점 없음(다른 스캔과 같게)
     // 11/28 사용자: 오린 사진이 지저분하고 잘린 채로 떠올라 그대로 남던 것 — 오린 자리에서 떠오르며 깨끗한 수집품 그림(카드 속 물건과 같은 것)으로 바뀌어 카드로
     lift: true,
     // 11/28 사용자: 다 찾아도 저절로 넘기지 않고 — 금빛 오라 + 아래 설명 카드 + [선택](살롱 · 전단지와 같음). 글은 원고(data.js successBody · after)
-    pick: { img: V3 + 'img/cc_paint.jpg', kicker: '1841년 · 주석 튜브물감', title: TASK.item.name, sub: '화구 상자', desc: TASK.successBody.split('\n\n')[1].split('\n').slice(0, 2).join(' ') },
+    pick: { img: V3 + 'img/cc_paint.jpg', kicker: '1841년 · 주석 튜브물감', title: TASK.item.name, sub: '화구 박스', desc: TASK.successBody.split('\n\n')[1].split('\n').slice(0, 2).join(' ') },
     onFound: async (cut, rect, teardown, pose) => {
       if (store.saved(TASK.id)) { teardown(); return reveal('tube'); }
       store.solve(TASK.id); collect(TASK.id); closeAll(true);

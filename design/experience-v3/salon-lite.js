@@ -13,8 +13,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const guide = makeGuide();
 const INFO = {
   coach: { img: V3 + 'img/salon_wall.jpg', kind: 'wall', land: true, ax: 51 },   /* 11/30 점검: 폰이 가운데 정답 그림을 비추고 있어 답을 알려 주던 것 → 넷째 그림 위로 · 다섯 점 다 보이게 */
-  title: '벽의 후보작 가운데\n1등급 메달을 받은 그림을 찾아 비춰 보세요',
-  sub: '수상작을 비추면 그림 둘레가 금빛으로 빛납니다',
+  title: '다섯 후보작 가운데\n1등급 메달을 받은 그림을 찾아\n카메라로 비춰 보세요',   /* 12/2 클라이언트 수정 안내 05 */
   buttons: [{ label: '수상작 찾기', cam: true, on: () => toScan() }],
   note: '카메라 권한을 물으면 ‘허용’을 눌러 주세요',
 };

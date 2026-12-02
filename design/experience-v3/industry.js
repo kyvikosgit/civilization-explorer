@@ -54,7 +54,7 @@ void scanMind;
 function scanMind() {
   guide.busy('카메라를 켜는 중');
   openCam({
-    title: '사업가의 방 · 기차표 찾기', find: task.find, hint: '기차표가 화면에 가득 차도록\n조금 더 가까이 다가가 보세요',
+    title: '산업혁명 · 기차표 찾기', find: task.find, hint: '기차표가 화면에 가득 차도록\n조금 더 가까이 다가가 보세요',
     mind: task.mind ? V3 + task.mind : null, pending: task.pending,
     targets: task.targets.map((t) => ({ ...t, img: V3 + t.img })), hold: true,
     nfc: { ticket: 0, c2: 0 }, nfcAny: 0, nfcMsg: '기차표에 휴대폰 윗부분을 가까이 대세요', nfcBtn: '기차표 태그로 찍기', nfcFind: '기차표를 비추거나 휴대폰을 대 보세요',

@@ -20,8 +20,8 @@ let stage = 'start', ended = false;
 const COACH = { img: V3 + 'img/fl_guerbois_real.jpg', kind: 'leaf' }   /* 11/30 'flyer' 는 칼럼 3D 전단지(c1.css .flyer, 높이 375px)와 이름이 겹쳐 안내 그림 상자가 길게 늘어나 폰이 전단지 아래를 비추던 것 */;   // 11/29 사용자: 실제 바티뇰파 전단지에 갖다 대는 그림
 const START = {
   coach: COACH,
-  title: '모리스 칼럼의 전단지를 찾아 보세요',
-  sub: '카페 게르부아에 매주 모이는 예술가들의 모임 이름이\n거리의 모리스 칼럼 전단지에 적혀 있습니다',
+  title: '카페 게르부아에 자주 모였던\n화가들의 모임, 바티뇰파의\n전단지를 찾아주세요',   /* 12/2 클라이언트 수정 안내 05 미션 수행 안내 */
+  sub: '모리스 칼럼에 붙은 전단지를 카메라로 비춰 보세요.',
   buttons: [{ label: '칼럼으로 가기', on: () => toColumn() }],
 };
 // 인식 대상 = 벽 전체(0) + 창 하나씩(1–3). 창 대상은 같은 벽을 그 창 기준 좌표로 옮긴 것 — 창 하나만 비춰도 옆 창 자리까지 그대로 이어진다
@@ -60,8 +60,8 @@ function toColumn() { stage = 'walk'; document.body.classList.add('walked'); gui
 // ── 칼럼의 전단지
 const FLYER = {
   coach: COACH,
-  title: '그 모임의 이름을 찾아 주세요',   /* 11/30 사용자: 반말 혼잣말 → 존댓말 */
-  sub: '칼럼에 붙은 전단지 가운데\n그 모임의 이름이 적힌 전단지를 비춰 주세요',
+  title: '카페 게르부아에 자주 모였던\n화가들의 모임, 바티뇰파의\n전단지를 찾아주세요',   /* 12/2 클라이언트 수정 안내 05 */
+  sub: '모리스 칼럼에 붙은 전단지를 카메라로 비춰 보세요.',
   buttons: [{ label: '전단지 찾기', cam: true, on: openFlyer }],
 };
 // 11/28 사용자: 전단지 카메라도 살롱 기준으로 — 8th Wall 스캔 화면(xr8/flyer-scan.html)에서 오라 · 설명 카드 · [선택] → 떠올라 수집품. 앱 안(file://)에는 8th Wall 페이지가 없으므로 사이트에서 연다
@@ -76,7 +76,7 @@ void openFlyerCam;
 function openFlyerCam() {
   guide.busy('카메라를 켜는 중');
   openCam({
-    title: '시민사회 · 모리스 칼럼', find: flyer.find, hint: '전단지가 화면에 가득 차도록\n조금 더 가까이 다가가 보세요',
+    title: '시민사회 · 바티뇰파 전단지 찾기', find: flyer.find, hint: '전단지가 화면에 가득 차도록\n조금 더 가까이 다가가 보세요',
     mind: V3 + flyer.mind, targets, demo: store.demo(), hold: true, center: true, dots: false,
     highlight: false, fx: rectFx,   // 11/28 사용자: 흰 사각형 테두리 없이 — 잡히면 그 전단지가 그 자리에서 떠올라 수집품으로(다른 미션과 같은 연출)
     onEnter: () => guide.hide(),

@@ -99,7 +99,7 @@ body.wrongmsg .cap{opacity:0!important}   /* 11/30 사용자: 오답 안내가 �
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="top" id="top"><button type="button" id="back" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M15.375 5.25L8.625 12l6.75 6.75" style="stroke-width:2.25"/></svg></button><b>아카데미 살롱</b><span></span></div>
+<div class="top" id="top"><button type="button" id="back" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M15.375 5.25L8.625 12l6.75 6.75" style="stroke-width:2.25"/></svg></button><b>살롱</b><span></span></div>
 <div class="start" id="start"><i class="spin"></i><p id="lead">카메라를 켜는 중입니다</p><p id="err"></p><button type="button" id="go" hidden>다시 시도</button></div>
 <div class="hint" id="hint" hidden><span>1등급 메달을 받은 그림을 찾아<br>카메라로 비춰 보세요</span></div>
 <div class="card" id="card"><img class="medal" src="../img/salon_medal.webp" alt=""><img id="cardImg" alt=""><div class="ct"><p class="k">1873년 살롱 · 1등급 메달</p><b id="cardT"></b><small id="cardS"></small><span class="v"><span id="cardV"></span></span></div><p class="r" id="cardR"></p><p class="n" id="cardN"></p></div>
@@ -275,7 +275,7 @@ function showCard(i, mode) {
   const t = TG[i], c = $('card');
   $('cardImg').src = '../' + t.img; $('cardT').textContent = T(t.title); $('cardS').textContent = T(`${t.sub} · ${YEAR[i]}`);
   $('cardV').textContent = ''; $('cardV').parentNode.classList.add('off');   // 정답 = 위 머리글(1873년 살롱 · 1등급 메달)이 대신
-  $('cardN').textContent = mode === 'win' ? '' : T('다른 작품을 비춰 보세요');   // 오답: 심사평 다음 맨 끝에 할 일   // 11/28 사용자: 판정 문구 · 체크 표시 없이 — 오답은 다음에 할 일만
+  $('cardN').textContent = mode === 'win' ? '' : T('정답이 아닙니다. 다른 그림을 찾아보세요.');   // 오답: 심사평 다음 맨 끝에 할 일   // 11/28 사용자: 판정 문구 · 체크 표시 없이 — 오답은 다음에 할 일만
   const fb = String(t.feedback || ''), why = mode === 'win' ? String(t.desc || '').split('\n')[0].trim() : (fb.split('심사평 — ')[1] || '').split('\n')[0].trim();   // 오답 = 심사평 · 정답 = 작품 설명 첫 문단(data.js)
   $('cardR').textContent = T(why);
   c.classList.toggle('win', mode === 'win'); c.classList.toggle('up', mode === 'win'); c.classList.add('on'); cardMode = mode;
@@ -287,7 +287,7 @@ function wrong(i) {
   navigator.vibrate?.(12);
   $('pick').classList.remove('on');
   showCard(i, 'no');
-  clearTimeout(cardT); cardT = setTimeout(() => { if (cardMode === 'no') { hideCard(); const sp = $('hint').querySelector('span'); sp.textContent = T('다른 작품을 비춰 보세요'); $('hint').hidden = false; setTimeout(() => { if (!cardMode) sp.innerHTML = HINT0; }, 3000); } }, 7000);   // 심사평을 읽을 시간
+  clearTimeout(cardT); cardT = setTimeout(() => { if (cardMode === 'no') { hideCard(); const sp = $('hint').querySelector('span'); sp.textContent = T('정답이 아닙니다. 다른 그림을 찾아보세요.'); $('hint').hidden = false; setTimeout(() => { if (!cardMode) sp.innerHTML = HINT0; }, 3000); } }, 7000);   // 심사평을 읽을 시간
 }
 // 정답 = 오라 + 정답 카드 + [선택] — 누르면 그림이 그 자리에서 떠올라 수집품 카드로(done.js liftToCard)
 function win() {
@@ -307,7 +307,7 @@ let toastT = 0;
 function toast(msg) { const t = $('toast'); t.textContent = T(msg); t.classList.add('on'); document.body.classList.add('wrongmsg'); clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('on'); document.body.classList.remove('wrongmsg'); }, 2200); }
 $('pickGo').addEventListener('click', async () => {
   if (liftT) return;
-  if (curI !== WIN) { navigator.vibrate?.([10, 40, 10]); toast('이 그림은 당시 수상작이 아닙니다'); return; }   // 11/29 오답 선택 = 아니라고만
+  if (curI !== WIN) { navigator.vibrate?.([10, 40, 10]); toast('정답이 아닙니다. 다른 그림을 찾아보세요.'); return; }   // 11/29 오답 선택 = 아니라고만
   liftT = performance.now();
   $('pick').classList.remove('on'); $('cap').classList.remove('on'); $('top').style.opacity = '0';
   store.solve(task.id); collect(task.id);

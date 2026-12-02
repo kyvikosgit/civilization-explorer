@@ -25,9 +25,8 @@ const guide = makeGuide();
 // 11/18: 르루아의 글은 가상의 관람객이 나누는 대화 — 원문에 충실한 번역만 쓰고, 비평가가 제목을 두고 한 말처럼 쓰지 않는다
 const INFO = {
   coach: { img: V3 + 'img/sunrise_print.jpg', kind: 'gilt', land: true },   // 11/28 현장 인쇄본 색
-  title: '비평가가 비웃은 그림을 찾아\n카메라로 비춰 보세요',
-  sub: '“막 그리기 시작한 벽지도\n이 바다 그림보다는 더 완성돼 있다.”',
-  buttons: [{ label: '그림 찾기', cam: true, on: toScan }],   // 11/28 8th Wall 스캔 화면으로(이전 MindAR 카메라 = start, 남겨 둠)
+  title: '인상주의라는 이름을 남기고\n미술의 새로운 시대를 연 그림,\n〈인상, 해돋이〉를\n카메라에 담아 주세요',   /* 12/2 클라이언트 수정 안내 05 */
+  buttons: [{ label: '그림 수집하기', cam: true, on: toScan }],   // 11/28 8th Wall 스캔 화면으로(이전 MindAR 카메라 = start, 남겨 둠)
   note: '카메라 권한을 물으면 ‘허용’을 눌러 주세요',
 };
 const SOLVED = store.saved(task.id);
@@ -55,7 +54,7 @@ void start;
 function start() {
   guide.hide();
   openCam({
-    title: '모네 전시관 · 인상, 해돋이', find: '〈인상, 해돋이〉에\n카메라를 비춰 보세요',
+    title: '인상파 전시회 · 인상, 해돋이 수집', find: '〈인상, 해돋이〉에\n카메라를 비춰 보세요',
     hint: '그림이 화면에 가득 차도록\n조금 더 가까이 다가가 보세요',
     mind: V3 + task.mind, targets, pick: 1, demo: store.demo(), hold: true, fx: sunFx, center: true, dots: false,   // 고르기 칸엔 해돋이 하나만
     onFail: (msg) => { closeCam(); guide.reset(); guide.fail(msg); },

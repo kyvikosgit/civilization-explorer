@@ -156,7 +156,7 @@ const SAVED0 = new Set(COLLECT_IDS.filter((id) => store.saved(id)));
 const CC = { salon: 'img/cc_salon.jpg', flyer: 'img/cc_flyer.jpg', ticket: 'img/cc_ticket.jpg', paint: 'img/cc_paint.jpg', sunrise: 'img/cc_sunrise.jpg' };
 const ccOf = (id) => (CC[id] ? new URL(CC[id], V3).href : '');
 // 11/26 위 가운데 = 앱 구역 화면과 같은 구역 이름(구역 번호 B · C-2 같은 운영 코드는 안 보임)
-export const ZONE_NAME = { salon: '아카데미 살롱', society: '시민사회', industry: '사업가의 방', atelier: '화가의 작업 공간', nadar: '나다르 사진관', monet: '인상파 전시회' };
+export const ZONE_NAME = { salon: '살롱', society: '시민사회', industry: '산업혁명', atelier: '튜브물감', nadar: '사진기', monet: '인상파 전시회' };   /* 12/2 클라이언트 수정 안내 확정 명칭 */
 export function showComplete(zoneId, { item, title = '', body = '', note = '', more, cap = '미션 완료', then = null } = {}) {
   style();
   void more;
