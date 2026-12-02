@@ -18,8 +18,9 @@ function join(name, onSub) {
 }
 // 후보 종류 세기: host(같은 망 직접) · srflx(공유기 밖 주소) · relay
 const candType = (c) => (/ typ (\w+)/.exec(c?.candidate || '') || [])[1] || '?';
-const tally = (o, t) => { o[t] = (o[t] || 0) + 1; };
-const fmtC = (o) => Object.entries(o).map(([k, v]) => `${k} ${v}`).join(' · ') || '없음';
+const tally = (o, t, c) => { o[t] = (o[t] || 0) + 1; const a = (/ (\S+) \d+ typ /.exec(c?.candidate || '') || [])[1]; if (a) (o._a ||= new Set()).add(t + ' ' + a.replace(/^([0-9a-f]+:[0-9a-f]+:).*/i, '$1…')); };   // 12/2 진단: 주소도(같은 망인지 보려고)
+const addrs = (o) => o._a ? [...o._a].join(', ') : '';
+const fmtC = (o) => Object.entries(o).filter(([k]) => k !== '_a').map(([k, v]) => `${k} ${v}`).join(' · ') || '없음';
 // 상대 설명(SDP)이 들어가기 전에 온 후보는 모아 뒀다가 넣는다
 async function addCand(pc, q, c) { if (pc.remoteDescription) { try { await pc.addIceCandidate(c); } catch {} } else q.push(c); }
 async function flushCand(pc, q) { while (q.length) { try { await pc.addIceCandidate(q.shift()); } catch {} } }
@@ -105,7 +106,7 @@ export async function liveViewer(key, { onStream, onMeta, onState, onDebug = () 
   let pc = null, cq = [], sid = '', offerAt = 0, helloN = 0, lc = {}, rc = {}, step = '인터넷 연결 중';
   const say = () => {
     const ice = pc ? pc.iceConnectionState : '-';
-    onDebug(step, pc?.connectionState === 'connected' ? '' : `연결 상태 ${ice} · 태블릿 쪽 ${fmtC(lc)} · 촬영기 쪽 ${fmtC(rc)}`);   // 12/2 진단 — 어디서 막히는지(host = 같은 와이파이 직접 · srflx = 공유기 밖 주소)
+    onDebug(step, pc?.connectionState === 'connected' ? '' : `연결 상태 ${ice} · 태블릿 쪽 ${fmtC(lc)} · 촬영기 쪽 ${fmtC(rc)}\n태블릿 [${addrs(lc)}]\n촬영기 [${addrs(rc)}]`);   // 12/2 진단 — 어디서 막히는지(host = 같은 와이파이 직접 · srflx = 공유기 밖 주소)
   };
   const hello = () => { helloN++; L.send('hello', { vid, prof: profile }); say(); };
   const L = join(name, (s) => { if (s !== 'SUBSCRIBED') { step = '인터넷 연결 확인 중'; say(); } });
@@ -116,7 +117,7 @@ export async function liveViewer(key, { onStream, onMeta, onState, onDebug = () 
     pc = new RTCPeerConnection({ iceServers: ICE });
     const mySid = sid, mine = pc, myProf = profile;   // 이 제안에 대한 연결 — 그 사이 새 제안이 오면 이 연결의 일은 모두 버린다
     mine.ontrack = (e) => { if (mine === pc) onStream(e.streams[0] || new MediaStream([e.track])); };
-    mine.onicecandidate = (e) => { if (e.candidate && mine === pc) { tally(lc, candType(e.candidate)); L.send('ice', { vid, sid: mySid, from: 'v', c: e.candidate.toJSON() }); say(); } };
+    mine.onicecandidate = (e) => { if (e.candidate && mine === pc) { tally(lc, candType(e.candidate), e.candidate); L.send('ice', { vid, sid: mySid, from: 'v', c: e.candidate.toJSON() }); say(); } };
     mine.oniceconnectionstatechange = () => { if (mine === pc) say(); };
     mine.onconnectionstatechange = () => {
       if (mine !== pc) return;
@@ -138,7 +139,7 @@ export async function liveViewer(key, { onStream, onMeta, onState, onDebug = () 
     if (mine !== pc) return;
     L.send('answer', { vid, sid: mySid, sdp: mine.localDescription.toJSON() });
   });
-  L.ch.on('broadcast', { event: 'ice' }, async ({ payload }) => { if (payload.from !== 's' || payload.vid !== vid || payload.sid !== sid || !pc) return; tally(rc, candType(payload.c)); await addCand(pc, cq, payload.c); say(); });
+  L.ch.on('broadcast', { event: 'ice' }, async ({ payload }) => { if (payload.from !== 's' || payload.vid !== vid || payload.sid !== sid || !pc) return; tally(rc, candType(payload.c), payload.c); await addCand(pc, cq, payload.c); say(); });
   L.ch.on('broadcast', { event: 'meta' }, ({ payload }) => onMeta(payload));
   L.ch.on('broadcast', { event: 'up' }, hello);
   say();
