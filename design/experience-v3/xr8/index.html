@@ -63,7 +63,7 @@ document.getElementById('close').addEventListener('click', function () { if (win
   //   영상 = 3번 구간을 창 모양에 맞춘 cafe3_turns.mp4, 대사는 화면에서. 글 폭은 창이 좁아 그림 폭의 절반(TW)
   var ALLSAY = { cafe1: true, cafe2: true, cafe3: true };
   var SEQ = { street: true };   /* 12/2 사용자: 박람회 대사 세 개가 제대로 안 나옴 — 11/28 글 없는 영상(street_lit)으로 바꾼 뒤 화면 대사가 빠져 있었음. 영상 한 바퀴(4.5초)마다 세 사람이 차례로 */   // 11/29 카페 창: 보이면 대사가 이미 다 떠 있음(박람회는 가운데 사람 한 명씩)
-  var TW = { cafe: 0.24, street: 0.24, cafe3: 0.41, cafe1: 0.44, cafe2: 0.74 };   /* 11/29 문 창 대사가 작아 거의 안 보이던 것 — 키움(유리 폭 안) */   // cafe3 판이 창틀까지 커진 만큼 줄임(글 크기 그대로)
+  var TW = { cafe: 0.24, street: 0.30, cafe3: 0.45, cafe1: 0.562, cafe2: 0.693 }, WRAP = { cafe2: 0.62 };   /* 12/2 사용자: 자막이 작음 — 최소 오른쪽 창 크기. 그림 px 로 잰 글 폭(오른쪽 창 275 · 왼쪽 237 · 문 200)을 오른쪽 창 기준 ×1.1 로 맞춤. 문 창은 좁아 줄을 짧게(WRAP) 해서 글자만 키움 · 박람회 0.24 → 0.30 */   /* 11/29 문 창 대사가 작아 거의 안 보이던 것 — 키움(유리 폭 안) */   // cafe3 판이 창틀까지 커진 만큼 줄임(글 크기 그대로)
   var ALIAS = { cafe3a1: 'cafe3', cafe3a2: 'cafe3', cafe3a3: 'cafe3', cafe3a4: 'cafe3', cafe1a: 'cafe1', cafe1b: 'cafe1', cafe2a: 'cafe2', cafe2b: 'cafe2' }, lock = {};
   var HEADS = {
     cafe: [
@@ -226,7 +226,7 @@ document.getElementById('close').addEventListener('click', function () { if (win
           var heads = HEADS[k].map(function (h) {
             var o = new THREE.Object3D(); o.position.set(h.x - 0.5, 0.5 - h.y, 0); m.add(o);
             var tt = window.M100_T ? window.M100_T(h.t) : h.t;   // 11/26 앱 언어로(한 글자씩 그리기 전에 문장째 바꿈)
-            var tx = makeText(tt); tx.mesh.visible = false; tx.mesh.renderOrder = 5; g.add(tx.mesh);   // 영상 판 위에
+            var tx = makeText(tt, WRAP[k] || 1); tx.mesh.visible = false; tx.mesh.renderOrder = 5; g.add(tx.mesh);   // 영상 판 위에
             return { o: o, t: tt, face: k, hx: h.x, hy: h.y, tx: tx, a: 0, t0: 0 };
           });
           faces[k] = { g: g, m: m, heads: heads, sized: false };
@@ -235,7 +235,7 @@ document.getElementById('close').addEventListener('click', function () { if (win
       onUpdate: function (a) {
         // 11/28 0.25초 넘게 안 잡힌 면은 걷음(영상 · 대사 글 모두) — 다시 잡히면 바로 다시
         var nowV = Date.now();
-        Object.keys(faces).forEach(function (k) { var f = faces[k], on = nowV - (seen[k] || 0) < 250 && f.g.visible !== undefined; if (!f.vis) f.vis = 0; f.vis += ((on ? 1 : 0) - f.vis) * (on ? 0.35 : 0.3); var vv2 = videos[k], live = vv2 && !vv2.paused && vv2.readyState >= 2 && vv2.currentTime > 0.05; if (live && tapShown) tapDone(); if (vv2 && !live && nowV - (seen[k] || 0) < 250 && nowV - (f.firstSeen || (f.firstSeen = nowV)) > 900) needTap(); if (nowV - (seen[k] || 0) > 1500) f.firstSeen = 0;   /* 11/29 인식됐는데 0.9초 넘게 영상이 안 나오면(저전력 모드 등) '화면을 한 번 눌러 주세요' */ if (UU[k]) { UU[k].uVis.value = f.vis; UU[k].uLive.value += ((live ? 1 : 0) - UU[k].uLive.value) * 0.25; } if (vv2 && !vv2.paused && nowV - (seen[k] || 0) > 1500) vv2.pause();   /* 11/29 못 틀면 검게 덮던 것 · 안 보이는 면 멈춤 */ f.heads.forEach(function (hd) { if (hd.tx && hd.tx.mesh.material) hd.tx.mesh.material.opacity = f.vis;   /* 11/29 min(자기 자신, vis) 라 처음 0 이 되면 다시 안 올라와 대사가 영영 안 보이던 것 */ }); if (f.vis < 0.02 && !on) f.g.visible = false; });
+        Object.keys(faces).forEach(function (k) { var f = faces[k], on = nowV - (seen[k] || 0) < 250 && f.g.visible !== undefined; if (!f.vis) f.vis = 0; f.vis += ((on ? 1 : 0) - f.vis) * (on ? 0.35 : 0.3); var vv2 = videos[k], live = vv2 && !vv2.paused && vv2.readyState >= 2 && vv2.currentTime > 0.05; if (live && tapShown) tapDone(); if (vv2 && !live && nowV - (seen[k] || 0) < 250 && nowV - (f.firstSeen || (f.firstSeen = nowV)) > 900) needTap(); if (nowV - (seen[k] || 0) > 1500) f.firstSeen = 0;   /* 11/29 인식됐는데 0.9초 넘게 영상이 안 나오면(저전력 모드 등) '화면을 한 번 눌러 주세요' */ if (UU[k]) { UU[k].uVis.value = f.vis; UU[k].uLive.value += ((live ? 1 : 0) - UU[k].uLive.value) * 0.25; } if (vv2 && !vv2.paused && nowV - (seen[k] || 0) > 1500) vv2.pause();   /* 11/29 못 틀면 검게 덮던 것 · 안 보이는 면 멈춤 */ var hold = nowV - (seen[k] || 0) < 1200; f.heads.forEach(function (hd) { if (hd.tx && hd.tx.mesh.material) hd.tx.mesh.material.opacity = hold ? 1 : f.vis;   /* 12/2 사용자: 떴다 안 떴다 — 인식이 잠깐(1.2초 안) 끊겨도 대사는 그대로 */   /* 11/29 min(자기 자신, vis) 라 처음 0 이 되면 다시 안 올라와 대사가 영영 안 보이던 것 */ }); if (f.vis < 0.02 && !on && !hold) f.g.visible = false; });
         Object.keys(UU).forEach(function (k) { UU[k].uTime.value = (UU[k].uTime.value + 0.013) % 100;
           var f = faces[k]; if (VIDEO[k].glass && f && f.sized && camera) { f.g.updateMatrixWorld(true); var cl = f.m.worldToLocal(camera.position.clone()); UU[k].uCam.value.set(cl.x, cl.y, cl.z * f.m.scale.z / f.m.scale.x); /* 판 단위(가로 · 세로 ±0.5, 깊이 = 창 폭 단위) */ }
         }); tone(a && a.processGpuResult && a.processGpuResult.camerapixelarray); placeSay(); },
@@ -296,36 +296,37 @@ document.getElementById('close').addEventListener('click', function () { if (win
     });
     if (cur) lines.push(cur); return lines;
   }
-  function makeText(text) {
-    var c = document.createElement('canvas'), ctx = c.getContext('2d'); ctx.font = FONT;
-    var lines = wrap(ctx, text, CW - PAD * 2); c.width = CW; c.height = lines.length * LH + PAD * 2;
+  function makeText(text, wf) {
+    var c = document.createElement('canvas'), ctx = c.getContext('2d'); ctx.font = FONT; wf = wf || 1;
+    var CWk = Math.round(CW * wf), lines = wrap(ctx, text, CWk - PAD * 2); c.width = CWk; c.height = lines.length * LH + PAD * 2;
     ctx.font = FONT;   // 캔버스 크기를 바꾸면 글꼴 설정이 초기화된다 — 다시 지정하지 않으면 글자 폭을 10px 기본 글꼴로 재서 한자리에 뭉침(11/25 버그)
     var pc = document.createElement('canvas'); pc.width = CW; pc.height = Math.pow(2, Math.ceil(Math.log2(c.height)));   // 11/29 높이도 2의 거듭제곱(글 그림을 세로로 늘려 담고 판 비율로 되돌림) — 폰 WebGL1 은 이게 아니면 밉맵을 못 만듦
     var tex = new THREE.CanvasTexture(pc); tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4;   // 11/27 글이 자글자글하던 것 — 작게 줄여 그릴 때 밉맵으로 부드럽게
     var mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
     mesh.renderOrder = 10;
     var mw = 0; lines.forEach(function (ln) { mw = Math.max(mw, ctx.measureText(ln).width); });
-    var box = { x: (CW - mw) / 2 - BX, y: 10, w: mw + BX * 2, h: c.height - 20 };
-    var chars = []; lines.forEach(function (ln, li) { var x = 0, w = ctx.measureText(ln).width, x0 = (CW - w) / 2; Array.from(ln).forEach(function (ch) { chars.push({ ch: ch, x: x0 + x, y: PAD + li * LH + LH * 0.78 }); x += ctx.measureText(ch).width; }); });
-    return { c: c, ctx: ctx, pc: pc, tex: tex, mesh: mesh, chars: chars, box: box, ar: c.height / c.width, lines: lines.length, drawn: -1 };
+    var box = { x: (CWk - mw) / 2 - BX, y: 10, w: mw + BX * 2, h: c.height - 20 };
+    var chars = []; lines.forEach(function (ln, li) { var x = 0, w = ctx.measureText(ln).width, x0 = (CWk - w) / 2; Array.from(ln).forEach(function (ch) { chars.push({ ch: ch, x: x0 + x, y: PAD + li * LH + LH * 0.78 }); x += ctx.measureText(ch).width; }); });
+    return { c: c, ctx: ctx, pc: pc, tex: tex, mesh: mesh, chars: chars, box: box, ar: c.height / c.width, lines: lines.length, drawn: -1, text: text, wf: wf, fontOk: !!(document.fonts && document.fonts.check(FONT)) };
   }
   function drawText(tx, el, fade) {   // el = 시작 뒤 지난 초, fade = 전체 투명도
+    if (!tx.fontOk && document.fonts && document.fonts.check(FONT)) { var nt = makeText(tx.text, tx.wf); if (nt.lines === tx.lines) ['c', 'ctx', 'chars', 'box'].forEach(function (key) { tx[key] = nt[key]; }); nt.tex.dispose(); nt.mesh.geometry.dispose(); nt.mesh.material.dispose(); tx.fontOk = true; }   /* 12/2 글꼴(고운바탕)이 늦게 오면 그 폭으로 글자 자리를 다시 잼(줄 수는 같다고 보고 판 크기는 그대로) */
     var ctx = tx.ctx; ctx.clearRect(0, 0, tx.c.width, tx.c.height); ctx.font = FONT; ctx.textBaseline = 'alphabetic';
     if (fade > 0) {   // 11/29 사용자: 말풍선 판은 AR 을 망침 — 테두리 없는 옅은 그늘(가장자리가 사라지는 타원)만 글 뒤에
       var b = tx.box, cx = b.x + b.w / 2, cy = b.y + b.h / 2; ctx.save(); ctx.translate(cx, cy); ctx.scale(b.w / 2 + 54, b.h / 2 + 40);
-      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(10,8,6,0.42)'); g.addColorStop(0.6, 'rgba(10,8,6,0.3)'); g.addColorStop(1, 'rgba(10,8,6,0)');
+      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(10,8,6,0.5)'); g.addColorStop(0.6, 'rgba(10,8,6,0.36)'); g.addColorStop(1, 'rgba(10,8,6,0)');
       ctx.globalAlpha = fade; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
     tx.chars.forEach(function (o, i) {
       var a = fade; if (a <= 0) return;   /* 11/29 사용자: 한 글자씩 나오길 기다리게 하지 말 것 — 문장 전체가 이미 떠 있게 */
       ctx.globalAlpha = a; ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(0,0,0,.95)';
-      ctx.shadowBlur = 22; ctx.strokeStyle = 'rgba(12,9,6,.55)'; ctx.lineWidth = 12; ctx.strokeText(o.ch, o.x, o.y);   // 글자 둘레 어두운 테(번짐)
+      ctx.shadowBlur = 18; ctx.strokeStyle = 'rgba(12,9,6,.82)'; ctx.lineWidth = 15; ctx.strokeText(o.ch, o.x, o.y);   /* 12/2 사용자: 가독성 — 배경판 없이 글자 테만 진하게 */   // 글자 둘레 어두운 테(번짐)
       ctx.shadowBlur = 7; ctx.fillStyle = '#FFF6E4'; ctx.fillText(o.ch, o.x, o.y);
     });
     ctx.globalAlpha = 1; var pq = tx.pc.getContext('2d'); pq.clearRect(0, 0, tx.pc.width, tx.pc.height); pq.drawImage(tx.c, 0, 0, tx.pc.width, tx.pc.height); tx.tex.needsUpdate = true;
   }
   // 11/29 멀리서도 읽히게: 가까이에서는 벽에 붙은 크기 그대로, 글 한 줄 높이가 화면에서 MINPX 보다 작아질 때만 그만큼 키움(아래 끝 = 머리 위 자리는 그대로라 떠 보이지 않음)
-  var MINPX = 15, VA = new THREE.Vector3(), VB = new THREE.Vector3();
+  var MINPX = 20,   /* 12/2 15 → 20: 멀리서도 한 줄이 화면에서 20px 아래로 작아지지 않게 */ VA = new THREE.Vector3(), VB = new THREE.Vector3();
   function minSize(h) {
     var b = h.base, g = h.tx.mesh.parent; if (!b || !g || !camera) return;
     var lh = b.th / h.tx.lines * 0.74, W = window.innerWidth, H = window.innerHeight;
@@ -354,20 +355,20 @@ document.getElementById('close').addEventListener('click', function () { if (win
       /* 12/2 사용자: 영상 루프와 대사가 따로 놀던 것 — 시계가 아니라 영상이 한 바퀴 돌 때마다 다음 사람(영상 currentTime 이 처음으로 돌아가는 순간에 바꿈).
          벽을 놓쳤다가(1.5초 넘게) 다시 잡으면 영상을 처음으로 돌리고 1번 사람부터. 영상이 아직 안 돌면(누르기 전 등) 대사도 안 띄움 */
       var f = faces[k], v = videos[k]; if (!f) return;
-      var vis = f.g.visible && f.sized && now - (seen[k] || 0) < 600;
-      if (!vis) { if (now - (seen[k] || 0) > 1500) f.seqReset = true; f.seqOn = null; return; }
+      var vis = f.g.visible && f.sized && now - (seen[k] || 0) < 1200;   /* 12/2 사용자: 이거 떴다 저거 떴다 — 잠깐 끊겨도 그대로, 4초 넘게 놓쳐야 처음부터 */
+      if (!vis) { if (now - (seen[k] || 0) > 4000) f.seqReset = true; f.seqOn = null; return; }
       var live = v && !v.paused && v.readyState >= 2;
       if (!live) { f.seqOn = null; return; }
       if (f.seqReset || f.seqLoop == null) { f.seqReset = false; f.seqLoop = 0; f.seqCt = 0; f.seqI = -1; try { v.currentTime = 0; } catch (e) {} }
       var ct = v.currentTime;
       if (ct + 0.5 < f.seqCt) f.seqLoop++;   /* 끝 → 처음으로 넘어감 = 한 바퀴 */
       f.seqCt = ct;
-      var i = f.seqLoop % f.heads.length;
+      var i = Math.floor(f.seqLoop / 2) % f.heads.length;   /* 12/2 사용자: 더 오래 — 한 사람 대사 = 영상 두 바퀴(약 9초) */
       if (i !== f.seqI) { f.seqI = i; f.heads[i].t0 = now; }
       f.seqOn = f.heads[i]; if (DEBUG) dbg['say_' + k] = 'loop ' + f.seqLoop + ' line ' + (i + 1) + ' t ' + ct.toFixed(2);
     });
     Object.keys(faces).forEach(function (k) { faces[k].heads.forEach(function (h) {
-      var on = ALLSAY[k] ? (faces[k].g.visible && faces[k].sized && now - (seen[k] || 0) < 600) : SEQ[k] ? h === faces[k].seqOn : h === curHead;   /* 11/29 카페 창 = 보이는 창의 대사 모두 */ h.a = Math.max(0, Math.min(1, h.a + (on ? 0.08 : -0.06)));
+      var on = ALLSAY[k] ? (faces[k].g.visible && faces[k].sized && now - (seen[k] || 0) < 1200) : SEQ[k] ? h === faces[k].seqOn : h === curHead;   /* 11/29 카페 창 = 보이는 창의 대사 모두 */ h.a = Math.max(0, Math.min(1, h.a + (on ? 0.08 : -0.06)));
       h.tx.mesh.visible = h.a > 0;
       if (h.a > 0) { minSize(h); drawText(h.tx, on ? (now - h.t0) / 1000 : 99, h.a); }
     }); });
