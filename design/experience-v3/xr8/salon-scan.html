@@ -12,6 +12,7 @@
      타깃 = tools/xr8/make_salon_targets.mjs → ./image-targets-salon/s1..s5.json(전개도 A1 재단본, 왼쪽부터 01–05)
      공간 고정(SLAM) 끔 — 동작 센서 허락 창 없이 바로 카메라. 8th Wall 로딩 화면 · 로고 없이 우리 안내만 -->
 <script src="../i18n.js"></script>
+<script src="camkick.js?v=1202"></script>   <!-- 12/2 iOS 27 카메라 검은 화면: 엔진 영상 재생 깨우기(8th Wall 보다 먼저) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Freesentation/Freesentation.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
@@ -329,6 +330,7 @@ function camDebugModule() {
   const box = document.createElement('pre'); Object.assign(box.style, { position: 'fixed', left: '8px', right: '8px', top: '90px', zIndex: 99999, background: 'rgba(0,0,0,.75)', color: '#7CFC9A', font: '12px/1.4 monospace', padding: '8px', whiteSpace: 'pre-wrap', pointerEvents: 'none' });
   document.body.appendChild(box);
   const st = { ua: navigator.userAgent, status: [], frames: 0, camLum: '-', canvasLum: '-', canvas: '', gl: '', err: '' };
+  setInterval(() => { const c = window.__m100cam; if (!c) return; st.video = c.vids.map((v) => (v.srcObject ? 'S' : '-') + (v.paused ? 'P' : 'R') + v.readyState + ' ' + v.videoWidth + 'x' + v.videoHeight + (v.isConnected ? ' dom' : '')).join(' | ') + ' kicks ' + c.kicks + (c.log.length ? ' ' + c.log.join(',') : ''); show(); }, 500);
   const show = () => { box.textContent = Object.entries(st).map(([k, v]) => k + ': ' + (Array.isArray(v) ? v.join(' > ') : v)).join('\n'); };
   let last = 0;
   return { name: 'm100camdebug',
