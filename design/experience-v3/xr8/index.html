@@ -38,6 +38,10 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:-apple-
 .xbar button{width:40px;height:40px;padding:0;margin:0;border:0;border-radius:20px;background:none;color:inherit;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .xbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .xbar b{text-align:center;font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.backbar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:31;display:flex;justify-content:center;pointer-events:none}   /* 12/2 사용자: 카메라 화면에서 나가려면 위 뒤로만 있었음 → 아래 [돌아가기] */
+.backbar button{pointer-events:auto;min-width:148px;min-height:52px;box-sizing:border-box;padding:0 28px;border:1px solid rgba(255,255,255,.28);border-radius:26px;background:rgba(20,16,13,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 16px Freesentation,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+.backbar button:active{opacity:.7}
+.hint{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}   /* 아래 단추 위로 */
 .credit{position:fixed;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));font-size:9px;color:rgba(255,255,255,.45);z-index:5}
 .credit a{color:inherit}
 </style>
@@ -46,11 +50,14 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:-apple-
 <canvas id="c"></canvas>
 <div class="start" id="start"><i class="spin"></i><p id="lead">카메라를 켜는 중입니다</p><p id="err"></p><button type="button" id="go" hidden>다시 시도</button></div>
 <div class="xbar"><button type="button" id="close" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15.375 5.25L8.625 12l6.75 6.75" style="stroke-width:2.25"/></svg></button><b>시민사회</b><span></span></div>
+<div class="backbar"><button type="button" id="back2">돌아가기</button></div>
 <div class="hint" id="hint" hidden><span>카페 벽과 만국박람회 벽을 비춰 주세요</span></div>
 <div id="dbg" hidden></div>
 <!-- 11/26 화면 아래 엔진 표기(8th Wall Engine © Niantic Spatial · XR Engine License) 뺌(사용자 지시) — 라이선스 고지는 앱 정보 화면 쪽으로 -->
 <script>
 // 11/26 앱 · 웹에서 나가기 — 앱(웹뷰)은 체험 화면을 닫고, 웹은 뒤로
+document.getElementById('back2').addEventListener('click', function () { document.getElementById('close').click(); });
+try { if (window.M100_T) document.getElementById('back2').textContent = window.M100_T('돌아가기'); } catch (e) {}
 document.getElementById('close').addEventListener('click', function () { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'close' })); else if (history.length > 1) history.back(); else location.href = 'https://app.it-ta.com/exhibition/monet100'; });
 (function () {
   var q = new URLSearchParams(location.search), DEBUG = q.has('debug'), ROT = q.has('rot') ? +q.get('rot') || 0 : 0,   // 11/25 폰 확인: 돌린 타깃도 엔진이 원래(가로) 방향으로 알려 줌 → 돌리지 않음(0). 점검용 ?rot=1 · ?rot=-1
@@ -371,9 +378,12 @@ document.getElementById('close').addEventListener('click', function () { if (win
   }
 
   function statusModule() {
-    var ready = function () { $('start').style.display = 'none'; $('hint').hidden = false; };
-    return { name: 'm100status', onStart: ready, onCameraStatusChange: function (e) {
-      if (e.status === 'hasStream' || e.status === 'hasVideo') ready();
+    /* 12/2 사용자: 카메라 영상이 실제로 나오기 전에 로딩 화면을 걷어 검은 화면만 오래 보이던 것 — 영상이 재생될 때(hasVideo) 걷음.
+       hasVideo 가 안 오는 폰을 위해 스트림을 받고 3초가 지나면 걷음(그사이 camkick.js 가 영상을 깨움) */
+    var shown = false, ready = function () { if (shown) return; shown = true; $('start').style.display = 'none'; $('hint').hidden = false; };
+    return { name: 'm100status', onCameraStatusChange: function (e) {
+      if (e.status === 'hasVideo') ready();
+      else if (e.status === 'hasStream') setTimeout(ready, 3000);
       else if (e.status === 'failed') { $('start').style.display = ''; $('start').classList.add('fail'); $('go').hidden = false; $('lead').hidden = true; $('err').textContent = '카메라를 켜지 못했습니다. 카메라 사용을 허용해 주세요.'; }
     } };
   }
@@ -387,7 +397,7 @@ document.getElementById('close').addEventListener('click', function () { if (win
         statusModule(),                               // 11/26: 8th Wall 로딩 화면(로고) · 오류 화면 대신 우리 안내 한 줄
         wallModule()]);
       XR8.run({ canvas: $('c') });
-      $('start').style.display = 'none'; $('hint').hidden = false;   // 엔진을 켜면 바로 카메라 화면으로(못 켜면 위 statusModule 이 안내를 다시 띄움)
+      /* 12/2 사용자: 엔진을 켜자마자 로딩 화면을 걷어 카메라 영상이 나오기 전까지 검은 화면만 오래 보이던 것 — 걷는 건 statusModule 의 ready(영상 재생 · 스트림 3초 뒤) */
     });
   }
   // 11/26: 시작 단추 없이 바로 카메라(공간 고정을 끄면 동작 센서 허락이 필요 없어 터치 없이 시작 가능) — 못 켜면 그때만 단추
