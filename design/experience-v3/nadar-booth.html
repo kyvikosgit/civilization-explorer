@@ -139,7 +139,7 @@ const lvSay = (txt, ok) => {
   const el = $('lv'); el.innerHTML = '<b>태블릿</b> · ' + txt.replace(/</g, '&lt;'); el.classList.toggle('ok', !!ok);
   if (ok && !DEBUG) { if (!lvT) lvT = setTimeout(() => el.classList.add('off'), 10000); } else { clearTimeout(lvT); lvT = 0; el.classList.remove('off'); }
 };
-import('./live.js').then((m) => m.liveSender(() => video.srcObject, KEY, () => ({ z: cropZ, zoom: ZOOM, cap: camZoom }), lvSay)).then((l) => { live = l; }).catch((e) => { console.warn('[live]', e); lvSay('오류: ' + e.message, false); });
+import('./live.js').then((m) => m.liveSender(() => video.srcObject, KEY, () => ({ z: cropZ, zoom: ZOOM, cap: camZoom }), lvSay, () => video)).then((l) => { live = l; }).catch((e) => { console.warn('[live]', e); lvSay('오류: ' + e.message, false); });
 // 화면 꺼짐 막기 — 화면이 다시 보이면 다시 잡는다(카메라도 다시)
 let lock = null;
 async function keepAwake() { try { lock = await navigator.wakeLock?.request('screen'); } catch {} }
@@ -196,17 +196,22 @@ async function shoot() {
   const beat = () => { link.send('prog', { id, stage, t: sec() }).catch(() => {}); if (DEBUG) status(`사진 만드는 중 · ${sec()}초`, true); };
   beat(); const hb = setInterval(beat, 1000);
   let how = 'AI', res = 'ok';
+  /* 12/2 사용자: 한 번 만드는 중이면 촬영이 막히는데 풀리지 않는 때가 있음 — 예비 경로(기기 사진 올리기 · 액자로 직접)에 시간 제한이 없어 인터넷이 끊기면 영영 기다렸음.
+     이제 단계마다 제한(기기 사진 15초)을 두고, 무슨 일이 있어도 끝에 촬영을 다시 풂 */
+  const cap = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r('timeout'), ms))]);
+  try {
   try { await aiPhoto(comp, id); }
   catch (e) {
     console.warn('[ai]', e); how = '기기'; stage = 'local'; beat();
     let w = comp, card; try { w = N.cropTo34(comp); } catch {}
     try { card = N.renderPhoto19(w, null); } catch { try { card = N.quickPhoto(w); } catch { card = w; } }
-    try { res = KEY ? await localPhoto(card, id) : await link.sendBig('photo', { id, img: jpeg(card, Math.min(card.width, 1000), 0.9) }, 'img'); } catch { res = 'error'; }
+    try { res = await cap(KEY ? localPhoto(card, id) : link.sendBig('photo', { id, img: jpeg(card, Math.min(card.width, 1000), 0.9) }, 'img'), 15000); } catch { res = 'error'; }
   }
   console.log('[time]', how, lastModel, sec() + '초', id);
   if (res === 'ok') { if (DEBUG || how !== 'AI') status(how === 'AI' ? `액자로 보냄 · AI 사진 · ${sec()}초` : `액자로 보냄 · 기기 사진(AI 실패) · ${sec()}초`); } else status('액자로 보내지 못함 · 인터넷(와이파이) 확인');
-  clearInterval(hb); try { localStorage.setItem('m100-booth-last', JSON.stringify({ id, how, sec: sec(), at: new Date().toISOString() })); } catch {}
-  busy = false;
+  try { localStorage.setItem('m100-booth-last', JSON.stringify({ id, how, sec: sec(), at: new Date().toISOString() })); } catch {}
+  } catch (e) { console.warn('[shoot]', e); status('사진을 보내지 못함 · 다시 찍어 주세요'); }
+  finally { clearInterval(hb); busy = false; }
 }
 // 화면 손짓: 두 손가락 벌리기 · 오므리기 = 줌(1~10배, 이 기기에 기억). 11/20: 한 손가락 누름으로는 찍지 않음 — 촬영은 3키 패드(엔터)나 디버그 판 [촬영]만
 const pts = new Map(); let pinch = null, zBusy = false, zWant = 0, zlT = 0;

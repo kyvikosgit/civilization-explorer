@@ -20,6 +20,7 @@ html,body{height:100%;background:#000;color:#F2EDE2;font-family:Freesentation,sa
 /* 뷰파인더 = 찍히는 범위 그대로(촬영기 줌 배율 · 3:4 가운데). 남는 곳은 검은 여백 */
 .vf{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scaleX(var(--m,-1));overflow:hidden;background:#000;pointer-events:none}
 .vf video{position:absolute;max-width:none}
+.vf #rv{position:absolute;max-width:none}   /* 12/2 서버 경유 미리보기(직접 연결 안 될 때) */
 .waitbox{position:fixed;inset:0;display:grid;place-items:center;text-align:center;line-height:1.6;pointer-events:none}
 .waitbox[hidden]{display:none}
 .waitbox>div{max-width:min(720px,90vw);display:flex;flex-direction:column;gap:14px}
@@ -56,7 +57,7 @@ html,body{height:100%;background:#000;color:#F2EDE2;font-family:Freesentation,sa
 </style>
 </head>
 <body>
-<div class="vf" id="vf"><video id="v" playsinline muted autoplay></video></div>
+<div class="vf" id="vf"><video id="v" playsinline muted autoplay></video><img id="rv" alt="" hidden></div>
 <div class="waitbox" id="wait"><div><div id="wstep">촬영기를 기다리는 중</div><small id="wsub"></small></div></div>
 <div class="hold" id="hold"></div>
 <div class="staff" id="staff" hidden>
@@ -90,11 +91,12 @@ const mirror = false, profile = 'old';
 let LV = null, zoom = 1, cropZ = 1;
 // 찍히는 범위만 꼭 맞게 — 촬영기 shoot() 의 자르기와 같은 계산(받는 영상은 촬영기 원본과 같은 비율)
 function fitFrame() {
-  const iw = video.videoWidth, ih = video.videoHeight, vf = $('vf'); if (!iw) return;
+  const rv = $('rv'), useImg = !video.videoWidth && !rv.hidden && rv.naturalWidth;   /* 12/2 서버 경유 미리보기 그림도 같은 자리 · 크기로 */
+  const el = useImg ? rv : video, iw = useImg ? rv.naturalWidth : video.videoWidth, ih = useImg ? rv.naturalHeight : video.videoHeight, vf = $('vf'); if (!iw) return;
   let cw = iw / cropZ, ch = ih / cropZ; if (cw / ch > 3 / 4) cw = ch * 3 / 4; else ch = cw * 4 / 3;
   const W = innerWidth, H = innerHeight; let fw = W, fh = W * 4 / 3; if (fh < H) { fh = H; fw = H * 3 / 4; }   // 11/20: 화면을 꽉 채운다(좌우 끝이 조금 잘려도 됨 — 위아래 검은 여백 없이)
   const s = fw / cw; vf.style.width = fw + 'px'; vf.style.height = fh + 'px';
-  Object.assign(video.style, { width: iw * s + 'px', height: ih * s + 'px', left: (fw - iw * s) / 2 + 'px', top: (fh - ih * s) / 2 + 'px' });
+  Object.assign(el.style, { width: iw * s + 'px', height: ih * s + 'px', left: (fw - iw * s) / 2 + 'px', top: (fh - ih * s) / 2 + 'px' });
 }
 addEventListener('resize', fitFrame); video.addEventListener('loadedmetadata', fitFrame); video.addEventListener('resize', fitFrame);
 function apply() {
@@ -162,6 +164,7 @@ liveViewer(KEY, {
   profile,
   onStats: (s) => { delayMs = s.delay; ckDraw(); },
   onStream: (st) => { video.srcObject = st; video.play().catch(() => {}); },
+  onFrame: (d) => { const im = $('rv'); if (!d) { im.hidden = true; return; } const first = im.hidden; im.src = d; im.hidden = false; if (first) im.decode().then(fitFrame).catch(() => {}); },
   onMeta: (m) => {
     if (!m) return;
     cropZ = m.z || 1; zoom = m.zoom || 1; fitFrame();
