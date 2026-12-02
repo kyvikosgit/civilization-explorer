@@ -244,7 +244,7 @@ const CK = (st, name, detail) => `<div class="ck ${st}"><i>${st === 'ok' ? '✓'
 function dbgInfo() {
   if (!DEBUG) return;
   const camOn = video.readyState >= 2 && !!video.srcObject?.getVideoTracks()[0] && video.srcObject.getVideoTracks()[0].readyState === 'live';
-  const tabs = live?.connected?.() || 0;
+  const tabs = live?.connected?.() || 0, tabsR = live?.relayed?.() || 0;
   let last = null; try { last = JSON.parse(localStorage.getItem('m100-booth-last') || 'null'); } catch {}
   const tested = last && Date.parse(last.at) >= openedAt;
   const ai = { ok: ['ok', '정상'], low: ['warn', '정상 · 충전 잔액이 얼마 안 남음(관리자에게 알려 주세요)'], empty: ['bad', '충전 필요 — 지금은 AI 없이 기기 사진으로 나갑니다(관리자에게 알려 주세요)'],
@@ -252,7 +252,7 @@ function dbgInfo() {
   const rows = [
     ['카메라', camOn ? ['ok', '켜짐'] : ['bad', '꺼짐 — 아래 [카메라 다시 켜기]']],
     ['액자 화면', frameOk ? ['ok', '연결됨'] : ['bad', '응답 없음 — 액자 화면(컴퓨터 · TV)이 켜져 있는지 확인']],
-    ['태블릿 미리보기', tabs ? ['ok', '연결됨'] : ['bad', '연결 안 됨 — 태블릿 화면이 켜져 있는지 확인']],
+    ['태블릿 미리보기', tabs ? ['ok', '연결됨'] : tabsR ? ['warn', '연결됨(서버 경유 — 와이파이가 기기끼리 직접 연결을 막아 조금 느림)'] : ['bad', '연결 안 됨 — 태블릿 화면이 켜져 있는지 확인']],
     ['AI 사진 서버', ai],
     ['촬영 버튼', btnOk ? ['ok', '눌림 확인'] : ['wait', '촬영 버튼을 한 번 눌러 보세요(시험 촬영이 됩니다)']],
     ...(newVer ? [['새 버전', ['warn', '화면이 업데이트됐습니다 — 쉬는 시간에 [새로고침]을 눌러 주세요']]] : []),

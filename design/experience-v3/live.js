@@ -12,7 +12,7 @@ async function chanName(key) {
   return { name: 'm100-nadar-live-' + room() + '-' + hex, tag: hex.slice(0, 4) };
 }
 function join(name, onSub) {
-  const ch = sb.channel(name, { config: { broadcast: { self: false } } });
+  const ch = sb.channel(name, { config: { broadcast: { self: false, ack: true } } });   // 12/2 ack: 서버가 받았다고 할 때까지 기다려 다음 장(밀려 쌓이며 늦어지지 않게)
   const ready = new Promise((res, rej) => ch.subscribe((s) => { onSub?.(s); if (s === 'SUBSCRIBED') res(); else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') rej(new Error(s)); }));
   return { ch, ready, send: async (event, payload) => { await ready; return ch.send({ type: 'broadcast', event, payload }); } };
 }
@@ -35,7 +35,7 @@ const prof = (p) => PROFILES[p] || PROFILES.old;
 // ── 보내는 쪽(촬영기 폰). getStream: 지금 카메라 스트림, getMeta: 보는 쪽에 같이 줄 값(줌 배율 등), onDebug(글): 연결 상황 한 줄
 // 12/2 현장: 같은 와이파이인데 '촬영기 찾음'에서 멈춤 — 공유기가 기기끼리 직접 연결을 막으면(손님용 와이파이 격리) WebRTC 가 안 붙는다(중계 TURN 없음).
 //   그럴 때 보는 쪽이 'relay' 를 부르면 보내는 쪽이 카메라 화면을 작은 JPEG(초당 2장)로 Supabase 방송에 실어 보낸다(서버에 남지 않음). WebRTC 가 붙으면 멈춤
-const RELAY_FPS = 2, RELAY_LONG = 640;
+const RELAY_FPS = 10, RELAY_LONG = 480, RELAY_Q = 0.55;   // 12/2 사용자: 너무 느림 — 2장 → 10장(보내는 중이면 그 장은 건너뜀: 밀려서 늦어지지 않게), 크기 640 → 480
 export async function liveSender(getStream, key, getMeta = () => ({}), onDebug = () => {}, getVideo = null) {
   const { name, tag } = await chanName(key);
   const D = { sub: '접속 중', peers: new Map() };
@@ -87,7 +87,7 @@ export async function liveSender(getStream, key, getMeta = () => ({}), onDebug =
   L.ch.on('broadcast', { event: 'hello' }, ({ payload }) => connect(payload.vid, payload.prof || 'old'));
   // 서버 경유 미리보기(relay)
   L.ch.on('broadcast', { event: 'relay' }, ({ payload }) => { relayAsk.set(payload.vid, Date.now()); say(); });
-  const rc = document.createElement('canvas'); let hv = null;
+  const rc = document.createElement('canvas'); let hv = null, relayBusy = false;
   const srcVideo = () => {
     const v = getVideo?.(); if (v && v.readyState >= 2) return v;
     const st = getStream(); if (!st) return null;
@@ -101,7 +101,8 @@ export async function liveSender(getStream, key, getMeta = () => ({}), onDebug =
     const v = srcVideo(); if (!v || !v.videoWidth) return;
     const k = RELAY_LONG / Math.max(v.videoWidth, v.videoHeight); rc.width = Math.round(v.videoWidth * k); rc.height = Math.round(v.videoHeight * k);
     rc.getContext('2d').drawImage(v, 0, 0, rc.width, rc.height);
-    L.send('jpg', { d: rc.toDataURL('image/jpeg', 0.6), w: rc.width, h: rc.height }).catch(() => {});
+    if (relayBusy) return; relayBusy = true;
+    L.send('jpg', { d: rc.toDataURL('image/jpeg', RELAY_Q), w: rc.width, h: rc.height }).catch(() => {}).finally(() => { relayBusy = false; });
   }, 1000 / RELAY_FPS);
   L.ch.on('broadcast', { event: 'answer' }, async ({ payload }) => { const P = D.peers.get(payload.vid); if (P && P.sid === payload.sid && !P.pc.currentRemoteDescription) try { await P.pc.setRemoteDescription(payload.sdp); await flushCand(P.pc, P.cq); P.step = '응답 받음 · 영상 길 찾는 중'; say(); } catch (e) { P.step = '응답 오류'; say(); } });
   L.ch.on('broadcast', { event: 'ice' }, async ({ payload }) => { if (payload.from !== 'v') return; const P = D.peers.get(payload.vid); if (P && P.sid === payload.sid) { tally(P.rc, candType(payload.c)); await addCand(P.pc, P.cq, payload.c); say(); } });
@@ -117,6 +118,7 @@ export async function liveSender(getStream, key, getMeta = () => ({}), onDebug =
     meta() { L.send('meta', getMeta()); },
     count: () => D.peers.size,
     connected: () => [...D.peers.values()].filter((p) => p.pc.connectionState === 'connected').length,
+    relayed: () => relayAsk.size,   // 12/2 서버 경유로 보는 태블릿 수
     tag,
   };
 }
@@ -174,9 +176,9 @@ export async function liveViewer(key, { onStream, onMeta, onState, onDebug = () 
     });
     setInterval(() => {
       if (pc?.connectionState === 'connected') { if (relayOn) { relayOn = false; onFrame(null); } return; }
-      if (Date.now() - T0 > 8000) L.send('relay', { vid }).catch(() => {});
+      if (Date.now() - T0 > 6000 && !document.hidden) L.send('relay', { vid }).catch(() => {});   // 화면이 꺼져 있으면 안 부름(사용량)
       if (relayOn && Date.now() - lastJpg > 5000) { relayOn = false; onFrame(null); step = '끊김 · 다시 연결 중'; onState('lost'); say(); }
-    }, 3000);
+    }, 2000);
   }
   L.ch.on('broadcast', { event: 'up' }, hello);
   say();
