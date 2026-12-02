@@ -116,7 +116,7 @@
 .icon-btn i{display:grid;place-items:center;line-height:0}.icon-btn svg{display:block}   /* 11/28 아이콘을 감싼 i 의 글자 줄 맞춤 때문에 화살표가 2px 뜨던 것 */
 .g-coach .c-phone,.g-coach .c-ping{left:calc(50% + var(--ax,0px));top:calc(50% + var(--ay,0px))}
 /* 12/2 사용자: 전단지만 있으면 어디를 비추는지 모름 — 모리스 칼럼(3D 칼럼 그림)째 보여 주고 그 칼럼의 카페 게르부아 전단지 위에 폰 */
-.g-coach:has(.c-art.column){height:242px}
-.g-coach .c-art.column{box-shadow:none;background:none}.g-coach .c-art.column img{width:auto;height:242px;object-fit:contain;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}   /* 12/2 사용자: 칼럼 통째(지붕까지) + 현장 실물 전단지(fl_guerbois_real, 압정 없음)를 정면에 붙여 다시 찍은 그림 — 전단지가 그림 정가운데라 칼럼 · 전단지 · 폰 모두 정중앙 */
+.g-coach:has(.c-art.column){height:360px}
+.g-coach .c-art.column{box-shadow:none;background:none}.g-coach .c-art.column img{width:auto;height:360px;object-fit:contain}   /* 12/2 사용자: 실물 칼럼처럼 — 포스터 3단 바둑판(겹침 · 압정 · 찢김 없음), 까페 게르부아만 현장 실물 원본, 나머지는 기존 포스터. 그림(490×1989)은 전단지 가운데가 정가운데가 되게 잘라 칼럼 · 전단지 · 폰 모두 정중앙 */
 .g-coach:has(.c-art.column) .c-phone{width:70px;height:114px;margin:-57px 0 0 -35px}
-.g-coach:has(.c-art.column) .c-finder{inset:26px 11px}   /* 조준 틀 48×62 ⊃ 전단지 42×55 */
+.g-coach:has(.c-art.column) .c-finder{inset:26px 11px}   /* 조준 틀 48×62 ⊃ 전단지 43×57 */
