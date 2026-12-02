@@ -41,6 +41,7 @@ async function uprightPaint(p) {
   const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom };
 }
 import { makeGuide } from './guide.js';
+await (window.M100_WAIT ? window.M100_WAIT() : null);   /* 12/2 글꼴 · 첫 화면 그림을 받은 뒤 연출 시작(ready.js) */
 
 const $ = (s) => document.querySelector(s);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;

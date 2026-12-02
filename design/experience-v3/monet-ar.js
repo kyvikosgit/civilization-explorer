@@ -7,6 +7,7 @@ import { openCam, closeCam, esc } from './camui.js';
 import { makeGuide } from './guide.js';
 import { store, againIds } from './store.js';
 import { collect, mountEnd, showComplete } from './done.js';
+await (window.M100_WAIT ? window.M100_WAIT() : null);   /* 12/2 글꼴 · 첫 화면 그림을 받은 뒤 연출 시작(ready.js) */
 
 const task = ZONES.find((z) => z.id === 'monet').tasks[0];
 // 11/18: 해돋이는 찾은 뒤 아래에 건너뛰기 단추 하나뿐 — 그림 칸을 위로 올리거나 줄이지 않는다(영상 · 그림 전환 때 틀이 움직이지 않게)

@@ -6,6 +6,7 @@ import { makeGuide } from './guide.js';
 import { store, againIds } from './store.js';
 import { talkFx, startTalk, unlockAudio } from './talk.js';
 import { collect, endRow, showComplete, liftToCard } from './done.js';
+await (window.M100_WAIT ? window.M100_WAIT() : null);   /* 12/2 글꼴 · 첫 화면 그림을 받은 뒤 연출 시작(ready.js) */
 
 const V3 = '../../experience-v3/', HUB = V3 + 'index.html';
 const zone = ZONES.find((z) => z.id === 'society');

@@ -3,9 +3,11 @@
 //   체험 더보기(메인 미션 뒤): 르아브르 이야기(그 자리 사진 · 거기서 그린 그림) · 사무실 자료
 import { ZONES } from './data.js';
 import { openCam, closeCam } from './camui.js';
+import { openDetect, closeDetect, preloadDetect } from './detect.js';
 import { makeGuide } from './guide.js';
 import { store, againIds } from './store.js';
 import { collect, endRow, showComplete } from './done.js';
+await (window.M100_WAIT ? window.M100_WAIT() : null);   /* 12/2 글꼴 · 첫 화면 그림을 받은 뒤 연출 시작(ready.js) */
 
 const $ = (s) => document.querySelector(s);
 const zone = ZONES.find((z) => z.id === 'industry'), task = zone.tasks[0];
@@ -40,6 +42,11 @@ function placeBoard() { const l = $('#role .lead'); if (l) $('#intro').style.set
 placeBoard(); addEventListener('resize', placeBoard); document.fonts?.ready.then(placeBoard);
 window.addEventListener('c2:played',() => { clearTimeout(askT); askT = setTimeout(showAsk, RM ? 0 : 1400); });   // 11/24: 위 역할 글(눈썹 · 제목 · 설명)이 다 뜬 뒤
 if (document.querySelector('#intro.played')) { clearTimeout(askT); askT = setTimeout(showAsk, RM ? 0 : 1400); }   // 11/24: 도입이 없어 이 모듈이 뜨기 전에 이미 끝 장면이면 바로 안내
+// 11/19: 입체 소품 인식 모델(task.detect)이 켜져 있으면 그걸로 — 화면에 들어오자마자 미리 불러 둔다(카메라 켜자마자 인식)
+//   안드로이드 앱(NFC)은 카메라 + 태그 대기를 함께 하는 camui 를 그대로 쓴다
+const APP_NFC = !!(window.__m100app?.nfc && window.ReactNativeWebView);
+const DETECT = task.detect && !(APP_NFC && !IOS_UL) ? V3 + task.detect : null;
+if (DETECT) preloadDetect(DETECT);
 // 11/29 사용자: 기차표 실물이 책상 위에 평평하게 — 최종 디자인 앞면을 8th Wall 로 인식(살롱 · 전단지와 같은 스캔 화면 xr8/ticket-scan.html)
 //   앱 안(file://)에는 8th Wall 페이지가 없으므로 사이트에서 연다. 예전 MindAR 카메라(camui)는 scanMind 로 남겨 둠
 function openTicket() {
@@ -53,6 +60,16 @@ function scan() { openTicket(); }
 void scanMind;
 function scanMind() {
   guide.busy('카메라를 켜는 중');
+  if (DETECT) {
+    guide.hide();
+    openDetect({
+      title: '산업혁명 · 기차표 찾기', find: task.find, meta: DETECT, names: { ticket: task.item.name },
+      onFound: () => { closeDetect(); win(); },
+      onFallback: (why) => { closeDetect(); pickTicket(why); },
+      onClose: () => guide.reset(),
+    });
+    return;
+  }
   openCam({
     title: '산업혁명 · 기차표 찾기', find: task.find, hint: '기차표가 화면에 가득 차도록\n조금 더 가까이 다가가 보세요',
     mind: task.mind ? V3 + task.mind : null, pending: task.pending,
@@ -62,6 +79,15 @@ function scanMind() {
     onFail: (msg) => { closeCam(); guide.fail(msg); },
     onClose: () => guide.reset(),
     onFound: () => win(),
+  });
+}
+// 카메라를 못 쓸 때 예비: 직접 고르기(사람이 눌러야 넘어간다 — 자동으로 고르지 않음)
+function pickTicket(why) {
+  openCam({
+    title: '산업혁명 · 기차표 찾기', find: '', mind: null, reason: why || '카메라 없이 직접 골라 봅니다', dots: false, labels: true,
+    targets: task.targets.map((t) => ({ ...t, img: V3 + t.img })),
+    onFound: () => { closeCam(); win(); },
+    onClose: () => guide.reset(),
   });
 }
 // 태그로 찾음 — 앱이 넘겨준 태그 주소(…/n/?t=ticket), 또는 태그로 이 화면이 처음 열린 경우(?tag=ticket)

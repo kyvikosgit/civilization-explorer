@@ -10,6 +10,7 @@
 //   그림은 img/c5/<motif>/<n>.jpg — 같은 구도의 작품을 크기·위치만 맞춰 자른 것(img/c5/align.py, 워핑 없음). 때 이름은 제목에 있는 말만. 출처 js/c5-sources.json.
 import { store } from './store.js';
 import { $, $$, icons, reduceMotion, haptic, toast, saveChoice } from '../experience-v2/proto/js/proto-common.js';
+await (window.M100_WAIT ? window.M100_WAIT() : null);   /* 12/2 글꼴 · 첫 화면 그림을 받은 뒤 연출 시작(ready.js) */
 
 icons();
 if (!store.saved('sunrise')) document.getElementById('role')?.classList.add('in');   /* 12/2 산업혁명처럼 들어오자마자 — 이 모듈의 그림 목록 기다림(await) 때문에 monet-ar.js 가 1초쯤 늦게 돌던 것 */

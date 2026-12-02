@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- v3 산업혁명: v2 map-picker.html 사본. 생라자르 도입 · 발권 연출 그대로, 행선지 고르기 대신 기차표 스캔 -->
 <base href="../experience-v2/ticket/">
-<script src="../../experience-v3/i18n.js"></script>  <!-- 11/23: 앱 언어(영 · 일 · 중) -->
+<script src="../../experience-v3/i18n.js"></script><script src="../../experience-v3/ready.js"></script>  <!-- 11/23: 앱 언어(영 · 일 · 중) -->
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>C-2 · 노르망디행 기차표</title>
@@ -1246,6 +1246,7 @@ window.flow = { issue, leave, R, layout, startBoard };
 //   들어가기(약 3.6초, 아무 데나 누르면 끝 장면으로): 어둠 → 그림 속 기관차에서 카메라가 물러나며 밝아짐 · 증기 · 빛줄기 · 앞등 → 안내판이 내려오고 글자판이 넘어간다 → 문장이 한 줄씩
 //   행선지 고르기(약 1.1초, 체험 더보기에서만): 카메라가 안내판으로 다가가고 장면이 걷히며 지도 — 11/18: 글자판 넘김(20세기 물건)은 뺐다. 끝나면 c2:played → 안내 시트(industry.js)
 import { createSteam } from './fx.js';
+await (window.M100_WAIT ? window.M100_WAIT() : null);   /* 12/2 글꼴 · 첫 화면 그림을 받은 뒤 연출 시작(ready.js) */
 const $ = (s) => document.querySelector(s);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const intro = $('#intro'), cam = $('#cam'), scene = $('#scene'), board = $('#board'), flaps = $('#flaps');

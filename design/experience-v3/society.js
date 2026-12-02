@@ -22,6 +22,7 @@ for (const t of V3Z.find((z) => z.id === 'society').tasks.find((t) => t.id === '
 import { stampLine } from '../experience-v2/proto/js/crowd.js';
 import { store } from './store.js';
 import { drawSalon, drawExpo, drawExpoCover, drawSalonCover, drawClipping, loadImage, loadPosterFonts, imageURL } from '../experience-v2/proto/js/c1-posters.js';
+await (window.M100_WAIT ? window.M100_WAIT() : null);   /* 12/2 글꼴 · 첫 화면 그림을 받은 뒤 연출 시작(ready.js) */
 
 icons();
 // 11/23: 3D 칼럼을 불러오느라 멈추던 것 — 기본은 3D 없이 미리 렌더한 칼럼 그림 두 장(멀리 · 가까이)으로. ?3d 를 붙이면 예전 3D

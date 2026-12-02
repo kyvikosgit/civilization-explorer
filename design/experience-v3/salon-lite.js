@@ -5,6 +5,7 @@ import { ZONES } from './data.js';
 import { makeGuide } from './guide.js';
 import { store, againIds } from './store.js';
 import { showComplete } from './done.js';
+await (window.M100_WAIT ? window.M100_WAIT() : null);   /* 12/2 글꼴 · 첫 화면 그림을 받은 뒤 연출 시작(ready.js) */
 
 const V3 = new URL('./', import.meta.url).href;
 const task = ZONES.find((z) => z.id === 'salon').tasks[0];
