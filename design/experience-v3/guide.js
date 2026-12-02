@@ -5,7 +5,7 @@ const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const coachHTML = (c) => `<div class="g-coach${c.land ? ' land' : ''}" aria-hidden="true">
   <div class="c-art ${c.kind || 'gilt'}"><img src="${esc(c.img)}" alt=""></div>
   <div class="c-phone"${c.ax || c.ay ? ` style="--ax:${+c.ax || 0}px;--ay:${+c.ay || 0}px"` : ''}><i class="c-cam"></i><span class="c-finder"><i></i><i></i><i></i><i></i></span></div>
-  <i class="c-ping"${c.ax ? ` style="--ax:${+c.ax}px"` : ''}></i>
+  <i class="c-ping"${c.ax || c.ay ? ` style="--ax:${+c.ax || 0}px;--ay:${+c.ay || 0}px"` : ''}></i>
 </div>`;
 export function makeGuide(host = document.body) {
   const el = document.createElement('div');
