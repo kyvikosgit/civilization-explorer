@@ -118,29 +118,19 @@ async function setZoom(z) {
   try { localStorage.setItem('m100-booth-zoom', String(ZOOM)); } catch {}
   await applyZoom();
 }
-/* 12/2 사용자: [카메라 다시 켜기]가 눌리지도 않고 카메라도 안 켜짐 — 첫 카메라 켜기를 모듈 맨 위에서 기다리고 있어서(await startCam()),
-   카메라가 응답하지 않으면 그 아래 단추 · 3키 패드 · 태블릿 연결 코드가 아예 실행되지 않았음. 이제 기다리지 않고, 켜기마다 8초 제한 · 한 번에 하나만 */
-let camTry = 0, camErr = '';   // 12/2 마지막 카메라 오류(점검표에 그대로)
-const within = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what + ' timeout')), ms))]);
 async function startCam() {
-  const my = ++camTry;
   try {
-    video.srcObject?.getTracks().forEach((t) => t.stop()); video.srcObject = null;
-    const gum = navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 4032 }, height: { ideal: 3024 }, aspectRatio: { ideal: 4 / 3 } }, audio: false });
-    gum.then((x) => { if (my !== camTry || video.srcObject !== x) setTimeout(() => { if (video.srcObject !== x) x.getTracks().forEach((t) => t.stop()); }, 0); }, () => {});   // 12/2 제한 시간 뒤 늦게 열린 카메라는 바로 닫음(붙잡혀 있으면 다음 켜기가 실패)
-    const st = await within(gum, 8000, 'camera');   // 누르는 순간 이 영상 화면을 그대로 씀 — 가능한 최대 해상도
-    if (my !== camTry) { st.getTracks().forEach((t) => t.stop()); return false; }   // 그 사이 다시 켜기를 눌렀으면 이건 버림
-    video.srcObject = st; await within(video.play(), 5000, 'play').catch(() => {});
+    video.srcObject?.getTracks().forEach((t) => t.stop());
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 4032 }, height: { ideal: 3024 }, aspectRatio: { ideal: 4 / 3 } }, audio: false });   // 누르는 순간 이 영상 화면을 그대로 씀 — 가능한 최대 해상도
+    video.srcObject = st; await video.play();
     const tr = st.getVideoTracks()[0];
     tr.addEventListener('ended', () => { status('카메라가 꺼짐 · 다시 켜는 중', true); setTimeout(startCam, 1500); });
     try { live?.restream(); } catch {}
     await applyZoom();
-    camErr = ''; try { $('dCam').textContent = '카메라 다시 켜기'; dbgInfo(); } catch {}
-    if (camTry > 1) status('카메라 켜짐');   // 다시 켜진 경우 '켜지 못함' 글을 바꿈
     return true;
-  } catch (e) { console.warn('[cam]', e); if (my !== camTry) return false; camErr = (e?.name || '') + ' ' + (e?.message || ''); try { $('dCam').textContent = '카메라 다시 켜기'; dbgInfo(); } catch {} status('카메라를 켜지 못함 · ' + (e?.name === 'NotReadableError' ? '다른 앱 · 탭이 카메라를 쓰는 중' : e?.message?.includes('timeout') ? '카메라 응답 없음' : '권한 확인') + ' · 다시 시도 중', true); setTimeout(() => { if (my === camTry) startCam(); }, 4000); return false; }
+  } catch (e) { status('카메라를 켜지 못함 · 권한 확인', true); setTimeout(startCam, 4000); return false; }
 }
-startCam();
+await startCam();
 // 태블릿 실시간 미리보기(nadar-live.html) — 영상은 기기끼리 직접, 서버는 연결 신호만
 // 위쪽 줄: 태블릿 연결 상황(연결되면 10초 뒤 숨김, ?debug=1 이면 계속)
 let lvT = 0;
@@ -149,7 +139,7 @@ const lvSay = (txt, ok) => {
   const el = $('lv'); el.innerHTML = '<b>태블릿</b> · ' + txt.replace(/</g, '&lt;'); el.classList.toggle('ok', !!ok);
   if (ok && !DEBUG) { if (!lvT) lvT = setTimeout(() => el.classList.add('off'), 10000); } else { clearTimeout(lvT); lvT = 0; el.classList.remove('off'); }
 };
-import('./live.js').then((m) => m.liveSender(() => video.srcObject, KEY, () => ({ z: cropZ, zoom: ZOOM, cap: camZoom }), lvSay, () => video)).then((l) => { live = l; }).catch((e) => { console.warn('[live]', e); lvSay('오류: ' + e.message, false); });
+import('./live.js').then((m) => m.liveSender(() => video.srcObject, KEY, () => ({ z: cropZ, zoom: ZOOM, cap: camZoom }), lvSay)).then((l) => { live = l; }).catch((e) => { console.warn('[live]', e); lvSay('오류: ' + e.message, false); });
 // 화면 꺼짐 막기 — 화면이 다시 보이면 다시 잡는다(카메라도 다시)
 let lock = null;
 async function keepAwake() { try { lock = await navigator.wakeLock?.request('screen'); } catch {} }
@@ -184,11 +174,12 @@ async function localPhoto(card, id) {
 }
 // 누르는 순간의 카메라 영상 화면(지연 없음). 원본 사진 촬영(takePhoto)은 초점 · 노출을 다시 잡느라 0.5–1초 늦어서 쓰지 않음
 function grab() { const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight; c.getContext('2d').drawImage(video, 0, 0); return c; }
-let busy = false;
-let busyAt = 0;   // 촬영을 시작한 순간(performance.now) — 그 뒤에 눌린 입력은 만드는 중 · 걸어 둔 동안 모두 버림
+let busy = false, lockUntil = 0, busyAt = 0;
+/* 12/2 사용자: 만드는 중 연타하면 사진이 연달아 생성됨 — ① 만드는 동안 눌린 입력은 끝난 뒤 들어와도 버림(눌린 시각으로)
+   ② 사진이 액자에 걸린 10초(frame.html HOLD) 동안 촬영 금지(실패면 3초) ③ 예비 경로에 시간 제한, 끝나면 반드시 잠금 해제 */
 async function shoot(ev) {
-  if (busy || video.readyState < 2) return;
-  if (ev && ev.timeStamp && ev.timeStamp < busyAt) return;   /* 12/2 만드는 중에 눌러 대기열에 쌓여 있던 입력이 끝난 뒤 한꺼번에 들어와 다음 촬영을 시작하던 것 — 눌린 시각이 지난 촬영 중이면 버림 */
+  if (busy || Date.now() < lockUntil || video.readyState < 2) return;
+  if (ev && ev.timeStamp && ev.timeStamp < busyAt) return;
   busy = true;
   // 11/13: 누르는 순간 바로 찍음(3초 노출 연출 없앰) — 찍고 나서 폰 번쩍 · 액자 마그네슘 섬광
   const src = grab();
@@ -209,8 +200,6 @@ async function shoot(ev) {
   const beat = () => { link.send('prog', { id, stage, t: sec() }).catch(() => {}); if (DEBUG) status(`사진 만드는 중 · ${sec()}초`, true); };
   beat(); const hb = setInterval(beat, 1000);
   let how = 'AI', res = 'ok';
-  /* 12/2 사용자: 한 번 만드는 중이면 촬영이 막히는데 풀리지 않는 때가 있음 — 예비 경로(기기 사진 올리기 · 액자로 직접)에 시간 제한이 없어 인터넷이 끊기면 영영 기다렸음.
-     이제 단계마다 제한(기기 사진 15초)을 두고, 무슨 일이 있어도 끝에 촬영을 다시 풂 */
   const cap = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r('timeout'), ms))]);
   try {
   try { await aiPhoto(comp, id); }
@@ -224,7 +213,7 @@ async function shoot(ev) {
   if (res === 'ok') { if (DEBUG || how !== 'AI') status(how === 'AI' ? `액자로 보냄 · AI 사진 · ${sec()}초` : `액자로 보냄 · 기기 사진(AI 실패) · ${sec()}초`); } else status('액자로 보내지 못함 · 인터넷(와이파이) 확인');
   try { localStorage.setItem('m100-booth-last', JSON.stringify({ id, how, sec: sec(), at: new Date().toISOString() })); } catch {}
   } catch (e) { console.warn('[shoot]', e); status('사진을 보내지 못함 · 다시 찍어 주세요'); }
-  finally { clearInterval(hb); busyAt = performance.now(); busy = false; }   // 12/2 사용자: 10초 잠금은 뺌 — 만드는 동안 눌린 입력만 버리고, 끝난 뒤 새로 누르면 바로 찍힘
+  finally { clearInterval(hb); const L = res === 'ok' ? 10000 : 3000; lockUntil = Date.now() + L; busyAt = performance.now() + L; busy = false; }
 }
 // 화면 손짓: 두 손가락 벌리기 · 오므리기 = 줌(1~10배, 이 기기에 기억). 11/20: 한 손가락 누름으로는 찍지 않음 — 촬영은 3키 패드(엔터)나 디버그 판 [촬영]만
 const pts = new Map(); let pinch = null, zBusy = false, zWant = 0, zlT = 0;
@@ -257,15 +246,15 @@ const CK = (st, name, detail) => `<div class="ck ${st}"><i>${st === 'ok' ? '✓'
 function dbgInfo() {
   if (!DEBUG) return;
   const camOn = video.readyState >= 2 && !!video.srcObject?.getVideoTracks()[0] && video.srcObject.getVideoTracks()[0].readyState === 'live';
-  const tabs = live?.connected?.() || 0, tabsR = live?.relayed?.() || 0;
+  const tabs = live?.connected?.() || 0;
   let last = null; try { last = JSON.parse(localStorage.getItem('m100-booth-last') || 'null'); } catch {}
   const tested = last && Date.parse(last.at) >= openedAt;
   const ai = { ok: ['ok', '정상'], low: ['warn', '정상 · 충전 잔액이 얼마 안 남음(관리자에게 알려 주세요)'], empty: ['bad', '충전 필요 — 지금은 AI 없이 기기 사진으로 나갑니다(관리자에게 알려 주세요)'],
     nokey: ['bad', '연결 키 없음 — 처음 받은 연결 주소(QR)로 다시 열어 주세요'], err: ['bad', '서버에 연결 안 됨 — 인터넷(와이파이) 확인'], wait: ['wait', '확인 중'] }[aiState] || ['wait', '확인 중'];
   const rows = [
-    ['카메라', camOn ? ['ok', '켜짐'] : ['bad', '꺼짐 — ' + (camErr ? '오류: ' + camErr.trim() + (/NotReadable|Could not start/i.test(camErr) ? ' (다른 앱 · 탭이 카메라를 쓰는 중 — 다른 탭 · 카메라 앱을 닫아 주세요)' : /NotAllowed|Permission/i.test(camErr) ? ' (크롬 카메라 권한이 꺼짐 — 주소창 왼쪽 자물쇠 → 권한 → 카메라 허용)' : /NotFound/i.test(camErr) ? ' (폰에서 카메라를 찾지 못함 — 빠른 설정의 카메라 접근이 꺼졌는지 확인, 안 되면 폰 다시 켜기)' : '') : '아래 [카메라 다시 켜기]')]],
+    ['카메라', camOn ? ['ok', '켜짐'] : ['bad', '꺼짐 — 아래 [카메라 다시 켜기]']],
     ['액자 화면', frameOk ? ['ok', '연결됨'] : ['bad', '응답 없음 — 액자 화면(컴퓨터 · TV)이 켜져 있는지 확인']],
-    ['태블릿 미리보기', tabs ? ['ok', '연결됨'] : tabsR ? ['warn', '연결됨(서버 경유 — 와이파이가 기기끼리 직접 연결을 막아 조금 느림)'] : ['bad', '연결 안 됨 — 태블릿 화면이 켜져 있는지 확인']],
+    ['태블릿 미리보기', tabs ? ['ok', '연결됨'] : ['bad', '연결 안 됨 — 태블릿 화면이 켜져 있는지 확인']],
     ['AI 사진 서버', ai],
     ['촬영 버튼', btnOk ? ['ok', '눌림 확인'] : ['wait', '촬영 버튼을 한 번 눌러 보세요(시험 촬영이 됩니다)']],
     ...(newVer ? [['새 버전', ['warn', '화면이 업데이트됐습니다 — 쉬는 시간에 [새로고침]을 눌러 주세요']]] : []),
@@ -289,7 +278,7 @@ function setDebug(on) {
 $('dShot').onclick = () => shoot();
 try { if (localStorage.getItem('m100-booth-admin') === '1') setDebug(true); } catch {}
 $('dZ1').onclick = async () => { await setZoom(1); zLabel(); dbgInfo(); };
-$('dCam').onclick = () => { $('dCam').textContent = '켜는 중…'; startCam(); };   // 12/2 누른 게 보이게
+$('dCam').onclick = () => { startCam(); };
 $('dRe').onclick = () => location.reload();
 $('dX').onclick = () => setDebug(false);
 if (DEBUG) setDebug(true);
