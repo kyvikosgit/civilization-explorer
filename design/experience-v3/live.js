@@ -55,7 +55,7 @@ export async function liveSender(getStream, key, getMeta = () => ({}), onDebug =
     try {
       const s = P.track.getSettings(), long = Math.max(s.width || 1280, s.height || 720);
       const p = P.sender.getParameters(); p.encodings = p.encodings?.length ? p.encodings : [{}];
-      p.encodings[0].scaleResolutionDownBy = Math.max(1, long / Q.long); p.encodings[0].maxBitrate = Q.bps; p.degradationPreference = 'maintain-resolution';
+      p.encodings[0].scaleResolutionDownBy = Math.max(1, long / Q.long); p.encodings[0].maxBitrate = Q.bps; p.encodings[0].maxFramerate = 15; p.degradationPreference = 'maintain-resolution';   // 12/2 촬영기 폰 발열 — 태블릿 미리보기는 초당 15장(압축 일을 절반으로, 화질 · 크기는 그대로)
       await P.sender.setParameters(p);
     } catch {}
   }
