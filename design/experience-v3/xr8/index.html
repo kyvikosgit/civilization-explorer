@@ -14,7 +14,7 @@
                      (2) 실시간 색 맞춤 — 카메라 화소(CameraPixelArray)를 원본 그림 같은 자리와 비교해 영상 밝기 · 대비 · 색을 맞춤 (3) 카메라 같은 흐림 · 잡티 조금
      ?rot=1 · ?rot=-1 : 영상을 90° 돌려 보기(점검용, 기본 0) · ?debug=1 : 판을 붉게 + 상태 · ?noslam=1 : 공간 고정 끄기(점검용) -->
 <script src="cammap.js"></script>
-<script src="../i18n.js"></script><script src="camkick.js?v=1202"></script>   <!-- 12/2 iOS 27 카메라 검은 화면: 엔진 영상 재생 깨우기(8th Wall 보다 먼저) -->
+<script src="../i18n.js"></script><script src="camkick.js?v=1202b"></script>   <!-- 12/2 iOS 27 카메라 검은 화면: 엔진 영상 재생 깨우기(8th Wall 보다 먼저) -->
   <!-- 11/26 앱 언어(영 · 일 · 중) — 안내 글은 사전으로, 벽 위 대사는 아래 makeText 전에 M100_T 로 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -374,9 +374,10 @@ document.getElementById('close').addEventListener('click', function () { if (win
     var ready = function () { $('start').style.display = 'none'; $('hint').hidden = false; };
     return { name: 'm100status', onStart: ready, onCameraStatusChange: function (e) {
       if (e.status === 'hasStream' || e.status === 'hasVideo') ready();
-      else if (e.status === 'failed') { $('go').onclick = function () { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'camera-perm' })); else location.reload(); }; $('start').style.display = ''; $('start').classList.add('fail'); $('go').hidden = false; $('lead').hidden = true; $('err').textContent = '카메라를 켜지 못했습니다. 카메라 사용을 허용해 주세요.'; }
+      else if (e.status === 'failed') { $('start').style.display = ''; $('start').classList.add('fail'); $('go').hidden = false; $('lead').hidden = true; $('err').textContent = '카메라를 켜지 못했습니다. 카메라 사용을 허용해 주세요.'; }
     } };
   }
+  $('go').addEventListener('click', function () { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'camera-perm' })); else location.reload(); });   /* 12/2 다른 스캔 화면처럼 처음부터 붙여 둠(camkick.js 가 권한 거절 때 실패 화면을 띄움) */
   function boot() {
     Promise.all(['street', 'cafe3', 'cafe1', 'cafe2'].map(function (n) {   /* 11/30 사용자: 중앙창이 자꾸 비틀림 — 비스듬히 찍은 사진을 편 타깃(cafe3a1)은 창살(그림보다 앞)이 그림과 어긋나 있어 그걸로 잡히면 판이 틀어짐 → 정면 사진 한 장만 */   /* 11/29 10개 → 5개: 저전력 모드에서 인식이 안 되던 것(대조할 그림이 많아 처리가 밀림) */   /* 11/28 엔진 한도 10개 — 현장에서 안 보이는 카페 전체 그림(cafe) · 오른쪽 창 각도 2장은 뺌 */   /* 11/28 cafe3a1–a4 = 현장 사진 여러 각도(tools/xr8/make_cafe3_angles.mjs) — 모두 cafe3 로 */ return fetch('image-targets/' + n + '.json').then(function (r) { return r.json(); }); })).then(function (data) {
       XR8.XrController.configure({ imageTargetData: data, disableWorldTracking: !SLAM });

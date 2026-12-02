@@ -12,7 +12,12 @@
   var md = navigator.mediaDevices;
   if (md && md.getUserMedia) {
     var og = md.getUserMedia.bind(md);
-    md.getUserMedia = function () { return og.apply(null, arguments).then(function (s) { st.streamAt = Date.now(); setTimeout(kick, 1200); return s; }); };
+    md.getUserMedia = function () {
+      st.askAt = st.askAt || Date.now(); var pend = true;
+      setTimeout(function () { if (pend && !st.streamAt) camFail('timeout'); }, 20000);   /* 20초 넘게 답이 없으면(멈춤) */
+      return og.apply(null, arguments).then(function (s) { pend = false; st.streamAt = Date.now(); setTimeout(kick, 1200); return s; },
+        function (e) { pend = false; st.log.push('gum ' + (e && e.name)); camFail(e && e.name); throw e; });
+    };
   }
   function live(v) { return v.srcObject && typeof v.srcObject.getVideoTracks === 'function'; }
   function kick() {
@@ -33,4 +38,19 @@
     if (left && Date.now() - st.streamAt < 8000) setTimeout(kick, 400);
   }
   window.__m100CamKick = kick;
+  /* 12/2 사용자: 처음 카메라 권한을 '허용 안 함' 하면 '카메라를 켜는 중입니다'가 끝없이 돔 — 엔진이 실패를 알려 주지 않는 경우가 있어
+     카메라 요청이 거절되거나(NotAllowed 등) 20초 넘게 멈추면 여기서 바로 실패 화면(같은 #start · #err · [다시 시도]). 앱에서 [다시 시도] =
+     안드로이드는 권한을 다시 묻고, 아이폰은 설정 화면으로(iOS 는 한 번 거절하면 앱이 다시 물을 수 없음) — exp/[id].tsx 'camera-perm' */
+  function camFail(why) {
+    if (st.failed) return; st.failed = why || 'fail';
+    var go = function () {
+      var $ = function (id) { return document.getElementById(id); }, start = $('start');
+      if (!start) return;
+      start.style.display = ''; start.classList.add('fail');
+      if ($('go')) $('go').hidden = false; if ($('lead')) $('lead').hidden = true;
+      var m = '카메라를 켜지 못했습니다. 카메라 사용을 허용해 주세요.';
+      if ($('err')) $('err').textContent = window.M100_T ? window.M100_T(m) : m;
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }
 })();
