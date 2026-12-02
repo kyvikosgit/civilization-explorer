@@ -118,5 +118,5 @@
 /* 12/2 사용자: 전단지만 있으면 어디를 비추는지 모름 — 모리스 칼럼(3D 칼럼 그림)째 보여 주고 그 칼럼의 카페 게르부아 전단지 위에 폰 */
 .g-coach:has(.c-art.column){height:250px}
 .g-coach .c-art.column{box-shadow:none;background:none}.g-coach .c-art.column img{width:auto;height:250px;object-fit:contain;-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}   /* 12/2 사용자: 실물 칼럼처럼 — 포스터 3단 바둑판(겹침 · 압정 · 찢김 없음), 까페 게르부아만 현장 실물 원본, 나머지는 기존 포스터. 그림(490×1381)은 칼럼 윗부분(지붕~아랫줄 포스터)만 — 칼럼 · 전단지 · 폰 가로 정중앙, 폰 높이는 전단지(society-ar.js ay) */
-.g-coach:has(.c-art.column) .c-phone{width:70px;height:114px;margin:-57px 0 0 -35px}
+.g-coach:has(.c-art.column) .c-phone{width:70px;height:114px;margin:-57px 0 0 -35px;background:rgba(255,255,255,.04);-webkit-backdrop-filter:brightness(1.08);backdrop-filter:brightness(1.08)}   /* 12/2 사용자: 게르부아 전단지는 선명하게(티 나지 않게 적당히) — 폰 속 밝힘을 이 그림에선 약하게 */
 .g-coach:has(.c-art.column) .c-finder{inset:26px 11px}   /* 조준 틀 48×62 ⊃ 전단지 43×57 */
