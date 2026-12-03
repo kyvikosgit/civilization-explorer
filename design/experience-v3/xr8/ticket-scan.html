@@ -97,6 +97,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 <canvas id="c"></canvas>
 <div class="top" id="top"><button type="button" id="back" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M15.375 5.25L8.625 12l6.75 6.75" style="stroke-width:2.25"/></svg></button><b>산업혁명</b><span></span></div>
 <div class="start" id="start"><i class="spin"></i><p id="lead">카메라를 켜는 중입니다</p><p id="err"></p><button type="button" id="go" hidden>다시 시도</button></div>
+<script>/* 12/3 뼈대(카메라를 켜는 중 안내)가 그려지면 앱에 알림 — 앱이 덮개를 바로 걷음(예전 앱은 이 신호를 무시) */try{requestAnimationFrame(function(){try{if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:"painted"}))}catch(e){}})}catch(e){}</script>
 <div class="hint" id="hint" hidden><span>책상 위의 기차표를 찾아<br>가까이 다가가 비춰 보세요</span></div>
 <div class="card" id="card"><img id="cardImg" class="tk" src="../img/t_ticket_final.png" alt=""><div class="ct"><b id="cardT"></b><small id="cardS"></small></div><p class="r" id="cardR"></p></div>
 <div class="focus" id="focus"><i></i><i></i><i></i><i></i></div>

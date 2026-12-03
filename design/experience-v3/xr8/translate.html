@@ -45,6 +45,7 @@ html,body{margin:0;height:100%;background:#000;color:#F2EDE2;font-family:Freesen
 <canvas id="c"></canvas>
 <div class="top"><button type="button" id="back" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M15.375 5.25L8.625 12l6.75 6.75" style="stroke-width:2.25"/></svg></button><b id="ttl"></b><span></span></div>
 <div class="start" id="start"><i class="spin"></i><p id="lead"></p><p id="err"></p><button type="button" id="go" hidden></button></div>
+<script>/* 12/3 뼈대(카메라를 켜는 중 안내)가 그려지면 앱에 알림 — 앱이 덮개를 바로 걷음(예전 앱은 이 신호를 무시) */try{requestAnimationFrame(function(){try{if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:"painted"}))}catch(e){}})}catch(e){}</script>
 <div class="hint" id="hint" hidden><span id="hintT"></span></div>
 <button type="button" class="orig" id="orig"></button>
 <!-- 11/30 사용자: 층 고르기 단추 없앰 — 판 20장을 한 번에(엔진이 20장도 잡음, 데스크톱 시험 1.7~2.2초) -->
