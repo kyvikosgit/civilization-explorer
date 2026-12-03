@@ -123,6 +123,7 @@ img{display:block;max-width:none}
 .rsvp .done{text-align:center}
 .rsvp .nope{margin:4px 0 0;text-align:center;font-size:15px;line-height:1.8;color:var(--ink)}.rsvp .done span{display:block;margin-top:10px;font-size:14px;color:var(--sub);line-height:1.7}.rsvp .done .dt{margin-top:0;font-size:16px;color:var(--ink)}.rsvp .done .btn.more{margin-top:18px}
 .rsvp.ok form,.rsvp.ok .in>p{display:none}.rsvp.ok .done{display:block}
+.rsvp.closed form,.rsvp.closed .done{display:none!important}.rsvp.closed .in>p{display:block!important;line-height:1.8}   /* 12/3 회신 전체 마감 */
 .rsvp [hidden]{display:none!important}
 .rsvp{background:#F6F2E8;border-top-color:#ECE6D8}
 .rsvp input,.rsvp .att button{background:#fff}
@@ -188,10 +189,10 @@ img{display:block;max-width:none}
     <p class="place">신세계본점 더 헤리티지 4F 뮤지엄<small>서울시 중구 남대문로 42</small></p>
     <p class="org">주최. SONG DONG HUN Inc. &nbsp;|&nbsp; 주관. KYVIKOS &nbsp;|&nbsp; 후원. 주한 프랑스대사관</p>
   </div></section>
-  <section class="park rsvp" id="rsvp" aria-label="참석 회신">
+  <section class="park rsvp closed" id="rsvp" aria-label="참석 회신">
     <div class="in">
       <h2>RSVP</h2>
-      <p>참석 여부를 알려 주시기 바랍니다.</p>
+      <p>보내 주신 큰 관심에 깊이 감사드립니다.<br>준비된 인원이 모두 차, 부득이하게<br>참석 신청을 조기 마감하게 되었습니다.<br>너른 양해 부탁드리며, 전시 기간 중<br>편하실 때 꼭 들러 주시기 바랍니다.</p>
       <form id="rForm" novalidate>
         <div class="att" role="group" aria-label="참석 여부"><button type="button" data-a="1" aria-pressed="false">참석</button><button type="button" data-a="0" aria-pressed="false">불참석</button></div>
         <div class="f" id="rYesC" hidden><label for="rCo">사명</label><input id="rCo" type="text" autocomplete="organization" maxlength="60" placeholder="매체 · 회사 이름"></div>
