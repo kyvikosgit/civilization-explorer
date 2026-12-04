@@ -372,7 +372,7 @@ dialog{border-radius:20px}
 .st td .ln+.ln{margin-top:4px}
 .st td .lq{color:var(--sub);font-family:var(--sans);font-size:12px}
 .st td.qn{font-weight:700}
-.st tbody td.who,.st tbody td.per,.st tbody td.od,.st tbody td.rg{vertical-align:top;padding-top:14px}
+.st tbody td.who,.st tbody td.per,.st tbody td.rg{vertical-align:top;padding-top:14px}
 .st tbody td.who,.st tbody td.per{line-height:24px}
 /* 처리 기록 창 */
 .recent .logbtn{width:100%;margin-top:12px}
@@ -480,7 +480,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
       <section class="sec" aria-label="모바일 초대권 현황표">
         <div class="h"><h2>현황표</h2></div>
         <div class="body tablebox">
-          <table class="st"><thead><tr><th>구분</th><th>사용 기간</th><th>발주일자</th><th>번호</th><th class="r">수량</th><th class="r">사용</th><th class="act0"></th></tr></thead><tbody id="duTb"></tbody></table>
+          <table class="st"><thead><tr><th>구분</th><th>사용 기간</th><th>번호</th><th class="r">수량</th><th class="r">사용</th><th class="act0"></th></tr></thead><tbody id="duTb"></tbody></table>
         </div>
       </section>
     </main>
@@ -527,7 +527,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
         <div class="h"><h2>현황표</h2><p>번호 순서대로 받은 곳 · 사용 가능 기간 · 사용 현황입니다. 줄을 누르면 고칠 수 있습니다. [번호 보기]는 번호별 사용 현황입니다.</p></div>
         <div class="body tablebox">
           <table class="st">
-            <thead><tr><th>구분</th><th>사용 기간</th><th>발주일자</th><th>번호</th><th class="r">수량</th><th class="r">사용</th><th class="act0"></th></tr></thead>
+            <thead><tr><th>구분</th><th>사용 기간</th><th>번호</th><th class="r">수량</th><th class="r">사용</th><th class="act0"></th></tr></thead>
             <tbody id="tb"></tbody>
           </table>
         </div>
@@ -549,7 +549,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     <div class="fld"><span class="lb">사용 가능 기간</span>
       <div class="rgin dates"><input type="date" id="rFrom" min="2026-12-05" max="2027-02-28" aria-label="사용 시작일"><span class="til">~</span><input type="date" id="rTo" min="2026-12-05" max="2027-02-28" aria-label="사용 종료일"></div></div>
     <div class="two">
-      <div class="fld"><label class="lb" for="rOd">발주일자<em>선택</em></label><input type="date" id="rOd"></div>
+      <div class="fld"><label class="lb" for="rOd">발주일자<em>기록용 · 표에는 안 나옴</em></label><input type="date" id="rOd"></div>
     </div>
     <div class="fld" hidden><label class="lb" for="rEn">입장안내</label><input id="rEn" list="enList" placeholder="예: 18:30 이후 입장 시 관람시간 제한 안내"><datalist id="enList"></datalist></div>
     <div class="fld" hidden><label class="lb" for="rPk">주차안내</label><input id="rPk" list="pkList" placeholder="예: 본점 주차장 이용 불가"><datalist id="pkList"></datalist></div>
@@ -702,12 +702,11 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
       tb += '<tr class="seg-row' + (sel ? ' sel' : '') + '" data-row="' + G.segs[0].key + '" style="' + cvars(G.who) + '">'
         + '<td class="who"><i></i>' + esc(G.name) + '</td>'
         + '<td class="per">' + esc(G.b.period) + '</td>'
-        + '<td class="od">' + lines(function (g) { return esc(ymd(g.a && g.a.order_date)); }) + '</td>'
         + '<td class="rg">' + lines(function (g) { return rng(g.s, g.e) + (G.segs.length > 1 ? '<span class="lq">' + cnt(g.q) + '</span>' : ''); }) + '</td>'
         + '<td class="r qn">' + cnt(G.q) + '</td>'
         + '<td class="r use">' + cnt(G.u) + '<small>' + pctS(G.u, G.q) + '</small></td><td class="act0"><button type="button" class="rowbtn" data-grid="' + G.key + '">번호 보기</button></td></tr>';
     });
-    if (segs.length) tb += '<tr class="sum"><td colspan="3">합계</td><td class="rg">' + rng(segs[0].s, segs[segs.length - 1].e) + '</td><td class="r">' + cnt(tot) + '</td><td class="r use">' + cnt(used) + '<small>' + pctS(used, tot) + '</small></td><td class="act0"></td></tr>';
+    if (segs.length) tb += '<tr class="sum"><td colspan="2">합계</td><td class="rg">' + rng(segs[0].s, segs[segs.length - 1].e) + '</td><td class="r">' + cnt(tot) + '</td><td class="r use">' + cnt(used) + '<small>' + pctS(used, tot) + '</small></td><td class="act0"></td></tr>';
     $('tb').innerHTML = tb;
     $('pdate').textContent = '출력 ' + dtfmt.format(new Date()) + ' · 총 ' + cnt(tot) + '장 · 사용 ' + cnt(used) + '장';
   }
@@ -1051,7 +1050,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     $('duKpis').innerHTML = '<div class="kpi"><b>' + cnt(n) + '<em> / ' + cnt(q) + '</em></b><span>발급 전체 · 사용 ' + pctS(n, q) + '</span></div>';
     $('duMap').innerHTML = q ? '<div class="cmap"><div class="crow" style="' + cv + '"><div class="cn"><i></i>' + esc(DUWHO) + '</div><div class="ctrack"><div class="cbar"><button type="button" class="cs" data-dugrid="1" style="flex:1 1 0" aria-label="' + esc(DUWHO) + ' 번호판 열기"><span class="uf" style="width:' + (n / q * 100) + '%"></span><span class="pl">' + esc(kindOf({ start_date: M.start_date, end_date: M.end_date })) + ' ' + cnt(q) + '</span></button></div></div><div class="cv">' + cnt(n) + ' / ' + cnt(q) + '<small>' + pctS(n, q) + '</small></div></div></div>' : '';
     var dper = function (d) { return d ? String(d).replace(/-/g, '.') : ''; };
-    $('duTb').innerHTML = q ? '<tr class="seg-row" data-durow="1" style="' + cv + '"><td class="who"><i></i>' + esc(dname) + '</td><td class="per">' + esc(M.start_date ? dper(M.start_date) + ' ~ ' + dper(M.end_date) : '') + '</td><td class="od">' + esc(ymd(M.order_date)) + '</td><td class="rg">' + duCode(1) + ' – ' + duCode(q) + '</td><td class="r qn">' + cnt(q) + '</td><td class="r use">' + cnt(n) + '<small>' + pctS(n, q) + '</small></td><td class="act0"><button type="button" class="rowbtn" data-dugrid="1">번호 보기</button></td></tr>' : '';
+    $('duTb').innerHTML = q ? '<tr class="seg-row" data-durow="1" style="' + cv + '"><td class="who"><i></i>' + esc(dname) + '</td><td class="per">' + esc(M.start_date ? dper(M.start_date) + ' ~ ' + dper(M.end_date) : '') + '</td><td class="rg">' + duCode(1) + ' – ' + duCode(q) + '</td><td class="r qn">' + cnt(q) + '</td><td class="r use">' + cnt(n) + '<small>' + pctS(n, q) + '</small></td><td class="act0"><button type="button" class="rowbtn" data-dugrid="1">번호 보기</button></td></tr>' : '';
     if (gridMode === 'du' && $('dGrid').open) duGrid();
     $('duRecentN').textContent = n ? '최근 ' + Math.min(n, 10) + '건' : '';
     $('duRecent').innerHTML = n ? DU.uses.slice(0, 10).map(function (u) { return '<li><span class="tm">' + tfmt.format(new Date(u.used_at)) + '</span><span class="num"><b>' + dus(u.seq) + '</b></span><span class="hd">' + esc(u.code) + '</span><button type="button" class="link" data-duun="' + u.seq + '">취소</button></li>'; }).join('')
