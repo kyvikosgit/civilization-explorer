@@ -167,8 +167,8 @@ table.st{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .f input[readonly]{background:var(--soft,#F4F3EF);color:var(--sub)}
 .st td.per{color:var(--ink2);white-space:nowrap}
 .st tr.gs td{border-top:1px solid var(--line2)}
-.st tbody tr.seg-row{cursor:pointer}
-.st tbody tr.seg-row:hover td:not(.grp):not(.per){background:var(--soft)}
+.st tbody tr.seg-row{cursor:default}
+
 .st tr.seg-row.sel td:not(.grp):not(.per){background:#F2F5F9}
 .st td.who{white-space:nowrap;font-weight:600}
 .st td.who i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:9px;vertical-align:0}
@@ -323,7 +323,7 @@ h1{font-size:26px}
 /* 현황표 */
 .st thead th{border-bottom:1px solid var(--line);color:var(--faint);font-weight:600}
 .st th,.st td{border-bottom:1px solid var(--line)}
-.st tbody tr.seg-row:hover td{background:var(--soft)}
+.st tbody tr.seg-row:hover td{background:none}
 .st td.act0,.st th.act0{background:var(--card)}
 .st td.act0 .rowbtn{border-radius:10px}
 .st tr.sum td{border-top:1px solid var(--line2)}
@@ -524,7 +524,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
 
 
       <section class="sec" id="secTable" aria-label="현황표">
-        <div class="h"><h2>현황표</h2><p>번호 순서대로 받은 곳 · 사용 가능 기간 · 사용 현황입니다. 줄을 누르면 고칠 수 있습니다. [번호 보기]는 번호별 사용 현황입니다.</p></div>
+        <div class="h"><h2>현황표</h2><p>번호 순서대로 받은 곳 · 사용 가능 기간 · 사용 현황입니다. [번호 보기]는 번호별 사용 현황입니다.</p></div>
         <div class="body tablebox">
           <table class="st">
             <thead><tr><th>구분</th><th>사용 기간</th><th>번호</th><th class="r">수량</th><th class="r">사용</th><th class="act0"></th></tr></thead>
@@ -916,7 +916,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     if (t.dataset.ed) { openReg(segByKey(t.dataset.ed)); return; }
     if (t.dataset.unuse) { unuseOne(+t.dataset.unuse); return; }
     if (t.dataset.use) { useOne(+t.dataset.use, false); return; }
-    if (t.dataset.row && !e.target.closest('td.act0')) { selKey = t.dataset.row; openReg(segByKey(selKey)); }
+    /* 12/5: 현황표 줄을 눌러 고치는 기능 삭제 */
   });
   document.addEventListener('click', function (e) { document.querySelectorAll('details.menu[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; }); });
   $('btnReg').addEventListener('click', function () { openReg(null); });
@@ -1087,7 +1087,6 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   }
   document.addEventListener('click', function (e) {
     var g = e.target.closest('[data-dugrid]'); if (g) { duGrid(); return; }
-    if (e.target.closest('[data-durow]') && !e.target.closest('td.act0')) { openDuReg(); return; }
     var c = e.target.closest('[data-ducell]');
     if (c) { if (c.classList.contains('u')) duUnuse(+c.dataset.ducell); else alert('모바일 초대권 사용 처리는 위 확인 칸에서 QR을 찍거나 코드를 입력해 주세요.'); return; }
     var t = e.target.closest('[data-duun],[data-duuse]'); if (!t) return;
