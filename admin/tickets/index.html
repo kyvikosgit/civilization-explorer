@@ -340,7 +340,7 @@ dialog{border-radius:20px}
 .cn{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;min-width:0;word-break:keep-all;line-height:1.3}
 .cn i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--c)}
 .ctrack{height:42px;border-radius:10px;background:var(--soft);min-width:0}
-.cbar{display:flex;height:100%;min-width:8px;border-radius:10px;overflow:hidden}
+.cbar{display:flex;width:100%;height:100%;border-radius:10px;overflow:hidden}
 .cs,.ns{position:relative;border:0;border-radius:0;padding:0 10px;background:var(--c);color:var(--tx);cursor:pointer;display:flex;align-items:center;overflow:hidden;min-width:2px;box-shadow:inset -2px 0 0 #fff}
 .cs:last-child{box-shadow:none}
 .cs .uf,.ns .uf{position:absolute;left:0;top:0;bottom:0;background:var(--ud)}
@@ -366,6 +366,31 @@ dialog{border-radius:20px}
   .kpis{grid-template-columns:1fr 1fr;gap:8px}
   .kpi{padding:12px 12px}.kpi b{font-size:19px}
   .cv{font-size:15px}
+}
+/* 처리 기록 창 */
+.recent .logbtn{width:100%;margin-top:12px}
+dialog.log{max-width:min(920px,calc(100vw - 24px))}
+dialog.log .db{max-height:calc(100vh - 190px);overflow:auto;padding-top:16px}
+.lgbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.lgbar input{width:auto;flex:1 1 150px;max-width:200px}
+.lgsum{margin:0 0 6px;font-size:13px;color:var(--sub)}
+table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13.5px}
+.lg th,.lg td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:middle}
+.lg th:first-child,.lg td:first-child{padding-left:0}
+.lg th{font-size:12px;font-weight:600;color:var(--faint)}
+.lg td.n{font-family:var(--mono);font-weight:700}
+.lg td.ac{font-weight:700}.lg td.ac.u{color:var(--ok)}.lg td.ac.x{color:var(--bad)}
+.lg td.wh,.lg td.nt{white-space:normal;word-break:keep-all}
+.lg td.nt{color:var(--sub);font-size:12.5px}
+.lg .empty td{padding:22px 0;color:var(--faint);text-align:center}
+.logmore{width:100%;margin-top:12px}
+@media (max-width:560px){
+  .lgbar input{max-width:none;flex:1 1 100%}
+  .lg thead{display:none}
+  .lg tr{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:3px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .lg td{border:0;padding:0!important}
+  .lg td.wh,.lg td.nt{grid-column:1/-1}
+  .lg .empty td{grid-column:1/-1}
 }
 /* 최근 처리 빈 줄: 회색 줄 안쪽 여백 */
 .recent li.empty{padding:14px 16px;border-radius:10px}
@@ -437,6 +462,7 @@ dialog{border-radius:20px}
           <div class="side recent">
             <h3>최근 처리 <small id="duRecentN"></small></h3>
             <ol id="duRecent"></ol>
+            <button type="button" class="ghost logbtn" data-log="du">전체 기록</button>
           </div>
         </div>
       </section>
@@ -478,6 +504,7 @@ dialog{border-radius:20px}
         <div class="side recent">
           <h3>최근 처리 <small id="recentN"></small></h3>
           <ol id="recent"></ol>
+          <button type="button" class="ghost logbtn" data-log="paper">전체 기록</button>
         </div>
       </div>
       </section>
@@ -523,6 +550,26 @@ dialog{border-radius:20px}
     <p class="err" id="rErr" role="alert"></p>
     <div class="row"><button type="button" class="link danger" id="rDel" hidden>삭제</button><span class="sp"></span><button type="button" class="ghost" data-close>취소</button><button type="submit" id="rSave">저장</button></div>
   </form>
+</dialog>
+
+<dialog id="dLog" class="log" aria-labelledby="dLogT">
+  <div class="dh" style="flex-wrap:wrap">
+    <h2 id="dLogT">처리 기록</h2>
+    <div class="seg3" role="group" aria-label="보기"><button type="button" class="on" data-lf="">전체</button><button type="button" data-lf="use">사용</button><button type="button" data-lf="unuse">취소</button></div>
+    <button type="button" class="link" data-close>닫기</button>
+  </div>
+  <div class="db">
+    <form class="lgbar" id="lgF" autocomplete="off">
+      <input id="lgNo" inputmode="numeric" placeholder="번호로 찾기" aria-label="번호로 찾기">
+      <input id="lgDay" type="date" aria-label="날짜">
+      <button type="submit">조회</button>
+      <button type="button" class="ghost" id="lgReset">처음으로</button>
+      <button type="button" class="ghost" id="lgCsv" style="margin-left:auto">엑셀로 받기</button>
+    </form>
+    <p class="lgsum" id="lgSum"></p>
+    <div class="tablebox"><table class="lg"><thead><tr><th>일시</th><th>처리</th><th>번호</th><th>받은 곳</th><th>비고</th></tr></thead><tbody id="lgTb"></tbody></table></div>
+    <button type="button" class="ghost logmore" id="lgMore" hidden>더 보기</button>
+  </div>
 </dialog>
 
 <dialog id="dGrid" class="grid" aria-labelledby="dGridT">
@@ -585,7 +632,7 @@ dialog{border-radius:20px}
   }
   function allSegs() { var r = []; S.batches.forEach(function (b) { r = r.concat(segments(b)); }); return r; }
 
-  // ── 번호 지도 (12/4 개편): 받은 곳마다 한 줄 막대 — 길이 = 장수, 진한 부분 = 사용. 맨 아래 얇은 띠 = 번호 순서
+  // ── 번호 지도 (12/5): 받은 곳마다 한 줄 게이지 — 막대는 모두 가득(100%), 진하게 채워진 만큼 = 사용률. 맨 아래 얇은 띠 = 번호 순서
   function pieceName(g) { var l = segLabel(g); if (g.a && l.indexOf(g.who + '_') === 0) l = l.slice(g.who.length + 1); return l.replace(/_/g, ' '); }
   function renderMap() {
     var host = $('mapIn'), segs = allSegs();
@@ -597,7 +644,6 @@ dialog{border-radius:20px}
     var frac = function (u, q) { return '<b>' + cnt(u) + '<em> / ' + cnt(q) + '</em></b>'; };
     $('kpis').innerHTML = '<div class="kpi">' + frac(used, tot) + '<span>등록 전체 · 사용 ' + pctS(used, tot) + '</span></div>'
       + names.map(function (k) { return '<div class="kpi" style="' + cvars(k) + '">' + frac(by[k].u, by[k].q) + '<span><i></i>' + esc(k) + ' · 사용 ' + pctS(by[k].u, by[k].q) + '</span></div>'; }).join('');
-    var maxQ = Math.max.apply(null, names.map(function (k) { return by[k].q; }));
     var piece = function (g, cls, style) {
       return '<button type="button" class="' + cls + (selKey === g.key ? ' sel' : '') + '" data-seg="' + g.key + '" style="' + style + '" title="' + esc(pieceName(g)) + ' · ' + esc(g.b.period) + ' · ' + rng(g.s, g.e) + ' · ' + cnt(g.q) + '장 · 사용 ' + cnt(g.u) + '" aria-label="' + esc(g.who + ' ' + pieceName(g)) + ' ' + rng(g.s, g.e) + ' ' + cnt(g.q) + '장"><span class="uf" style="width:' + (g.q ? g.u / g.q * 100 : 0) + '%"></span>';
     };
@@ -605,7 +651,7 @@ dialog{border-radius:20px}
     names.forEach(function (k) {
       var c = by[k];
       h += '<div class="crow" style="' + cvars(k) + '"><div class="cn"><i></i>' + esc(k) + '</div>'
-        + '<div class="ctrack"><div class="cbar" style="width:' + (c.q / maxQ * 100) + '%">'
+        + '<div class="ctrack"><div class="cbar">'
         + c.gs.map(function (g) { return piece(g, 'cs', 'flex:' + g.q + ' 1 0') + '<span class="pl"><span class="pn">' + esc(pieceName(g)) + ' </span>' + cnt(g.q) + '</span></button>'; }).join('')
         + '</div></div><div class="cv">' + cnt(c.u) + ' / ' + cnt(c.q) + '<small>' + pctS(c.u, c.q) + '</small></div></div>';
     });
@@ -887,6 +933,65 @@ dialog{border-radius:20px}
   $('print').addEventListener('click', function () { load().finally(function () { window.print(); }); });
   $('reload').addEventListener('click', function () { load().catch(function (err) { alert(err.message); }); });
   var rT; addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(renderMap, 120); });
+
+  // ── 처리 기록(12/5): 사용 처리 · 취소가 언제 있었는지 전부(서버 ticket_log, 트리거가 기록)
+  var LG = { kind: 'paper', act: '', no: null, day: null, rows: [], last: null };
+  var dfull = function (t) { return dtfmt.format(new Date(t)); };
+  var p2 = function (n) { return String(n).padStart(2, '0'); };
+  var lgT = function (t) { var d = new Date(new Date(t).getTime() + 9 * 3600e3); return String(d.getUTCFullYear()).slice(2) + '.' + p2(d.getUTCMonth() + 1) + '.' + p2(d.getUTCDate()) + ' ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds()); };
+  function lgNum(v) {
+    var d = String(v || '').replace(/[^0-9]/g, ''); if (!d) return null;
+    if (LG.kind === 'du') return parseInt(d.length >= 8 ? d.slice(0, 4) : d, 10);
+    return d.length <= 6 ? parseInt(d, 10) : NaN;
+  }
+  function lgQuery(before, limit) {
+    return rpc('ticket_log_list', { p_kind: LG.kind, p_action: LG.act || null, p_serial: LG.no, p_day: LG.day, p_before: before || null, p_limit: limit || 100 });
+  }
+  function lgNoText(r) { return LG.kind === 'du' ? (r.code || dus(r.serial)) : n6(r.serial); }
+  function lgWho(r) { var l = r.label || ''; if (l.indexOf(r.holder + '_') === 0) l = l.slice(r.holder.length + 1); l = l.replace(/_/g, ' '); return l && l !== r.holder ? r.holder + ' · ' + l : r.holder; }
+  function lgNote(r) { return r.action === 'unuse' ? (r.used_at ? lgT(r.used_at) + ' 사용분 취소' : '사용 취소') : (r.note || ''); }
+  function lgRender(j, more) {
+    if (!more) LG.rows = [];
+    LG.rows = LG.rows.concat(j.rows); LG.last = j.rows.length ? j.rows[j.rows.length - 1].id : LG.last;
+    $('lgSum').textContent = '사용 처리 ' + cnt(j.n_use) + '건 · 취소 ' + cnt(j.n_unuse) + '건' + (LG.no != null ? ' · ' + (LG.kind === 'du' ? dus(LG.no) : n6(LG.no)) + '번' : '') + (LG.day ? ' · ' + LG.day.replace(/-/g, '.') : '');
+    $('lgTb').innerHTML = LG.rows.length ? LG.rows.map(function (r) {
+      var u = r.action === 'use';
+      return '<tr><td class="tm">' + lgT(r.at) + '</td><td class="ac ' + (u ? 'u' : 'x') + '">' + (u ? '사용' : '취소') + '</td><td class="n">' + esc(lgNoText(r)) + '</td><td class="wh">' + esc(lgWho(r)) + '</td><td class="nt">' + esc(lgNote(r)) + '</td></tr>';
+    }).join('') : '<tr class="empty"><td colspan="5">기록이 없습니다.</td></tr>';
+    $('lgMore').hidden = j.rows.length < 100;
+  }
+  function lgLoad(more) {
+    return lgQuery(more ? LG.last : null).then(function (j) { lgRender(j, more); }).catch(function (x) { $('lgSum').textContent = x.message; });
+  }
+  function openLog(kind) {
+    LG.kind = kind; LG.act = ''; LG.no = null; LG.day = null; $('lgNo').value = ''; $('lgDay').value = '';
+    $('dLogT').textContent = (kind === 'du' ? '모바일' : '종이') + ' 초대권 처리 기록';
+    $('lgNo').placeholder = kind === 'du' ? '코드 · 순번으로 찾기' : '번호로 찾기';
+    $('dLog').querySelectorAll('[data-lf]').forEach(function (b) { b.classList.toggle('on', b.dataset.lf === ''); });
+    $('lgTb').innerHTML = ''; $('lgSum').textContent = '불러오는 중…'; $('lgMore').hidden = true;
+    if (!$('dLog').open) $('dLog').showModal();
+    lgLoad(false);
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-log]'); if (b) openLog(b.dataset.log); });
+  $('dLog').querySelector('.seg3').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lf]'); if (!b) return;
+    LG.act = b.dataset.lf; this.querySelectorAll('[data-lf]').forEach(function (x) { x.classList.toggle('on', x === b); }); lgLoad(false);
+  });
+  $('lgF').addEventListener('submit', function (e) {
+    e.preventDefault(); var n = lgNum($('lgNo').value);
+    if (n !== null && isNaN(n)) { $('lgSum').textContent = '번호를 다시 확인해 주세요'; return; }
+    LG.no = n; LG.day = $('lgDay').value || null; lgLoad(false);
+  });
+  $('lgReset').addEventListener('click', function () { openLog(LG.kind); });
+  $('lgMore').addEventListener('click', function () { lgLoad(true); });
+  $('lgCsv').addEventListener('click', function () {
+    var btn = this; btn.disabled = true;
+    lgQuery(null, 5000).then(function (j) {
+      var rows = [['일시', '처리', LG.kind === 'du' ? '코드' : '번호', '받은 곳', '구분', '원래 사용 일시', '비고']];
+      j.rows.forEach(function (r) { rows.push([dfull(r.at), r.action === 'use' ? '사용' : '취소', LG.kind === 'du' ? (r.code || dus(r.serial)) : tx(r.serial), r.holder, r.label || '', r.used_at ? dfull(r.used_at) : '', r.action === 'use' ? (r.note || '') : '']); });
+      dl((LG.kind === 'du' ? '모바일' : '종이') + '_처리기록', rows);
+    }).catch(function (x) { alert(x.message); }).finally(function () { btn.disabled = false; });
+  });
 
   // ── 탭: 종이 초대권 / 모바일 초대권
   var tab = 'paper';
