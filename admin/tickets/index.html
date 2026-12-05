@@ -59,6 +59,7 @@ main{display:flex;flex-direction:column}
 .kpi{padding:0 32px 0 0;margin-right:32px;border-right:1px solid var(--line)}
 .kpi:last-child{border-right:0}
 .kpi b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span+span{margin-top:2px}
 .kpi span{display:block;margin-top:6px;font-size:12.5px;color:var(--sub)}
 .kpi i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px;background:var(--c)}
 .chart{position:relative}
@@ -196,11 +197,11 @@ dialog .dh{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bot
 dialog .dh h2{margin:0;font-size:17px;margin-right:auto;letter-spacing:-.01em}
 dialog .db{padding:22px 24px}
 /* 탭 */
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:-12px 0 32px;padding:6px;background:var(--soft);border:1px solid var(--line2);border-radius:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:-12px 0 32px;padding:6px;background:var(--soft);border:1px solid var(--line2);border-radius:12px}
 .tabs button{height:72px;border:0;border-radius:8px;background:transparent;color:var(--sub);font-size:22px;font-weight:700;letter-spacing:-.01em}
 .tabs button:hover{color:var(--ink);background:#fff}
 .tabs button[aria-selected="true"]{background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-#app.on-du .p-only,#app:not(.on-du) .d-only{display:none!important}
+#app.on-du .p-only,#app.on-st .p-only,#app:not(.on-du) .d-only,#app:not(.on-st) .s-only{display:none!important}
 #tabDu>.sec:first-child,#secCheck{border-top:0;padding-top:4px}
 /* 모바일 초대권 입력 */
 .duwrap{flex:1;display:flex;align-items:center;height:112px;border:1.5px solid var(--ink);border-radius:8px;background:#fff;padding-left:24px;min-width:0;cursor:text}
@@ -416,6 +417,43 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   .st thead th{color:#000;border-bottom:1pt solid #000}
   tr{break-inside:avoid}
 }
+
+/* 12/5 일일 통계 탭 */
+.dtab td,.dtab th{white-space:nowrap}
+.dtab tbody tr{cursor:pointer}
+.dtab tbody tr:hover td{background:var(--soft)}
+.dtab tbody tr.sel td{background:#F3F1EC}
+.dtab td:first-child,.dtab th:first-child,.dtab tr.sum td:first-child{padding-left:12px}
+.dtab tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--ink)}
+.dtab td.dd{font-weight:700}
+.dtab td.dd small{margin-left:8px;font-size:11.5px;font-weight:600;color:#fff;background:var(--ink);padding:2px 7px;border-radius:999px;vertical-align:1px}
+.dtab td.dd.we{color:#B0452F}
+.dtab td.zero{color:var(--faint)}
+.dtab td.dbar{width:42%;min-width:160px}
+.db{display:block;height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.db i{display:block;height:100%;border-radius:7px;background:var(--ink)}
+.dtab td.tot{font-size:16px;font-weight:700}
+.dtab tr.sum td{cursor:default;font-weight:700;border-top:1px solid var(--ink);background:none!important;box-shadow:none!important}
+.dday{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px}
+.dday h3{margin:0 0 14px;font-size:14px;font-weight:700;color:var(--ink2)}
+.dday .empty{color:var(--sub);font-size:13.5px;padding:10px 0}
+.dwho{display:flex;flex-direction:column;gap:10px}
+.dwho .crow{grid-template-columns:150px minmax(0,1fr) 110px;gap:14px}
+.dwho .ctrack{height:30px;border-radius:8px}
+.dwho .cbar{border-radius:8px}
+.dwho .cbar span{display:block;height:100%;background:var(--c)}
+.dwho .cv{font-size:15px}
+.dwho .cv small{min-width:0;margin-left:8px}
+.dwho .cn em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--sub)}
+.hrs{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:22px}
+.hrs .hc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.hrs .hc b{font-size:12px;font-weight:700;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.hrs .hc i{display:block;width:100%;max-width:38px;background:var(--ink);border-radius:5px 5px 0 0;min-height:2px}
+.hrs .hc.z i{background:var(--line2)}
+.hrs .hc.z b{color:var(--faint);font-weight:500}
+.hrs .hc span{margin-top:6px;font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+@media (max-width:900px){.dday{grid-template-columns:1fr}}
+@media (max-width:560px){.dwho{gap:14px}.dwho .ctrack{height:22px}.dtab td.dbar{display:none}.dtab th.dbar{display:none}.dtab .opt{display:none}.dwho .crow{grid-template-columns:minmax(0,1fr) auto}.hrs{gap:3px}.hrs .hc b{font-size:10.5px}.hrs .hc span{font-size:10px}}
 </style>
 </head>
 <body>
@@ -434,6 +472,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
       <div class="tools">
         <button type="button" id="btnReg" class="p-only">번호 등록</button>
         <button type="button" class="ghost d-only" id="duCsv">사용 내역 엑셀</button>
+        <button type="button" class="ghost s-only" id="stCsv">일일 통계 엑셀</button>
         <details class="menu p-only" id="expMenu"><summary class="sumtag">엑셀 내보내기 ▾</summary>
           <div class="pop"><button type="button" id="csv1">현황표 (구간별)</button><button type="button" id="csv2">번호별 사용 내역</button></div></details>
         <button type="button" class="ghost p-only" id="print">인쇄</button>
@@ -444,6 +483,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     <nav class="tabs" role="tablist" aria-label="초대권 종류">
       <button type="button" role="tab" data-tab="paper" aria-selected="true">종이 초대권</button>
       <button type="button" role="tab" data-tab="du" aria-selected="false">모바일 초대권</button>
+      <button type="button" role="tab" data-tab="st" aria-selected="false">일일 통계</button>
     </nav>
 
     <main id="tabDu" class="d-only">
@@ -482,6 +522,19 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
         <div class="body tablebox">
           <table class="st"><thead><tr><th>구분</th><th>사용 기간</th><th>번호</th><th class="r">수량</th><th class="r">사용</th><th class="act0"></th></tr></thead><tbody id="duTb"></tbody></table>
         </div>
+      </section>
+    </main>
+
+    <main id="tabSt" class="s-only">
+      <section class="sec" aria-label="일일 통계">
+        <div class="h"><h2>일일 통계</h2></div>
+        <div class="body"><div class="kpis" id="stKpis"></div>
+          <div class="tablebox"><table class="st dtab"><thead><tr><th>날짜</th><th class="dbar"></th><th class="r">사용</th><th class="r opt">종이</th><th class="r opt">모바일</th><th class="r opt">취소</th><th class="r">누적</th></tr></thead><tbody id="stTb"></tbody></table></div>
+        </div>
+      </section>
+      <section class="sec" aria-label="날짜 상세">
+        <div class="h"><h2 id="stDayT"></h2></div>
+        <div class="body dday"><div><h3>받은 곳별</h3><div class="dwho" id="stWho"></div></div><div><h3>시간대별</h3><div class="hrs" id="stHrs"></div></div></div>
       </section>
     </main>
 
@@ -945,7 +998,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     }).catch(function (err) { alert(err.message); }).finally(function () { btn.disabled = false; });
   });
   $('print').addEventListener('click', function () { load().finally(function () { window.print(); }); });
-  $('reload').addEventListener('click', function () { load().catch(function (err) { alert(err.message); }); });
+  $('reload').addEventListener('click', function () { load().then(function () { if (tab === 'st') return stLoad(); }).catch(function (err) { alert(err.message); }); });
   var rT; addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(renderMap, 120); });
 
   // ── 처리 기록(12/5): 사용 처리 · 취소가 언제 있었는지 전부(서버 ticket_log, 트리거가 기록)
@@ -1007,13 +1060,83 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     }).catch(function (x) { alert(x.message); }).finally(function () { btn.disabled = false; });
   });
 
+  // ── 12/5 일일 통계: 지금 사용 처리돼 있는 초대권을 사용한 날(서울) 기준으로 셈 · 취소는 처리 기록(12/5부터)
+  var ST = null, stSel = null, WK = ['일', '월', '화', '수', '목', '금', '토'];
+  function dAdd(d, k) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); }
+  function dWk(d) { return new Date(d + 'T00:00:00Z').getUTCDay(); }
+  function dLab(d) { return d.slice(5, 7).replace(/^0/, '') + '.' + d.slice(8); }
+  function stAgg() {
+    var by = {}, s = SHOW0, e = ST.today;
+    var get = function (d) { return by[d] || (by[d] = { p: 0, du: 0, un: 0, who: {}, h: {} }); };
+    ST.rows.forEach(function (r) {
+      var x = get(r.d), key = r.k === 'du' ? 'du|' + r.who : 'p|' + r.who;
+      if (r.k === 'du') x.du += r.n; else x.p += r.n;
+      x.who[key] = (x.who[key] || 0) + r.n; x.h[r.h] = (x.h[r.h] || 0) + r.n;
+      if (r.d < s) s = r.d; if (r.d > e) e = r.d;
+    });
+    (ST.unuse || []).forEach(function (r) { get(r.d).un += r.n; if (r.d < s) s = r.d; });
+    var days = []; for (var d = s; d <= e; d = dAdd(d, 1)) days.push(d);
+    return { by: by, days: days, z: { p: 0, du: 0, un: 0, who: {}, h: {} } };
+  }
+  function stLoad() { return rpc('ticket_daily').then(function (j) { ST = j; if (!stSel) stSel = j.today; stRender(); }); }
+  function stRender() {
+    var A = stAgg(), by = A.by, days = A.days, tot = function (x) { return x.p + x.du; };
+    var o = function (d) { return by[d] || A.z; };
+    var today = ST.today, yest = dAdd(today, -1), all = 0, pAll = 0, dAll = 0, max = 1, open = 0;
+    days.forEach(function (d) { var x = o(d); all += tot(x); pAll += x.p; dAll += x.du; if (tot(x) > max) max = tot(x); if (d >= SHOW0 && d <= today) open++; });
+    var t = o(today), y = o(yest);
+    $('stKpis').innerHTML = '<div class="kpi"><b>' + cnt(tot(t)) + '</b><span>오늘 사용</span><span>종이 ' + cnt(t.p) + ' · 모바일 ' + cnt(t.du) + '</span></div>'
+      + '<div class="kpi"><b>' + cnt(tot(y)) + '</b><span>어제 사용</span><span>' + dLab(yest) + ' (' + WK[dWk(yest)] + ')</span></div>'
+      + '<div class="kpi"><b>' + cnt(all) + '</b><span>누적 사용</span><span>종이 ' + cnt(pAll) + ' · 모바일 ' + cnt(dAll) + '</span></div>'
+      + '<div class="kpi"><b>' + cnt(open ? Math.round(all / open) : 0) + '</b><span>하루 평균</span><span>개막 ' + cnt(open) + '일째</span></div>';
+    var cum = {}, run = 0; days.forEach(function (d) { run += tot(o(d)); cum[d] = run; });
+    var h = '';
+    days.slice().reverse().forEach(function (d) {
+      var x = o(d), n = tot(x), w = dWk(d);
+      h += '<tr data-day="' + d + '"' + (d === stSel ? ' class="sel"' : '') + '><td class="dd' + (w === 0 || w === 6 ? ' we' : '') + '">' + dLab(d) + ' (' + WK[w] + ')' + (d === today ? '<small>오늘</small>' : '') + '</td>'
+        + '<td class="dbar"><span class="db"><i style="width:' + (n / max * 100) + '%"></i></span></td>'
+        + '<td class="r tot' + (n ? '' : ' zero') + '">' + cnt(n) + '</td><td class="r opt' + (x.p ? '' : ' zero') + '">' + cnt(x.p) + '</td><td class="r opt' + (x.du ? '' : ' zero') + '">' + cnt(x.du) + '</td>'
+        + '<td class="r opt' + (x.un ? '' : ' zero') + '">' + cnt(x.un) + '</td><td class="r">' + cnt(cum[d]) + '</td></tr>';
+    });
+    h += '<tr class="sum"><td>합계</td><td class="dbar"></td><td class="r tot">' + cnt(all) + '</td><td class="r opt">' + cnt(pAll) + '</td><td class="r opt">' + cnt(dAll) + '</td><td class="r opt"></td><td class="r"></td></tr>';
+    $('stTb').innerHTML = h;
+    stDay(o(stSel), stSel);
+  }
+  function stDay(x, d) {
+    var n = x.p + x.du;
+    $('stDayT').textContent = Number(d.slice(5, 7)) + '월 ' + Number(d.slice(8)) + '일 (' + WK[dWk(d)] + ') 상세 · ' + cnt(n) + '장';
+    var ws = Object.keys(x.who).map(function (k) { return { k: k, n: x.who[k] }; }).sort(function (a, b) { return b.n - a.n; });
+    $('stWho').innerHTML = ws.length ? ws.map(function (w) {
+      var du = w.k.indexOf('du|') === 0, name = w.k.slice(du ? 3 : 2), cv = du ? '--c:#4A90C2' : cvars(name);   /* 모바일 = 종이 신세계(진청)와 겹치지 않게 밝은 파랑 */
+      return '<div class="crow" style="' + cv + '"><div class="cn"><i></i>' + esc(name) + (du ? ' <em>모바일</em>' : '') + '</div><div class="ctrack"><div class="cbar"><span style="width:' + (w.n / n * 100) + '%"></span></div></div><div class="cv">' + cnt(w.n) + '<small>' + pctS(w.n, n) + '</small></div></div>';
+    }).join('') : '<p class="empty">이날 사용한 초대권이 없습니다.</p>';
+    var hs = Object.keys(x.h).map(Number), h0 = Math.min.apply(null, hs.concat([10])), h1 = Math.max.apply(null, hs.concat([20])), mx = 1, col = '';
+    for (var k = h0; k <= h1; k++) if ((x.h[k] || 0) > mx) mx = x.h[k];
+    for (k = h0; k <= h1; k++) { var v = x.h[k] || 0; col += '<div class="hc' + (v ? '' : ' z') + '" title="' + k + '시 ' + v + '장"><b>' + v + '</b><i style="height:' + (v / mx * 100) + '%"></i><span>' + k + '</span></div>'; }
+    $('stHrs').innerHTML = col;
+  }
+  $('stTb').addEventListener('click', function (e) {
+    var r = e.target.closest('tr[data-day]'); if (!r || !ST) return;
+    stSel = r.dataset.day; document.querySelectorAll('#stTb tr.sel').forEach(function (x) { x.classList.remove('sel'); }); r.classList.add('sel');
+    var A = stAgg(); stDay(A.by[stSel] || A.z, stSel);
+  });
+  $('stCsv').addEventListener('click', function () {
+    if (!ST) return; var A = stAgg(), keys = {};
+    A.days.forEach(function (d) { var x = A.by[d]; if (x) Object.keys(x.who).forEach(function (k) { keys[k] = 1; }); });
+    var ks = Object.keys(keys).sort(), run = 0;
+    var rows = [['날짜', '요일', '사용', '종이', '모바일', '취소', '누적'].concat(ks.map(function (k) { return k.indexOf('du|') === 0 ? k.slice(3) + '(모바일)' : k.slice(2); }))];
+    A.days.forEach(function (d) { var x = A.by[d] || A.z, n = x.p + x.du; run += n; rows.push([d, WK[dWk(d)], n, x.p, x.du, x.un, run].concat(ks.map(function (k) { return x.who[k] || 0; }))); });
+    dl('일일통계', rows);
+  });
+
   // ── 탭: 종이 초대권 / 모바일 초대권
   var tab = 'paper';
-  try { if (localStorage.getItem('tk_tab') === 'du') tab = 'du'; } catch (e) {}
+  try { var t0 = localStorage.getItem('tk_tab'); if (t0 === 'du' || t0 === 'st') tab = t0; } catch (e) {}
   function setTab(t) {
-    tab = t; $('app').classList.toggle('on-du', t === 'du');
+    tab = t; $('app').classList.toggle('on-du', t === 'du'); $('app').classList.toggle('on-st', t === 'st');
     document.querySelectorAll('.tabs [data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'); });
     try { localStorage.setItem('tk_tab', t); } catch (e) {}
+    if (t === 'st') { camStop(); stLoad().catch(function (x) { alert(x.message); }); return; }
     if (t === 'du') { duLoad().catch(function () {}); $('duIn').focus(); } else { camStop(); $('chkIn').focus(); }
   }
   document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
