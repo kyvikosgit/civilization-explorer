@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141416">
+<title>입장 현황 · MONET 100</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* 12/5 입장 현황판: 안쪽 직원이 바꾸면 밖(대기줄) 직원 화면이 바로 바뀜. 무전 대신 — 초록 = 입장 가능, 노랑 = N명만, 빨강 = 멈춤 */
+:root{--open:#1E7A4C;--some:#C9870A;--hold:#B23A2E;--ink:#141416;--paper:#F4F2EE}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--ink);color:#fff;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;min-height:100dvh}
+button{font:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+.board{position:relative;flex:1 1 auto;min-height:56dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(env(safe-area-inset-top,0px) + 56px) max(20px,env(safe-area-inset-right,0px)) 36px max(20px,env(safe-area-inset-left,0px));background:#2A2A2E;transition:background .35s;text-align:center}
+.board.open{background:var(--open)}.board.some{background:var(--some)}.board.hold{background:var(--hold)}
+.word{margin:0;font-size:clamp(64px,19vw,220px);font-weight:900;line-height:1;letter-spacing:-.04em;word-break:keep-all}
+.word em{font-style:normal}
+.note{display:inline-block;max-width:90%;padding:10px 20px;border-radius:999px;background:rgba(0,0,0,.22);font-size:clamp(17px,4.6vw,28px);font-weight:700;word-break:keep-all}
+.when{position:absolute;left:0;right:0;bottom:16px;font-size:15px;font-weight:600;opacity:.82;font-variant-numeric:tabular-nums}
+.top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top b{font-size:15px;font-weight:800;letter-spacing:.02em;opacity:.9}
+.pill{height:40px;padding:0 16px;border:0;border-radius:999px;background:rgba(0,0,0,.25);color:#fff;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.pill.on{background:#fff;color:var(--ink)}
+.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{box-shadow:inset 0 0 0 0 rgba(255,255,255,.95)}15%{box-shadow:inset 0 0 0 24px rgba(255,255,255,.95)}100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}}
+.lost{display:none;position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:12px;background:#fff;color:var(--hold);font-size:16px;font-weight:800;white-space:nowrap}
+.lost.on{display:block}
+
+.ctl{background:var(--paper);color:var(--ink);padding:18px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(16px,env(safe-area-inset-left,0px))}
+.ctl .in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.row{display:grid;gap:10px}
+.r2{grid-template-columns:1fr 1fr}.r4{grid-template-columns:repeat(4,1fr)}
+.big{height:84px;border:0;border-radius:16px;color:#fff;font-size:26px;font-weight:900;letter-spacing:-.02em}
+.b-open{background:var(--open)}.b-hold{background:var(--hold)}
+.num{height:68px;border:0;border-radius:14px;background:var(--some);color:#fff;font-size:22px;font-weight:900}
+.num.cus{background:#fff;color:var(--some);box-shadow:inset 0 0 0 2px var(--some)}
+.big:active,.num:active{transform:scale(.97)}
+.big[disabled],.num[disabled]{opacity:.5}
+.cur{outline:4px solid var(--ink);outline-offset:3px}
+.noterow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.noterow input{height:52px;border:1.5px solid #D5D2CA;border-radius:12px;padding:0 14px;font:600 17px inherit;font-family:inherit;color:var(--ink);background:#fff;min-width:0}
+.noterow button{height:52px;padding:0 18px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-size:16px;font-weight:800}
+.err{min-height:1.2em;margin:0;color:var(--hold);font-size:14px;font-weight:700}
+.lock{display:flex;justify-content:center;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px));background:var(--ink)}
+.lock button{height:52px;padding:0 26px;border:1.5px solid rgba(255,255,255,.35);border-radius:14px;background:transparent;color:#fff;font-size:16px;font-weight:700}
+
+.log{background:var(--ink);padding:6px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 22px) max(16px,env(safe-area-inset-left,0px))}
+.log ul{list-style:none;margin:0 auto;padding:0;max-width:760px}
+.log li{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.1);font-size:16px;font-weight:600}
+.log li i{flex:none;width:12px;height:12px;border-radius:4px}
+.log li span{flex:none;width:70px;opacity:.6;font-variant-numeric:tabular-nums}
+.log li small{opacity:.6;font-size:14px;margin-left:auto;text-align:right;word-break:keep-all}
+
+dialog{border:0;border-radius:18px;padding:22px;width:min(360px,calc(100vw - 32px));color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin:0 0 14px;font-size:19px}
+dialog input{width:100%;height:52px;border:1.5px solid #D5D2CA;border-radius:12px;padding:0 14px;font-size:18px;font-family:inherit}
+dialog .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+dialog .bt button{height:50px;border-radius:12px;border:0;font-size:16px;font-weight:800}
+dialog .bt .no{background:#ECEAE5;color:var(--ink)}dialog .bt .ok{background:var(--ink);color:#fff}
+@media (min-width:900px){.board{min-height:62dvh}}
+</style>
+</head>
+<body>
+<section class="board" id="board" aria-live="assertive">
+  <div class="top"><b>MONET 100 · 입장 현황</b><button type="button" class="pill" id="snd" aria-pressed="false">🔕 알림음 켜기</button></div>
+  <div class="lost" id="lost">연결이 끊겼습니다 · 무전으로 확인해 주세요</div>
+  <h1 class="word" id="word">불러오는 중</h1>
+  <div class="note" id="note" hidden></div>
+  <div class="when" id="when"></div>
+</section>
+
+<section class="ctl" id="ctl" hidden aria-label="상황 바꾸기">
+  <div class="in">
+    <div class="row r2"><button type="button" class="big b-open" data-s="open">입장 가능</button><button type="button" class="big b-hold" data-s="hold">입장 멈춤</button></div>
+    <div class="row r4"><button type="button" class="num" data-n="5">5명</button><button type="button" class="num" data-n="10">10명</button><button type="button" class="num" data-n="20">20명</button><button type="button" class="num cus" data-n="?">직접</button></div>
+    <div class="noterow"><input id="noteIn" maxlength="60" placeholder="전할 말(선택) · 예: 단체 관람 중" enterkeyhint="send"><button type="button" id="noteBtn">보내기</button></div>
+    <p class="err" id="err"></p>
+  </div>
+</section>
+<div class="lock" id="lock"><button type="button" id="unlock">상황 바꾸기(안쪽 직원)</button></div>
+
+<section class="log" aria-label="최근 바뀐 기록"><ul id="log"></ul></section>
+
+<dialog id="dPw"><h2>안쪽 직원 확인</h2><input id="pwIn" type="password" placeholder="초대권 관리 비밀번호" autocomplete="current-password"><p class="err" id="pwErr"></p><div class="bt"><button type="button" class="no" id="pwNo">취소</button><button type="button" class="ok" id="pwOk">확인</button></div></dialog>
+<dialog id="dNum"><h2>몇 명 들여보낼까요?</h2><input id="numIn" type="number" inputmode="numeric" min="1" max="999" placeholder="숫자"><div class="bt"><button type="button" class="no" id="numNo">취소</button><button type="button" class="ok" id="numOk">보내기</button></div></dialog>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/+esm';
+const SB = 'https://bttjtkhfyzapcsqocick.supabase.co', KEY = 'sb_publishable_0IErNY9FrSeZurr0goY5aA_FG3qftYs';
+const $ = (id) => document.getElementById(id);
+const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+let pw = LS.get('gate_pw') || '', st = null, skew = 0, lastOk = 0, sound = LS.get('gate_snd') === '1', actx = null;
+
+async function rpc(fn, body) {
+  const r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}), cache: 'no-store' });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && j.message) || '요청이 실패했습니다');
+  return j;
+}
+const LAB = { open: '입장 가능', hold: '입장 멈춤' };
+const label = (s) => s.status === 'some' ? s.n + '명 입장' : LAB[s.status] || s.status;
+const COL = { open: 'var(--open)', some: 'var(--some)', hold: 'var(--hold)' };
+const hm = (t) => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(t));
+function ago(t) {
+  const s = Math.max(0, Math.round((Date.now() + skew - new Date(t).getTime()) / 1000));
+  return s < 10 ? '방금' : s < 60 ? s + '초 전' : s < 3600 ? Math.floor(s / 60) + '분 전' : Math.floor(s / 3600) + '시간 전';
+}
+
+function apply(s, fromServer) {
+  if (!s || !s.status) return;
+  if (st && s.seq < st.seq) return;   // 늦게 온 옛 상태는 버림
+  const changed = st && s.seq !== st.seq;
+  if (fromServer && s.now) skew = new Date(s.now).getTime() - Date.now();
+  st = Object.assign({}, st || {}, s);
+  const b = $('board'); b.className = 'board ' + st.status;
+  $('word').textContent = label(st);
+  const nt = $('note'); nt.hidden = !st.note; nt.textContent = st.note || '';
+  document.title = label(st) + ' · 입장 현황';
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(b).backgroundColor;
+  document.querySelectorAll('[data-s],[data-n]').forEach((x) => x.classList.remove('cur'));
+  const cur = st.status === 'some' ? document.querySelector('[data-n="' + st.n + '"]') : document.querySelector('[data-s="' + st.status + '"]');
+  cur?.classList.add('cur');
+  if (st.log) $('log').innerHTML = st.log.map((l) => `<li><i style="background:${COL[l.status]}"></i><span>${hm(l.at)}</span>${label(l)}${l.note ? `<small>${esc(l.note)}</small>` : ''}</li>`).join('');
+  tick();
+  if (changed) alert_();
+}
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function tick() {
+  if (st?.at) $('when').textContent = hm(st.at) + ' 변경 · ' + ago(st.at);
+  $('lost').classList.toggle('on', !!lastOk && Date.now() - lastOk > 20000);
+}
+setInterval(tick, 1000);
+
+// 바뀌면: 화면 번쩍 + 진동 + (켜 두면) 알림음
+function alert_() {
+  const b = $('board'); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+  navigator.vibrate?.([220, 90, 220]);
+  if (sound && actx) {
+    const tones = st.status === 'hold' ? [440, 330] : st.status === 'open' ? [660, 880] : [660, 660];
+    tones.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+      const t = actx.currentTime + i * 0.22; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.start(t); o.stop(t + 0.21); });
+  }
+}
+function sndUI() { const b = $('snd'); b.classList.toggle('on', sound); b.setAttribute('aria-pressed', sound); b.textContent = sound ? '🔔 알림음 켜짐' : '🔕 알림음 켜기'; }
+$('snd').addEventListener('click', () => {
+  sound = !sound; LS.set('gate_snd', sound ? '1' : '0');
+  if (sound) { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); alert_(); }
+  sndUI(); wake();
+});
+sndUI();
+// 알림음을 켜 둔 기기는 첫 터치 때 소리 장치를 깨움(브라우저 규칙)
+addEventListener('pointerdown', () => { if (sound && !actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } wake(); }, { once: true });
+// 화면 꺼짐 막기(되는 기기만)
+let wl = null; async function wake() { try { if (!wl && navigator.wakeLock) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch {} }
+
+// 읽기: 실시간 방송 + 3초마다 다시 읽기(방송을 놓쳐도 맞춤)
+async function pull() { try { apply(await rpc('gate_get'), true); lastOk = Date.now(); } catch {} }
+pull(); setInterval(() => { if (!document.hidden) pull(); }, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { pull(); wl = null; wake(); } });
+const sb = createClient(SB, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const ch = sb.channel('m100-gate', { config: { broadcast: { self: false } } });
+ch.on('broadcast', { event: 'gate' }, ({ payload }) => { apply(payload, false); lastOk = Date.now(); }).subscribe();
+
+// 바꾸기(안쪽 직원) — 초대권 관리 비밀번호, 이 기기에 기억
+function lockUI() { $('ctl').hidden = !pw; $('lock').hidden = !!pw; }
+lockUI();
+$('unlock').addEventListener('click', () => { $('pwErr').textContent = ''; $('pwIn').value = ''; $('dPw').showModal(); $('pwIn').focus(); });
+$('pwNo').addEventListener('click', () => $('dPw').close());
+async function tryPw() {
+  const v = $('pwIn').value; if (!v) return;
+  try { await rpc('ticket_daily', { p_pw: v }); pw = v; LS.set('gate_pw', v); $('dPw').close(); lockUI(); }
+  catch (e) { $('pwErr').textContent = e.message; }
+}
+$('pwOk').addEventListener('click', tryPw);
+$('pwIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryPw(); });
+
+let busy = false;
+async function send(status, n) {
+  if (busy) return; busy = true; $('err').textContent = '';
+  document.querySelectorAll('.ctl button').forEach((x) => (x.disabled = true));
+  try {
+    const s = await rpc('gate_set', { p_pw: pw, p_status: status, p_n: n || null, p_note: $('noteIn').value });
+    apply(s, true); lastOk = Date.now(); $('noteIn').value = '';
+    ch.send({ type: 'broadcast', event: 'gate', payload: s }).catch(() => {});
+  } catch (e) {
+    $('err').textContent = e.message + ' — 다시 눌러 주세요';
+    if (/비밀번호/.test(e.message)) { pw = ''; LS.set('gate_pw', null); lockUI(); }
+  } finally { busy = false; document.querySelectorAll('.ctl button').forEach((x) => (x.disabled = false)); }
+}
+document.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => send(b.dataset.s)));
+document.querySelectorAll('[data-n]').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.n !== '?') return send('some', +b.dataset.n);
+  $('numIn').value = ''; $('dNum').showModal(); $('numIn').focus();
+}));
+$('numNo').addEventListener('click', () => $('dNum').close());
+const numGo = () => { const v = parseInt($('numIn').value, 10); if (v > 0) { $('dNum').close(); send('some', v); } };
+$('numOk').addEventListener('click', numGo);
+$('numIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') numGo(); });
+// 전할 말만 바꿔 보내기(상태는 그대로)
+const noteGo = () => { if (st) send(st.status, st.n); };
+$('noteBtn').addEventListener('click', noteGo);
+$('noteIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') noteGo(); });
+</script>
+</body>
+</html>
