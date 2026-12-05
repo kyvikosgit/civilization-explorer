@@ -145,6 +145,7 @@ const IDLE = 'img/nadar_idle_renoir_v2.jpg';   /* 11/30 담당자: 너무 초록
 const HOLD = 10000;                          // 11/03 미팅: 관람객 사진은 약 10초 걸어 두고 평소로 — 그동안 QR 로 받는다(받는 건 최근 12장까지 그 뒤에도 됨)
 const KEEP = new Map();                      // 최근 사진 — QR 로 찾아오면 여기서 보낸다(서버에 저장하지 않음)
 const roomName = new URLSearchParams(location.search).get('room') || 'c4';
+function qrText(last) { document.querySelector('#qr b').innerHTML = last ? '방금 찍은 사진은<br>QR을 찍어 받으세요' : '앱으로 QR을 찍어<br>사진을 받으세요'; }
 function drawQR(id) {
   const url = new URL(`photo.html?room=${encodeURIComponent(roomName)}&id=${id}`, document.baseURI).href;
   const q = qrcode(0, 'M'); q.addData(url); q.make();
@@ -217,8 +218,8 @@ const H = {
       setTimeout(() => {   // 타원 액자가 마저 닫히고 → 잉크 화면이 걷히며 사진이 떠오름
         showSrc(src); ink.stop(); progHide(); $('icap').classList.remove('on'); plate.classList.remove('on'); plateReset();
         KEEP.set(p.id, src); if (KEEP.size > 12) KEEP.delete(KEEP.keys().next().value);
-        drawQR(p.id); document.getElementById('qr').classList.add('on'); document.body.classList.add('withqr');
-        clearTimeout(back); back = setTimeout(() => { showSrc(IDLE); document.getElementById('qr').classList.remove('on'); document.body.classList.remove('withqr'); }, HOLD);
+        drawQR(p.id); qrText(false); document.getElementById('qr').classList.add('on'); document.body.classList.add('withqr');
+        clearTimeout(back); back = setTimeout(() => { showSrc(IDLE); qrText(true); document.body.classList.remove('withqr'); }, HOLD);   /* 12/5 사용자: 사진이 걷혀도 직전 사진 QR 은 평소 화면 오른쪽 아래에 남김(다음 사진이 오면 바뀜) */
       }, 0);
       via.send('ack', { id: p.id });
     };
