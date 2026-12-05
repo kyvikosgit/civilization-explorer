@@ -139,7 +139,7 @@ export function openSegScan(o) {
     let out; try { out = await s.run({ images: inT }); } catch { return; }
     const o0 = out.output0.data, o1 = out.output1.data, N = out.output0.dims[2];
     try { out.output0.dispose?.(); out.output1.dispose?.(); } catch {}
-    let best = -1, bs = 0.6;
+    let best = -1, bs = 0.4;   /* 12/5 사용자: 안드로이드 일부 폰(색감)에서 잘 안 잡힘 — 정확도보다 완료 우선, 0.6 → 0.4 */
     for (let j = 0; j < N; j++) { const sc = o0[4 * N + j]; if (sc > bs) { bs = sc; best = j; } }
     lastDt = performance.now() - t0;
     if (best < 0) { prevHit = false; return; }
