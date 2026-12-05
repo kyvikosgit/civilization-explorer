@@ -430,8 +430,8 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
 .dtab td.dd.we{color:#B0452F}
 .dtab td.zero{color:var(--faint)}
 .dtab td.dbar{width:42%;min-width:160px}
-.db{display:block;height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
-.db i{display:block;height:100%;border-radius:7px;background:var(--ink)}
+.dbr{display:block;height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.dbr i{display:block;height:100%;border-radius:7px;background:var(--ink)}
 .dtab td.tot{font-size:16px;font-weight:700}
 .dtab tr.sum td{cursor:default;font-weight:700;border-top:1px solid var(--ink);background:none!important;box-shadow:none!important}
 .dday{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px}
@@ -1094,7 +1094,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     days.slice().reverse().forEach(function (d) {
       var x = o(d), n = tot(x), w = dWk(d);
       h += '<tr data-day="' + d + '"' + (d === stSel ? ' class="sel"' : '') + '><td class="dd' + (w === 0 || w === 6 ? ' we' : '') + '">' + dLab(d) + ' (' + WK[w] + ')' + (d === today ? '<small>오늘</small>' : '') + '</td>'
-        + '<td class="dbar"><span class="db"><i style="width:' + (n / max * 100) + '%"></i></span></td>'
+        + '<td class="dbar"><span class="dbr"><i style="width:' + (n / max * 100) + '%"></i></span></td>'
         + '<td class="r tot' + (n ? '' : ' zero') + '">' + cnt(n) + '</td><td class="r opt' + (x.p ? '' : ' zero') + '">' + cnt(x.p) + '</td><td class="r opt' + (x.du ? '' : ' zero') + '">' + cnt(x.du) + '</td>'
         + '<td class="r opt' + (x.un ? '' : ' zero') + '">' + cnt(x.un) + '</td><td class="r">' + cnt(cum[d]) + '</td></tr>';
     });
