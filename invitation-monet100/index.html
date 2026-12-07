@@ -159,14 +159,9 @@ img{display:block;max-width:none}
 #pcLayer .x{position:absolute;right:8px;top:6px;font:400 15px/1 var(--serif);background:none;border:0;padding:10px 12px;cursor:pointer;color:var(--ink)}
 #pcLayer .t{position:absolute;left:16px;top:14px;font:400 15px/1 var(--serif);color:var(--ink)}
 #pcWrap{width:100%;height:100%}
-/* ── 12/7 전시장 층별 안내(앱 '공간 안내'와 같은 그림 · 구역 이름) */
-.flr .fl+.fl{margin-top:calc(64 * 100cqw / 720)}
-.flr .fl h3{margin:0;font:400 calc(25 * 100cqw / 720)/1.3 var(--serif);color:var(--ink);letter-spacing:.02em}
-.flr .fl h3 b{font-weight:400;color:var(--gold);margin-right:.5em}
-.flr .fl img{display:block;width:100%;height:auto;margin:calc(22 * 100cqw / 720) 0 calc(18 * 100cqw / 720);border-radius:6px}
-.flr .fl ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto auto;justify-content:center;gap:6px 26px;text-align:left;font-size:calc(19 * 100cqw / 720);line-height:1.6;color:var(--ink);word-break:keep-all}
-.flr .fl li{white-space:nowrap}
-.flr .fl li i{font-style:normal;display:inline-grid;place-items:center;width:1.45em;height:1.45em;margin-right:.35em;border-radius:50%;background:#5B7A5C;color:#fff;font-size:.78em;vertical-align:.08em}
+/* ── 12/7 전시장 층별 안내 — 앱 관람 지도(3D)의 초대장 사본(map/)을 그대로: 4F · 3F 고르기, 끌어서 돌리기, 구역 누르면 그 자리로 */
+.flr{padding-bottom:9%}
+.flr .map3d{display:block;width:100%;height:min(600px,74vh);min-height:460px;border:0;background:#F2EFE7}
 /* ── 약도 (주차 안내와 같은 틀) */
 .loc .map{display:block;margin:0 auto;border:1px solid #E4E1D9}
 .loc .map img{display:block;width:100%;height:auto}
@@ -241,11 +236,8 @@ img{display:block;max-width:none}
     </div>
   </section>
   <section class="park flr" aria-label="전시장 안내">
-    <div class="in">
-      <h2>FLOOR GUIDE</h2>
-      <div class="fl"><h3><b>4F</b>이해의 층 · 변화의 시대</h3><img src="/invitation-monet100/img/floor_4f.webp" width="1074" height="900" loading="lazy" alt="4층 약도: 1 살롱, 2 변화의 복도, 3 인상파 전시회, 4 메인 미디어관 순서로 관람"><ol><li><i>1</i>살롱</li><li><i>2</i>변화의 복도</li><li><i>3</i>인상파 전시회</li><li><i>4</i>메인 미디어관</li></ol></div>
-      <div class="fl"><h3><b>3F</b>체험의 층 · 모네의 세계</h3><img src="/invitation-monet100/img/floor_3f.webp" width="1074" height="900" loading="lazy" alt="3층 약도: 1 모네 전시관, 2 지베르니, 3 건초더미 체험 공간, 4 감각의 계보 순서로 관람"><ol><li><i>1</i>모네 전시관</li><li><i>2</i>지베르니</li><li><i>3</i>건초더미 체험 공간</li><li><i>4</i>감각의 계보</li></ol></div>
-    </div>
+    <div class="in"><h2>FLOOR GUIDE</h2></div>
+    <iframe class="map3d" src="/invitation-monet100/map/map.html" title="전시장 3D 지도: 4층 이해의 층, 3층 체험의 층" loading="lazy"></iframe>
   </section>
   <section class="park loc" aria-label="오시는 길">
     <div class="in">
