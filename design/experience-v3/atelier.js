@@ -255,6 +255,7 @@ function startScan() {
     find: '화구 박스에 담긴 튜브물감을\n카메라로 비춰 보세요',   // 11/28 조준점 없음(다른 스캔과 같게)
     // 11/28 사용자: 오린 사진이 지저분하고 잘린 채로 떠올라 그대로 남던 것 — 오린 자리에서 떠오르며 깨끗한 수집품 그림(카드 속 물건과 같은 것)으로 바뀌어 카드로
     lift: true,
+    giveUp: 7000, giveUpLabel: '튜브물감 담기',   /* 12/7 사용자: 7초 지나도 못 찾으면 아래에 예비 단추 — 누르면 찾은 것과 똑같이 수집 */
     // 11/28 사용자: 다 찾아도 저절로 넘기지 않고 — 금빛 오라 + 아래 설명 카드 + [선택](살롱 · 전단지와 같음). 글은 원고(data.js successBody · after)
     pick: { img: V3 + 'img/cc_paint.jpg', kicker: '1841년 · 주석 튜브물감', title: TASK.item.name, sub: '화구 박스', desc: TASK.successBody.split('\n\n')[1].split('\n').slice(0, 2).join(' ') },
     onFound: async (cut, rect, teardown, pose) => {

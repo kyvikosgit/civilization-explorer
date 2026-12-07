@@ -6,7 +6,7 @@
 const V3 = new URL('./', import.meta.url).href;
 const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
 const ORT_LOCAL = new URL('../_vendor/ort/', import.meta.url).href;
-const S = 320, P = 80, NM = 32, DWELL = 1200;   // 11/27 2.2초 → 1.2초(사용자: 너무 김)
+const S = 320, P = 80, NM = 32, DWELL = 800;   // 11/27 2.2초 → 1.2초(사용자: 너무 김) · 12/7 → 0.8초
 const T = (s) => (window.M100_T ? window.M100_T(s) : s);
 
 const CSS = `
@@ -59,6 +59,7 @@ const CSS = `
 .v3-seg .pick{bottom:0}
 .v3-seg .pick button{width:100%;max-width:400px;box-sizing:border-box;min-height:56px;border:0;border-radius:12px;background:#F2EDE2;color:#141210;font:700 17px Freesentation,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .v3-seg.pickmode .msg{display:block}
+.v3-seg.giveup .msg{bottom:calc(env(safe-area-inset-bottom,0px) + 94px)}   /* 12/7 예비 단추가 뜨면 안내 줄을 단추 위로 */
 .v3-seg .card{z-index:6}.v3-seg .pick{z-index:6}
 /* 11/29 사용자: 설명 카드 없이 '찾았습니다' 한 줄 · 가운데 맞출 자리 틀(찾으면 사라짐) */
 .v3-seg .card.capf{left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 94px);max-width:none;display:block;text-align:center;padding:0;background:none;box-shadow:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
@@ -113,13 +114,14 @@ export function openSegScan(o) {
   const mc = mask.getContext('2d'), gc = glow.getContext('2d'), mImg = mc.createImageData(S, S), gImg = gc.createImageData(S, S);
   let W = 0, H = 0, dpr = Math.min(2, devicePixelRatio || 1), stream = null, stopped = false, analyzing = false, timer = 0, lastDt = 60, raf = 0;
   let inT = null, geo = null, hitT = 0, aimT = 0, prevHit = false, glowA = 0, caught = false, last = null, prog = 0, ready = false, readyA = 0;
+  let gaveUp = false, giveT = 0;   // 12/7 o.giveUp(ms): 카메라가 켜지고 그만큼 지나도 못 찾으면 아래에 예비 단추(o.giveUpLabel) — 누르면 인식된 것처럼 수집으로
   const lineCv = document.createElement('canvas'), lc = lineCv.getContext('2d');
   const size = () => { W = innerWidth; H = innerHeight; fx.width = W * dpr; fx.height = H * dpr; lineCv.width = W; lineCv.height = H; };
   size(); addEventListener('resize', size);
   const view = () => { const vw = v.videoWidth, vh = v.videoHeight, s = Math.max(W / vw, H / vh); return { sx: (vw - W / s) / 2, sy: (vh - H / s) / 2, sw: W / s, sh: H / s }; };
 
   const close = (silent) => {
-    if (stopped && !silent) return; stopped = true; clearTimeout(timer); cancelAnimationFrame(raf); removeEventListener('resize', size);
+    if (stopped && !silent) return; stopped = true; clearTimeout(timer); clearTimeout(giveT); cancelAnimationFrame(raf); removeEventListener('resize', size);
     try { stream?.getTracks().forEach((t) => t.stop()); } catch {}
     el.remove(); if (cur === api) cur = null;
     Promise.resolve(sess).then((s) => { try { s?.release(); } catch {} }); sess = null;   // 엔진을 내려 메모리 반납(다음엔 새로)
@@ -281,7 +283,7 @@ export function openSegScan(o) {
 
   function frame() {
     if (stopped) return; raf = requestAnimationFrame(frame);
-    const now = performance.now(), on = now - hitT < 500;
+    const now = performance.now(), on = now - hitT < Math.max(500, lastDt * 4);   /* 12/7 느린 폰(한 번 판정 0.2초↑)은 판정 간격이 0.5초를 넘어 늘 끊김 → 간격에 맞춰 허용 */
     glowA += ((on ? 1 : 0) - glowA) * 0.2;
     $('.ret').classList.toggle('on', on);
     if (!caught) {
@@ -292,7 +294,7 @@ export function openSegScan(o) {
       // 11/28 o.pick: 다 찾으면 저절로 넘기지 않고 — 물건 테두리에 금빛 오라 + 아래 설명 카드 · [선택](살롱 · 전단지와 같음). 물건이 화면에서 벗어나면 걷힘
       if (o.pick) {
         const want = on ? (ready || (p >= 1 && last && last.full)) : (ready && now - hitT < 900);
-        if (want !== ready) { ready = want; el.querySelector('.card')?.classList.toggle('on', ready); el.querySelector('.pick')?.classList.toggle('on', ready); el.querySelector('.msg').style.opacity = ready ? '0' : ''; el.querySelector('.sfocus')?.classList.toggle('off', ready); if (ready) navigator.vibrate?.([18, 50, 24]); }
+        if (want !== ready) { ready = want; el.querySelector('.card')?.classList.toggle('on', ready); syncPick(); el.querySelector('.msg').style.opacity = ready ? '0' : ''; el.querySelector('.sfocus')?.classList.toggle('off', ready); if (ready) navigator.vibrate?.([18, 50, 24]); }
       } else if (p >= 1 && last && last.full) catchIt();
     }
     fxx.setTransform(dpr, 0, 0, dpr, 0, 0); fxx.globalCompositeOperation = 'source-over'; fxx.globalAlpha = 1; fxx.clearRect(0, 0, W, H);
@@ -337,7 +339,37 @@ export function openSegScan(o) {
   }
 
   // 인식 — 화면을 멈추고 물건을 실루엣대로 오려 가운데로 띄운 뒤 onFound
-  el.querySelector('.pick button')?.addEventListener('click', () => { if (!caught && ready && last) { el.querySelector('.card')?.classList.remove('on'); el.querySelector('.pick')?.classList.remove('on'); catchIt(); } });
+  el.querySelector('.pick button')?.addEventListener('click', () => {
+    if (caught) return;
+    if (ready && last) { el.querySelector('.card')?.classList.remove('on'); el.querySelector('.pick')?.classList.remove('on'); catchIt(); }
+    else if (gaveUp) { el.querySelector('.card')?.classList.remove('on'); el.querySelector('.pick')?.classList.remove('on'); catchFree(); }
+  });
+  // 12/7 아래 단추: 찾았으면 [선택](원래대로), 못 찾았는데 예비 시간이 지났으면 [o.giveUpLabel] — 찾는 순간 [선택]으로 바뀜
+  function syncPick() {
+    const pk = el.querySelector('.pick'), b = pk?.querySelector('button'); if (!b) return;
+    const t = ready ? T('선택') : T(o.giveUpLabel || '선택'); if (b.textContent !== t) b.textContent = t;
+    pk.classList.toggle('on', ready || gaveUp);
+  }
+  function giveUpNow() {
+    if (stopped || caught || gaveUp) return;
+    gaveUp = true; el.classList.add('giveup'); syncPick();
+  }
+  // 12/7 못 찾았어도 예비 단추로 — 화면 가운데(맞출 자리 틀 .sfocus 자리)에서 그대로 수집으로(부른 쪽은 pose 없으면 이 자리에서 떠오름)
+  function catchFree() {
+    caught = true; clearTimeout(timer); clearTimeout(giveT); navigator.vibrate?.([18, 50, 24]);
+    try { v.pause(); } catch {}
+    el.classList.add('caught'); fxx.clearRect(0, 0, W, H); el.querySelector('.sfocus')?.classList.add('off');
+    const w = Math.min(W * 0.58, 260), cx = W / 2, cy = H * 0.46;
+    const rect = { l: cx - w / 2, t: cy - w / 2, r: cx + w / 2, b: cy + w / 2 };
+    const teardown = () => {
+      Promise.resolve(sess).then((s) => { try { s?.release(); } catch {} }); sess = null;
+      try { stream?.getTracks().forEach((t) => t.stop()); } catch {}
+      stopped = true; cancelAnimationFrame(raf); el.remove(); if (cur === api) cur = null;
+      document.removeEventListener('visibilitychange', onVis); removeEventListener('resize', size);
+    };
+    if (o.lift) { o.onFound?.('', rect, teardown, null); return; }
+    teardown(); o.onFound?.('');
+  }
   function catchIt() {
     caught = true; clearTimeout(timer); navigator.vibrate?.([18, 50, 24]);
     const g = last, r = g.r, sc = r.sw / g.lw;                  // 모델 칸 1 = 영상 sc 화소
@@ -405,6 +437,7 @@ export function openSegScan(o) {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 960 }, height: { ideal: 540 } }, audio: false });
       if (stopped) { stream.getTracks().forEach((t) => t.stop()); return; }
       v.srcObject = stream; await v.play();
+      if (o.pick && o.giveUp > 0 && !stopped) giveT = setTimeout(giveUpNow, o.giveUp);   // 12/7 카메라가 켜진 때부터(엔진이 늦거나 못 떠도 단추는 뜸)
     } catch (e) {
       wait.classList.add('fail'); wait.textContent = T('카메라를 켜지 못했습니다. 카메라 사용을 허용해 주세요.'); return;
     }
