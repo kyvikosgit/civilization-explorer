@@ -36,7 +36,7 @@ th,td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left;verti
 th{white-space:nowrap;font-size:12px;font-weight:600;color:var(--sub);letter-spacing:.04em;border-bottom-color:var(--ink)}
 td.no{width:44px;color:var(--sub)}
 td.nm{font-weight:600;white-space:nowrap}
-td.ph{white-space:nowrap}td.cp{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.ph{white-space:nowrap}td.vs{white-space:nowrap;font-weight:600}td.cp{white-space:nowrap;font-variant-numeric:tabular-nums}
 td.at{color:var(--sub);font-size:13px;white-space:nowrap}
 td.x{width:1%;text-align:right}
 .att i{font-style:normal;display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#E4EFE3;color:#3D6B3A;white-space:nowrap}
@@ -77,7 +77,7 @@ td.x{width:1%;text-align:right}
       <button type="button" id="print">인쇄</button>
     </div>
     <table>
-      <thead><tr><th>번호</th><th>성함</th><th>동반</th><th>전화번호</th><th>회신 시각</th><th class="x"></th></tr></thead>
+      <thead><tr><th>번호</th><th>성함</th><th>관람 일시</th><th>동반</th><th>전화번호</th><th>회신 시각</th><th class="x"></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <p class="empty" id="empty" hidden>아직 회신이 없습니다.</p>
@@ -97,6 +97,8 @@ td.x{width:1%;text-align:right}
   var fmtFull = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function phone(v) { var d = String(v || '').replace(/\D/g, ''); if (d.length < 8) return d; return d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4); }
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];   // 12/7 관람 날짜 · 시간(1시간 단위)
+  function visit(r) { if (!r.visit_date) return ''; var p = r.visit_date.split('-'), w = WD[new Date(+p[0], +p[1] - 1, +p[2]).getDay()]; return +p[1] + '. ' + +p[2] + ' (' + w + ')' + (r.visit_hour != null ? ' ' + r.visit_hour + ':00–' + (r.visit_hour + 1) + ':00' : ''); }
   function rows() { return all; }
   function render() {
     var rs = rows(), y = rs.filter(function (r) { return r.attend; }).length;
@@ -106,7 +108,7 @@ td.x{width:1%;text-align:right}
     $('ntext').innerHTML = '오시는 분 <b>' + (y + cp) + '</b>명 · 참석 회신 ' + y + ' · 동반 ' + cp;
     $('empty').hidden = rs.length > 0;
     $('rows').innerHTML = rs.map(function (r, i) {
-      return '<tr><td class="no">' + (i + 1) + '</td><td class="nm">' + esc(r.name || '—') + '</td><td class="cp">' + (r.attend && r.companions ? r.companions + '명' : '—') + '</td><td class="ph">' + esc(phone(r.phone)) + '</td><td class="at">' + fmt.format(new Date(r.created_at)) + '</td><td class="x"><button class="del" type="button" data-id="' + r.id + '" data-nm="' + esc(r.name || '불참석 회신') + '">삭제</button></td></tr>';
+      return '<tr><td class="no">' + (i + 1) + '</td><td class="nm">' + esc(r.name || '—') + '</td><td class="vs">' + (visit(r) || '—') + '</td><td class="cp">' + (r.attend && r.companions ? r.companions + '명' : '—') + '</td><td class="ph">' + esc(phone(r.phone)) + '</td><td class="at">' + fmt.format(new Date(r.created_at)) + '</td><td class="x"><button class="del" type="button" data-id="' + r.id + '" data-nm="' + esc(r.name || '불참석 회신') + '">삭제</button></td></tr>';
     }).join('');
     $('pdate').textContent = '출력 ' + fmtFull.format(new Date()) + ' · 오시는 분 ' + (y + cp) + '명(참석 회신 ' + y + ' · 동반 ' + cp + ')';
   }
@@ -118,7 +120,7 @@ td.x{width:1%;text-align:right}
   });
   $('csv').addEventListener('click', function () {
     var q = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var lines = [['번호', '성함', '참석', '동반', '전화번호', '회신 시각']].concat(rows().map(function (r, i) { return [i + 1, r.name || '', r.attend ? '참석' : '불참석', r.attend ? (r.companions || 0) : 0, phone(r.phone), fmtFull.format(new Date(r.created_at))]; }))
+    var lines = [['번호', '성함', '참석', '관람 날짜', '관람 시간', '동반', '전화번호', '회신 시각']].concat(rows().map(function (r, i) { return [i + 1, r.name || '', r.attend ? '참석' : '불참석', r.visit_date || '', r.visit_hour != null ? r.visit_hour + ':00–' + (r.visit_hour + 1) + ':00' : '', r.attend ? (r.companions || 0) : 0, phone(r.phone), fmtFull.format(new Date(r.created_at))]; }))
       .map(function (a) { return a.map(q).join(','); }).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines], { type: 'text/csv;charset=utf-8' }));
     a.download = 'MONET100_초대회신.csv'; document.body.appendChild(a); a.click(); a.remove();

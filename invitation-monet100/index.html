@@ -126,6 +126,33 @@ img{display:block;max-width:none}
 .rsvp{background:#F6F2E8;border-top-color:#ECE6D8}
 .rsvp input,.rsvp .att button{background:#fff}
 .rsvp input[readonly]{background:#F0ECE2}
+/* 12/7 관람 날짜(달력) · 시간(1시간 단위 고르기) — 다른 칸과 같은 알약 모양 */
+.rsvp .pickw{position:relative;display:flex}
+.rsvp .dsel,.rsvp select{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;min-height:47px;margin:0;font:400 16px/1.2 var(--serif);color:var(--ink);background:#fff;border:1px solid #D9D6CE;border-radius:999px;padding:13px 44px 13px 18px;text-align:left;letter-spacing:.02em;cursor:pointer}
+.rsvp .pickw::after{content:'';position:absolute;right:20px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:1.5px solid var(--sub);border-bottom:1.5px solid var(--sub);transform:rotate(45deg);pointer-events:none}
+.rsvp select:invalid,.rsvp select.none,.rsvp .dsel.none{color:#A5A39C}
+.rsvp select option{color:var(--ink)}
+.rsvp .dsel:focus-visible,.rsvp select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* 12/7 관람 날짜 달력(아래에서 올라오는 판) — 지난 날 · 기간 밖 · 휴관일은 흐리게, 누를 수 없음 */
+#calLayer{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+#calLayer.on{display:flex}
+#calLayer .box{width:100%;max-width:480px;background:#fff;border-radius:14px 14px 0 0;padding:18px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));font-family:var(--serif);color:var(--ink)}
+#calLayer .hd{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+#calLayer .hd b{font-weight:400;font-size:18px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#calLayer .hd button{width:44px;height:44px;border:0;background:none;font:400 22px/1 var(--serif);color:var(--ink);cursor:pointer;border-radius:999px}
+#calLayer .hd button[disabled]{color:#D2CFC7;cursor:default}
+#calLayer .wk,#calLayer .gr{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+#calLayer .wk span{font-size:12.5px;color:var(--sub);padding:6px 0}
+#calLayer .wk span:first-child{color:#9A4A2E}
+#calLayer .gr button,#calLayer .gr span{height:46px;margin:2px;border:0;border-radius:999px;background:none;font:400 16px/1 var(--serif);color:var(--ink);font-variant-numeric:tabular-nums;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#calLayer .gr button.sun{color:#9A4A2E}
+#calLayer .gr button[disabled]{color:#CFCCC4;cursor:default}
+#calLayer .gr button.off{text-decoration:line-through}
+#calLayer .gr button.off small{font-size:10px;text-decoration:none;color:#B9A9A1;letter-spacing:0}
+#calLayer .gr button.on{background:var(--ink);color:#fff}
+#calLayer .gr button:not([disabled]):focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#calLayer .nt{margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--sub);text-align:center}
+#calLayer .x{display:block;width:100%;margin-top:14px;font:400 16px/1 var(--serif);color:var(--ink);background:none;border:1px solid #D9D6CE;border-radius:999px;padding:14px 0;cursor:pointer}
 #pcLayer{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
 #pcLayer.on{display:flex}
 #pcLayer .box{position:relative;width:100%;max-width:480px;height:min(560px,86vh);background:#fff;border-radius:14px 14px 0 0;overflow:hidden;padding-top:44px}
@@ -193,6 +220,8 @@ img{display:block;max-width:none}
       <p>참석 여부를 알려 주시기 바랍니다.</p>
       <form id="rForm" novalidate>
         <div class="att" role="group" aria-label="참석 여부"><button type="button" data-a="1" aria-pressed="false">참석</button><button type="button" data-a="0" aria-pressed="false">불참석</button></div>
+        <div class="f" id="rYes4" hidden><label for="rDate">관람 날짜</label><div class="pickw"><button type="button" id="rDate" class="dsel none" aria-haspopup="dialog">날짜 선택</button></div></div>
+        <div class="f" id="rYes5" hidden><label for="rHour">관람 시간</label><div class="pickw"><select id="rHour" class="none"><option value="">시간 선택</option><option value="10">10:00 – 11:00</option><option value="11">11:00 – 12:00</option><option value="12">12:00 – 13:00</option><option value="13">13:00 – 14:00</option><option value="14">14:00 – 15:00</option><option value="15">15:00 – 16:00</option><option value="16">16:00 – 17:00</option><option value="17">17:00 – 18:00</option><option value="18">18:00 – 19:00</option></select></div><small>운영 시간 10:00–19:00 · 휴관일 2027. 1. 1 · 2. 7 · 2. 8</small></div>
         <div class="f" id="rYes3" hidden><span class="lab" id="rCompL">동반인</span><div class="att cp" role="radiogroup" aria-labelledby="rCompL"><button type="button" role="radio" data-c="0" aria-checked="true">없음</button><button type="button" role="radio" data-c="1" aria-checked="false">1명</button><button type="button" role="radio" data-c="2" aria-checked="false">2명</button></div><small>본인 외 최대 2명까지 함께 오실 수 있습니다.</small></div>
         <div class="f" id="rYes" hidden><label for="rName">성함</label><input id="rName" type="text" autocomplete="name" maxlength="40" placeholder="성함"></div>
         <div class="f" id="rYes2" hidden><label for="rPhone">전화번호</label><input id="rPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000"></div>
@@ -212,6 +241,13 @@ img{display:block;max-width:none}
     </div>
   </section>
 </main>
+<div id="calLayer" role="dialog" aria-modal="true" aria-label="관람 날짜 선택"><div class="box">
+  <div class="hd"><button type="button" class="pv" aria-label="이전 달">‹</button><b></b><button type="button" class="nx" aria-label="다음 달">›</button></div>
+  <div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+  <div class="gr"></div>
+  <p class="nt">휴관일(신세계백화점 휴점일)은 선택할 수 없습니다.</p>
+  <button type="button" class="x">닫기</button>
+</div></div>
 
 <script>
 (function () {
@@ -268,7 +304,7 @@ img{display:block;max-width:none}
     b.addEventListener('click', function () {
       att = b.dataset.a === '1'; msg.textContent = '';
       rs.querySelectorAll('.att:not(.tm):not(.cp) button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-      $('rYes3').hidden = $('rYes').hidden = $('rYes2').hidden = send.hidden = !att;   // 11/23 불참석 = 보낼 것 없이 감사 인사만
+      $('rYes4').hidden = $('rYes5').hidden = $('rYes3').hidden = $('rYes').hidden = $('rYes2').hidden = send.hidden = !att;   // 11/23 불참석 = 보낼 것 없이 감사 인사만 · 12/7 관람 날짜 · 시간
       $('rNo').hidden = att;
     });
   });
@@ -278,6 +314,42 @@ img{display:block;max-width:none}
       rs.querySelectorAll('.att.cp button').forEach(function (x) { x.setAttribute('aria-checked', x === b); });
     });
   });
+  // 12/7 관람 날짜(달력: 오늘 ~ 2027. 2. 28) · 시간(1시간 단위)
+  var DMIN = '2026-12-05', DMAX = '2027-02-28', WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var CLOSED = ['2027-01-01', '2027-02-07', '2027-02-08'];   // 휴관 = 신세계백화점 휴점일(앱 관람 정보 · 클라이언트 원고 12/2)
+  var dIn = $('rDate'), hIn = $('rHour'), VD = '';
+  var ymd = function (y, m, d) { return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2); };
+  (function () { var n = new Date(), t = ymd(n.getFullYear(), n.getMonth() + 1, n.getDate()); if (t > DMIN) DMIN = t; })();
+  function dateOk(v) { return !!v && v >= DMIN && v <= DMAX && CLOSED.indexOf(v) < 0; }
+  var cal = $('calLayer'), gr = cal.querySelector('.gr'), cy = 0, cm = 0;
+  function calDraw() {
+    var first = new Date(cy, cm - 1, 1).getDay(), days = new Date(cy, cm, 0).getDate(), h = '';
+    cal.querySelector('.hd b').textContent = cy + '. ' + cm;
+    for (var i = 0; i < first; i++) h += '<span></span>';
+    for (var d = 1; d <= days; d++) {
+      var v = ymd(cy, cm, d), off = CLOSED.indexOf(v) >= 0, ok = dateOk(v), wd = (first + d - 1) % 7;
+      h += '<button type="button" data-v="' + v + '"' + (ok ? '' : ' disabled') + ' class="' + (wd === 0 ? 'sun ' : '') + (off ? 'off ' : '') + (v === VD ? 'on' : '') + '" aria-label="' + cm + '월 ' + d + '일' + (off ? ' 휴관' : '') + '">' + d + (off ? '<small>휴관</small>' : '') + '</button>';
+    }
+    gr.innerHTML = h;
+    var mn = DMIN.slice(0, 7), mx = DMAX.slice(0, 7), cur = ymd(cy, cm, 1).slice(0, 7);
+    cal.querySelector('.pv').disabled = cur <= mn; cal.querySelector('.nx').disabled = cur >= mx;
+  }
+  function calMove(k) { cm += k; if (cm < 1) { cm = 12; cy--; } if (cm > 12) { cm = 1; cy++; } calDraw(); }
+  dIn.addEventListener('click', function () { var b = (VD || DMIN).split('-'); cy = +b[0]; cm = +b[1]; calDraw(); cal.classList.add('on'); var f = gr.querySelector('button.on') || gr.querySelector('button:not([disabled])'); if (f) f.focus(); });
+  cal.querySelector('.pv').addEventListener('click', function () { calMove(-1); });
+  cal.querySelector('.nx').addEventListener('click', function () { calMove(1); });
+  function calClose() { cal.classList.remove('on'); dIn.focus(); }
+  cal.querySelector('.x').addEventListener('click', calClose);
+  cal.addEventListener('click', function (e) { if (e.target === cal) calClose(); });
+  cal.addEventListener('keydown', function (e) { if (e.key === 'Escape') calClose(); });
+  gr.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled || !dateOk(b.dataset.v)) return;
+    VD = b.dataset.v; var p = VD.split('-');
+    dIn.textContent = +p[1] + '월 ' + +p[2] + '일 (' + WD[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] + ')'; dIn.classList.remove('none');
+    msg.textContent = ''; calClose();
+  });
+  hIn.addEventListener('change', function () { hIn.classList.toggle('none', !hIn.value); });
+  function fmtVisit(d, h) { var p = d.split('-'), w = WD[new Date(+p[0], +p[1] - 1, +p[2]).getDay()]; return +p[1] + '월 ' + +p[2] + '일 (' + w + ') ' + h + ':00–' + (+h + 1) + ':00'; }
   var ph = $('rPhone');
   function fmtPhone(v) { var d = String(v).replace(/\D/g, '').slice(0, 11); if (d.length < 4) return d; if (d.length < 8) return d.slice(0, 3) + '-' + d.slice(3); return d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4); }
   ph.addEventListener('input', function () { ph.value = fmtPhone(ph.value); });
@@ -286,17 +358,20 @@ img{display:block;max-width:none}
     e.preventDefault(); msg.textContent = '';
     if (!att) return;
     var name = $('rName').value.trim(), phone = ph.value.replace(/\D/g, '');
+    var vd = VD, vh = hIn.value;
     if (att) {
+      if (!dateOk(vd)) { msg.textContent = !vd ? '관람 날짜를 선택해 주십시오.' : '선택할 수 없는 날짜입니다. 다시 선택해 주십시오.'; dIn.focus(); return; }
+      if (!vh) { msg.textContent = '관람 시간을 선택해 주십시오.'; hIn.focus(); return; }
       if (!name) { msg.textContent = '성함을 입력해 주십시오.'; $('rName').focus(); return; }
       if (phone.length < 9) { msg.textContent = '전화번호를 다시 확인해 주십시오.'; ph.focus(); return; }
     }
     send.disabled = true;
     try {
       var r = await fetch(SB + '/rest/v1/rpc/invite_guest_add', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_attend: att, p_name: att ? name : '', p_phone: att ? phone : '', p_companions: att ? COMP : 0 }) });
+        body: JSON.stringify({ p_attend: att, p_name: att ? name : '', p_phone: att ? phone : '', p_companions: att ? COMP : 0, p_visit_date: att ? vd : null, p_visit_hour: att ? +vh : null }) });
       if (!r.ok) throw 0;
       rs.querySelector('.done .dt').innerHTML = att ? '감사합니다.<br>전시장에서 뵙겠습니다.' : '회신해 주셔서 감사합니다.';
-      rs.querySelector('.done span:not(.dt)').textContent = att ? name + (COMP ? ' 외 ' + COMP + '명' : '') + ' · ' + fmtPhone(phone) : '';
+      rs.querySelector('.done span:not(.dt)').innerHTML = att ? fmtVisit(vd, vh) + '<br>' + (name + (COMP ? ' 외 ' + COMP + '명' : '') + ' · ' + fmtPhone(phone)).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }) : '';
       rs.classList.add('ok');
     } catch (err) { msg.textContent = '보내지 못했습니다. 잠시 후 다시 시도해 주십시오.'; }
     send.disabled = false;
