@@ -120,7 +120,7 @@ td.x{width:1%;text-align:right}
   });
   $('csv').addEventListener('click', function () {
     var q = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var lines = [['번호', '성함', '참석', '관람 날짜', '관람 시간', '동반', '전화번호', '회신 시각']].concat(rows().map(function (r, i) { return [i + 1, r.name || '', r.attend ? '참석' : '불참석', r.visit_date || '', r.visit_hour != null ? r.visit_hour + ':00–' + (r.visit_hour + 1) + ':00' : '', r.attend ? (r.companions || 0) : 0, phone(r.phone), fmtFull.format(new Date(r.created_at))]; }))
+    var lines = [['번호', '성함', '참석', '관람 날짜', '관람입장 희망시간', '동반', '전화번호', '회신 시각']].concat(rows().map(function (r, i) { return [i + 1, r.name || '', r.attend ? '참석' : '불참석', r.visit_date || '', r.visit_hour != null ? r.visit_hour + ':00–' + (r.visit_hour + 1) + ':00' : '', r.attend ? (r.companions || 0) : 0, phone(r.phone), fmtFull.format(new Date(r.created_at))]; }))
       .map(function (a) { return a.map(q).join(','); }).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines], { type: 'text/csv;charset=utf-8' }));
     a.download = 'MONET100_초대회신.csv'; document.body.appendChild(a); a.click(); a.remove();

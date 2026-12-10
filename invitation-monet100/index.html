@@ -224,7 +224,7 @@ img{display:block;max-width:none}
       <form id="rForm" novalidate>
         <div class="att" role="group" aria-label="참석 여부"><button type="button" data-a="1" aria-pressed="false">참석</button><button type="button" data-a="0" aria-pressed="false">불참석</button></div>
         <div class="f" id="rYes4" hidden><label for="rDate">관람 날짜</label><div class="pickw"><button type="button" id="rDate" class="dsel none" aria-haspopup="dialog">날짜 선택</button></div></div>
-        <div class="f" id="rYes5" hidden><label for="rHour">관람 시간</label><div class="pickw"><select id="rHour" class="none"><option value="">시간 선택</option><option value="11">11:00 – 12:00</option><option value="12">12:00 – 13:00</option><option value="13">13:00 – 14:00</option><option value="14">14:00 – 15:00</option><option value="15">15:00 – 16:00</option><option value="16">16:00 – 17:00</option><option value="17">17:00 – 18:00</option><option value="18">18:00 – 19:00</option></select></div><small>입장 마감 19:00 · 휴관일 2027. 1. 1 · 2. 7 · 2. 8</small></div>
+        <div class="f" id="rYes5" hidden><label for="rHour">관람입장 희망시간</label><div class="pickw"><select id="rHour" class="none"><option value="">시간 선택</option><option value="11">11:00 – 12:00</option><option value="12">12:00 – 13:00</option><option value="13">13:00 – 14:00</option><option value="14">14:00 – 15:00</option><option value="15">15:00 – 16:00</option><option value="16">16:00 – 17:00</option><option value="17">17:00 – 18:00</option><option value="18">18:00 – 19:00</option></select></div><small>입장 마감 19:00 · 휴관일 2027. 1. 1 · 2. 7 · 2. 8</small></div>
         <div class="f" id="rYes3" hidden><span class="lab" id="rCompL">동반인</span><div class="att cp" role="radiogroup" aria-labelledby="rCompL"><button type="button" role="radio" data-c="0" aria-checked="true">없음</button><button type="button" role="radio" data-c="1" aria-checked="false">1명</button><button type="button" role="radio" data-c="2" aria-checked="false">2명</button></div><small>본인 외 최대 2명까지 함께 오실 수 있습니다.</small></div>
         <div class="f" id="rYes" hidden><label for="rName">성함</label><input id="rName" type="text" autocomplete="name" maxlength="40" placeholder="성함"></div>
         <div class="f" id="rYes2" hidden><label for="rPhone">전화번호</label><input id="rPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000"></div>
@@ -368,7 +368,7 @@ img{display:block;max-width:none}
     var vd = VD, vh = hIn.value;
     if (att) {
       if (!dateOk(vd)) { msg.textContent = !vd ? '관람 날짜를 선택해 주십시오.' : '선택할 수 없는 날짜입니다. 다시 선택해 주십시오.'; dIn.focus(); return; }
-      if (!vh) { msg.textContent = '관람 시간을 선택해 주십시오.'; hIn.focus(); return; }
+      if (!vh) { msg.textContent = '관람입장 희망시간을 선택해 주십시오.'; hIn.focus(); return; }
       if (!name) { msg.textContent = '성함을 입력해 주십시오.'; $('rName').focus(); return; }
       if (phone.length < 9) { msg.textContent = '전화번호를 다시 확인해 주십시오.'; ph.focus(); return; }
     }
