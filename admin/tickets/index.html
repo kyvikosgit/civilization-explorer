@@ -755,11 +755,11 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
       tb += '<tr class="seg-row' + (sel ? ' sel' : '') + '" data-row="' + G.segs[0].key + '" style="' + cvars(G.who) + '">'
         + '<td class="who"><i></i>' + esc(G.name) + '</td>'
         + '<td class="per">' + esc(G.b.period) + '</td>'
-        + '<td class="rg">' + lines(function (g) { return rng(g.s, g.e) + (G.segs.length > 1 ? '<span class="lq">' + cnt(g.q) + '</span>' : ''); }) + '</td>'
+        + '<td class="rg">' + lines(function (g) { return rng(g.s, g.e) + '<span class="lq">' + cnt(g.q) + '</span>'; }) + '</td>'
         + '<td class="r qn">' + cnt(G.q) + '</td>'
         + '<td class="r use">' + cnt(G.u) + '<small>' + pctS(G.u, G.q) + '</small></td><td class="act0"><button type="button" class="rowbtn" data-grid="' + G.key + '">번호 보기</button></td></tr>';
     });
-    if (segs.length) tb += '<tr class="sum"><td colspan="2">합계</td><td class="rg">' + rng(segs[0].s, segs[segs.length - 1].e) + '</td><td class="r">' + cnt(tot) + '</td><td class="r use">' + cnt(used) + '<small>' + pctS(used, tot) + '</small></td><td class="act0"></td></tr>';
+    if (segs.length) tb += '<tr class="sum"><td colspan="2">합계</td><td class="rg"><div class="ln">' + rng(segs[0].s, segs[segs.length - 1].e) + '<span class="lq">' + cnt(tot) + '</span></div></td><td class="r">' + cnt(tot) + '</td><td class="r use">' + cnt(used) + '<small>' + pctS(used, tot) + '</small></td><td class="act0"></td></tr>';
     $('tb').innerHTML = tb;
     $('pdate').textContent = '출력 ' + dtfmt.format(new Date()) + ' · 총 ' + cnt(tot) + '장 · 사용 ' + cnt(used) + '장';
   }
