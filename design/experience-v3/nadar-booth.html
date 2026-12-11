@@ -147,7 +147,7 @@ keepAwake();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); if (!video.srcObject?.active) startCam(); } });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let lastModel = '';
-const AI_LIMIT = 28000;   // 서버가 25초 안에 AI 사진 저장 · 액자 전달까지 끝냄 — 넘으면 기기 사진   // 버튼 → 액자 사진까지 30초 안(3초 노출 + AI 26초 + 보내기)
+const AI_LIMIT = 43000;   /* 12/11 AI 가 느려져(28초) 사용자 지시로 28→43초(서버 40초) */ /* 이전 28000 */   // 서버가 25초 안에 AI 사진 저장 · 액자 전달까지 끝냄 — 넘으면 기기 사진   // 버튼 → 액자 사진까지 30초 안(3초 노출 + AI 26초 + 보내기)
 const AI = 'https://bttjtkhfyzapcsqocick.supabase.co/functions/v1/nadar-photo';
 if (!KEY) status('AI 키 없음 · 주소에 ?k= 필요(지금은 기기 안 처리)', true);
 function KEY_OK() { return !!KEY; }
