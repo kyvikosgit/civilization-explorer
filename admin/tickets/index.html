@@ -306,7 +306,7 @@ h1{font-size:26px}
 .sec.pair{background:none;box-shadow:none;padding:0}
 .pair .ck{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}   /* 11/20: 최근 처리는 확인 카드 아래로 */
 .pair .main,.pair .side{background:var(--card);border-radius:var(--r);padding:22px 24px 24px;box-shadow:0 1px 2px rgba(0,0,0,.04);min-width:0}
-.pair .main>.h{margin-bottom:16px}.pair .main>.h h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em}
+.pair .main>.h{margin-bottom:16px}.pair .main>.h .nosn{margin:8px 0 0;color:var(--bad);font-size:14px;font-weight:600;line-height:1.55;max-width:46em;word-break:keep-all}.pair .main>.h h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em}
 .big input,.duwrap{border-radius:14px;border-width:1.5px}
 .big button{border-radius:14px}
 .flash{border-left:0;border-radius:14px;padding:18px 20px}
@@ -543,7 +543,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
       <section class="sec pair" id="secCheck" aria-label="종이 초대권 확인">
         <div class="body ck">
         <div class="main">
-          <div class="h"><h2>종이 초대권 확인</h2></div>
+          <div class="h"><h2>종이 초대권 확인</h2><p class="nosn">업체 배포분 중 일련번호가 비어 있거나 번호 칸에 '일련번호'라고만 인쇄된 초대권이 함께 나갔습니다. 이런 초대권을 가져오시면 정상 초대권으로 보고, 번호 입력 없이 따로 체크해 장수만 세어 두신 뒤 입장을 도와 주세요.</p></div>
           <form class="big" id="chkF" autocomplete="off">
             <input id="chkIn" inputmode="numeric" enterkeyhint="go" maxlength="6" placeholder="000000" aria-label="초대권 번호 6자리">
             <button type="submit">확인</button>
