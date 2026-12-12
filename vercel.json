@@ -77,6 +77,22 @@
       }
     },
     {
+      "src": "/monet100-web/audio/v1202/(.+\\.mp3)",
+      "status": 302,
+      "headers": {
+        "Location": "https://bttjtkhfyzapcsqocick.supabase.co/storage/v1/object/public/media/monet100-web/audio/v1202/$1",
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "src": "/design/experience-v3/xr8/([^/]+\\.mp4)",
+      "status": 302,
+      "headers": {
+        "Location": "https://bttjtkhfyzapcsqocick.supabase.co/storage/v1/object/public/media/design/experience-v3/xr8/$1",
+        "Cache-Control": "no-store"
+      }
+    },
+    {
       "src": "/",
       "has": [
         {
