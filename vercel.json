@@ -107,14 +107,6 @@
       "dest": "/admin/tickets/index.html"
     },
     {
-      "src": "/admin/survey/?",
-      "dest": "/admin/survey/index.html"
-    },
-    {
-      "src": "/survey/?",
-      "dest": "/survey/index.html"
-    },
-    {
       "src": "/invita(t?)ion/admin/?",
       "dest": "/invitation/admin/index.html"
     },
