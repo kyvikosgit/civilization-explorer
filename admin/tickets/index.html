@@ -201,7 +201,14 @@ dialog .db{padding:22px 24px}
 .tabs button{height:72px;border:0;border-radius:8px;background:transparent;color:var(--sub);font-size:22px;font-weight:700;letter-spacing:-.01em}
 .tabs button:hover{color:var(--ink);background:#fff}
 .tabs button[aria-selected="true"]{background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-#app.on-du .p-only,#app.on-st .p-only,#app:not(.on-du) .d-only,#app:not(.on-st) .s-only{display:none!important}
+#app.on-du .p-only,#app.on-st .p-only,#app.on-is .p-only,#app:not(.on-du) .d-only,#app:not(.on-st) .s-only,#app:not(.on-is) .i-only{display:none!important}
+#app.on-st .tabs,#app.on-st .n-st{display:none!important}
+#tabIs>.sec:first-child{border-top:0;padding-top:4px}
+.st td.ic{font-family:var(--mono);font-size:14px;font-weight:600;white-space:nowrap}
+.st td.it{white-space:nowrap;color:var(--ink2);font-size:13px}
+.st td.ik{color:var(--sub);font-size:13px;white-space:nowrap}
+.tabs button{min-width:0;white-space:normal;word-break:keep-all;line-height:1.2;padding:0 6px;overflow:hidden}
+@media (max-width:560px){.tabs button{font-size:15px;height:60px}#isIn{font-size:34px;letter-spacing:.04em}}
 #tabDu>.sec:first-child,#secCheck{border-top:0;padding-top:4px}
 /* 모바일 초대권 입력 */
 .duwrap{flex:1;display:flex;align-items:center;height:112px;border:1.5px solid var(--ink);border-radius:8px;background:#fff;padding-left:24px;min-width:0;cursor:text}
@@ -472,7 +479,9 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
       <div class="tools">
         <button type="button" id="btnReg" class="p-only">번호 등록</button>
         <button type="button" class="ghost d-only" id="duCsv">사용 내역 엑셀</button>
+        <button type="button" class="ghost s-only" id="btnBack">← 관리 화면으로</button>
         <button type="button" class="ghost s-only" id="stCsv">일일 통계 엑셀</button>
+        <button type="button" class="ghost n-st" id="btnSt">일일 통계</button>
         <details class="menu p-only" id="expMenu"><summary class="sumtag">엑셀 내보내기 ▾</summary>
           <div class="pop"><button type="button" id="csv1">현황표 (구간별)</button><button type="button" id="csv2">번호별 사용 내역</button></div></details>
         <button type="button" class="ghost p-only" id="print">인쇄</button>
@@ -483,7 +492,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     <nav class="tabs" role="tablist" aria-label="초대권 종류">
       <button type="button" role="tab" data-tab="paper" aria-selected="true">종이 초대권</button>
       <button type="button" role="tab" data-tab="du" aria-selected="false">모바일 초대권</button>
-      <button type="button" role="tab" data-tab="st" aria-selected="false">일일 통계</button>
+      <button type="button" role="tab" data-tab="is" aria-selected="false">현장 발권 · 티켓 교환</button>
     </nav>
 
     <main id="tabDu" class="d-only">
@@ -521,6 +530,39 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
         <div class="h"><h2>현황표</h2></div>
         <div class="body tablebox">
           <table class="st"><thead><tr><th>구분</th><th>사용 기간</th><th>번호</th><th class="r">수량</th><th class="r">사용</th><th class="act0"></th></tr></thead><tbody id="duTb"></tbody></table>
+        </div>
+      </section>
+    </main>
+
+    <main id="tabIs" class="i-only">
+      <section class="sec pair" aria-label="현장 발권 · 티켓 교환">
+        <div class="body ck">
+          <div class="main">
+            <div class="h"><h2>현장 발권 · 티켓 교환</h2><p>NOL 예매 · 현장 구매 고객에게 내주는 일반티켓 번호를 입력합니다. M 번호(M000001~M015000)는 숫자만 넣어도 되고, M 없이 나간 018451~022950도 받습니다.</p></div>
+            <form class="big" id="isF" autocomplete="off">
+              <input id="isIn" inputmode="numeric" enterkeyhint="go" maxlength="7" placeholder="M000000" aria-label="발권한 티켓 번호">
+              <button type="submit">발권 기록</button>
+            </form>
+            <div class="flash" id="isFlash" role="status" aria-live="assertive"></div>
+            <details class="bulk" id="isBulk">
+              <summary>이전에 나간 티켓 한꺼번에 처리</summary>
+              <p class="h">이 화면을 쓰기 전에 이미 나간 티켓을 범위로 적습니다. 번호는 줄바꿈 · 띄어쓰기 · 쉼표로 나누고, 연속된 번호는 M000001-M004800처럼 적습니다. 미리 보기로 확인한 뒤 처리하며, 이미 기록된 번호는 건너뜁니다.</p>
+              <textarea id="isBulkIn" placeholder="M000001-M004800&#10;018451-022950"></textarea>
+              <div class="row"><button type="button" class="ghost" id="isBulkPrev">미리 보기</button><button type="button" id="isBulkGo" disabled>발권 처리</button></div>
+              <div class="prev" id="isBulkRes"></div>
+            </details>
+          </div>
+          <div class="side recent">
+            <h3>최근 발권 <small id="isRecentN"></small></h3>
+            <ol id="isRecent"></ol>
+          </div>
+        </div>
+      </section>
+      <section class="sec" aria-label="발권 목록">
+        <div class="h"><h2>발권 목록</h2><p>현장에서 나간 일반티켓 번호입니다. 초대권은 들어가지 않습니다.</p></div>
+        <div class="body"><div class="kpis" id="isKpis"></div>
+          <div class="tablebox"><table class="st"><thead><tr><th>일시</th><th>번호</th><th>구분</th><th class="act0"></th></tr></thead><tbody id="isTb"></tbody></table></div>
+          <div class="row" style="margin-top:16px"><button type="button" class="ghost" id="isMore" hidden>더 보기</button></div>
         </div>
       </section>
     </main>
@@ -1131,15 +1173,108 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
 
   // ── 탭: 종이 초대권 / 모바일 초대권
   var tab = 'paper';
-  try { var t0 = localStorage.getItem('tk_tab'); if (t0 === 'du' || t0 === 'st') tab = t0; } catch (e) {}
+  var lastTab = 'paper';
+  try { var t0 = localStorage.getItem('tk_tab'); if (t0 === 'du' || t0 === 'st' || t0 === 'is') tab = t0; } catch (e) {}
   function setTab(t) {
-    tab = t; $('app').classList.toggle('on-du', t === 'du'); $('app').classList.toggle('on-st', t === 'st');
+    tab = t; if (t !== 'st') lastTab = t; $('app').classList.toggle('on-du', t === 'du'); $('app').classList.toggle('on-st', t === 'st'); $('app').classList.toggle('on-is', t === 'is');
     document.querySelectorAll('.tabs [data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'); });
     try { localStorage.setItem('tk_tab', t); } catch (e) {}
     if (t === 'st') { camStop(); stLoad().catch(function (x) { alert(x.message); }); return; }
+    if (t === 'is') { camStop(); isLoad().catch(function (x) { isFlashSet('bad', '<div class="st">불러오지 못했습니다</div><p>' + esc(x.message) + '</p>'); }); $('isIn').focus(); return; }
     if (t === 'du') { duLoad().catch(function () {}); $('duIn').focus(); } else { camStop(); $('chkIn').focus(); }
   }
   document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+  $('btnSt').addEventListener('click', function () { setTab('st'); });
+  $('btnBack').addEventListener('click', function () { setTab(lastTab); });
+
+  // ── 현장 발권 · 티켓 교환(12/21): NOL 예매 · 현장 구매 고객에게 내준 일반티켓 번호 기록 — 초대권과 따로(서버 ticket_issue_*)
+  //   숫자만 넣으면 15000 이하는 M 번호, 018451~022950 은 M 없이 나간 번호. 판정은 서버도 같은 규칙으로 한 번 더
+  var IS = { rows: [], total: 0, m: 0, n: 0, bulk: 0, today: 0 }, isBusy = false;
+  function isCode(tok) {
+    var s = String(tok || '').toUpperCase().replace(/[^0-9M]/g, ''), m = /^M\d{1,6}$/.test(s), d = s.replace(/^M/, '');
+    if (!/^\d{1,6}$/.test(d)) return null; var n = parseInt(d, 10);
+    if (n >= 1 && n <= 15000) return 'M' + String(n).padStart(6, '0');
+    if (!m && n >= 18451 && n <= 22950) return String(n).padStart(6, '0');
+    return null;
+  }
+  var isDf = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+  function isDt(t) { var p = {}; isDf.formatToParts(new Date(t)).forEach(function (x) { p[x.type] = x.value; }); return p.month + '.' + p.day + ' ' + p.hour + ':' + p.minute; }
+  function isFlashSet(cls, html) { var f = $('isFlash'); f.className = 'flash on ' + cls; f.innerHTML = html; }
+  function isKind(r) { return r.bulk ? '이전분 일괄' : (r.series === 'N' ? 'M 없는 번호' : '현장 발권'); }
+  function isRender(append) {
+    $('isKpis').innerHTML = '<div class="kpi"><b>' + cnt(IS.total) + '</b><span>발권 전체 · M ' + cnt(IS.m) + ' · M 없는 번호 ' + cnt(IS.n) + '</span></div>'
+      + '<div class="kpi"><b>' + cnt(IS.today) + '</b><span>오늘 현장 발권</span></div>'
+      + (IS.bulk ? '<div class="kpi"><b>' + cnt(IS.bulk) + '</b><span>이전분 일괄 처리</span></div>' : '');
+    var row = function (r) { return '<tr><td class="it">' + isDt(r.issued_at) + '</td><td class="ic">' + esc(r.code) + '</td><td class="ik">' + isKind(r) + '</td><td class="act0"><button type="button" class="rowbtn" data-isun="' + esc(r.code) + '">취소</button></td></tr>'; };
+    $('isTb').innerHTML = IS.rows.length ? IS.rows.map(row).join('') : '<tr><td colspan="4" style="color:var(--sub)">아직 기록된 발권이 없습니다.</td></tr>';
+    $('isMore').hidden = !(IS.rows.length && IS.rows.length < IS.total && IS.more);
+    var rec = IS.rows.filter(function (r) { return !r.bulk; }).slice(0, 10);
+    $('isRecentN').textContent = rec.length ? '최근 ' + rec.length + '건' : '';
+    $('isRecent').innerHTML = rec.length ? rec.map(function (r) { return '<li><span class="tm">' + tfmt.format(new Date(r.issued_at)) + '</span><span class="num"><b>' + esc(r.code) + '</b></span><span class="hd">' + (r.series === 'N' ? 'M 없는 번호' : '현장 발권') + '</span><button type="button" class="link" data-isun="' + esc(r.code) + '">취소</button></li>'; }).join('')
+      : '<li class="empty" style="display:block">아직 현장 발권 기록이 없습니다.</li>';
+  }
+  function isLoad() { return rpc('ticket_issue_list', { p_limit: 100 }).then(function (j) { IS = j; IS.more = j.rows.length >= 100; isRender(); }); }
+  $('isMore').addEventListener('click', function () {
+    var last = IS.rows[IS.rows.length - 1]; if (!last) return;
+    rpc('ticket_issue_list', { p_limit: 200, p_before: last.issued_at }).then(function (j) { IS.rows = IS.rows.concat(j.rows); IS.more = j.rows.length >= 200; isRender(); }).catch(function (x) { alert(x.message); });
+  });
+  function isSubmit(raw) {
+    if (isBusy) return; var code = isCode(raw);
+    if (!code) { isFlashSet('mute', '<div class="st">현장 발권 번호가 아닙니다</div><p>M000001~M015000 또는 018451~022950만 받습니다. 초대권은 종이 초대권 탭에서 확인해 주세요.</p>'); $('isIn').select(); return; }
+    isBusy = true;
+    rpc('ticket_issue_one', { p_code: code }).then(function (j) {
+      var no = '<span class="no">' + esc(j.code || code) + '</span>';
+      if (j.status === 'ok') isFlashSet('ok', '<div class="st">' + no + '발권 기록됨</div><div class="acts"><button type="button" class="ghost" data-isun="' + esc(j.code) + '">기록 취소</button></div>');
+      else if (j.status === 'already') isFlashSet('bad', '<div class="st">' + no + '이미 발권된 번호</div><dl><dt>발권 일시</dt><dd>' + dtfmt.format(new Date(j.issued_at)) + (j.bulk ? ' · 이전분 일괄 처리' : '') + '</dd></dl><div class="acts"><button type="button" class="ghost" data-isun="' + esc(j.code) + '">기록 취소</button></div>');
+      else isFlashSet('mute', '<div class="st">현장 발권 번호가 아닙니다</div>');
+      if (navigator.vibrate) navigator.vibrate(j.status === 'ok' ? 60 : [80, 60, 80]);
+      $('isIn').value = ''; $('isIn').focus();
+      if (j.status === 'ok') return isLoad();
+    }).catch(function (x) { isFlashSet('bad', '<div class="st">처리하지 못했습니다</div><p>' + esc(x.message) + '</p>'); }).finally(function () { isBusy = false; });
+  }
+  $('isF').addEventListener('submit', function (e) { e.preventDefault(); if (!$('isIn').value.trim()) { $('isIn').focus(); return; } isSubmit($('isIn').value); });
+  $('isIn').addEventListener('input', function () { var v = this.value.toUpperCase().replace(/[^0-9M]/g, ''); if (this.value !== v) this.value = v; if (v.replace(/^M/, '').length === 6 && /^M?\d{6}$/.test(v)) isSubmit(v); });
+  function isUndo(code) {
+    if (!confirm(code + ' 발권 기록을 취소할까요?')) return;
+    rpc('ticket_issue_undo', { p_code: code }).then(function () { isFlashSet('mute', '<div class="st"><span class="no">' + esc(code) + '</span>발권 기록 취소됨</div>'); return isLoad(); }).catch(function (x) { alert(x.message); });
+  }
+  document.addEventListener('click', function (e) { var t = e.target.closest('[data-isun]'); if (t) isUndo(t.dataset.isun); });
+  var isBulkList = [];
+  function isParse(t) {
+    var out = [], bad = [];
+    String(t).toUpperCase().replace(/\s*[-~–]\s*/g, '-').split(/[\s,;]+/).forEach(function (tok) {
+      if (!tok) return; var m = tok.match(/^(M?)(\d{1,6})-(M?)(\d{1,6})$/);
+      if (m) { var mm = !!(m[1] || m[3]), a = +m[2], b = +m[4]; if (a > b) { var x = a; a = b; b = x; } if (b - a > 20000) { bad.push(tok); return; }
+        for (var i = a; i <= b; i++) { var c = isCode((mm ? 'M' : '') + i); if (c) out.push(c); else { bad.push(tok); return; } } return; }
+      var c = isCode(tok); if (c) out.push(c); else bad.push(tok);
+    });
+    return { list: Array.from(new Set(out)), bad: bad };
+  }
+  function isComp(arr) {
+    var key = function (c) { return (c[0] === 'M' ? 0 : 1e7) + parseInt(c.replace(/^M/, ''), 10); }, a = arr.slice().sort(function (x, y) { return key(x) - key(y); }), r = [], i = 0;
+    while (i < a.length) { var j = i; while (j + 1 < a.length && key(a[j + 1]) === key(a[j]) + 1) j++; r.push(i === j ? a[i] : a[i] + '–' + a[j]); i = j + 1; }
+    return r.join(', ');
+  }
+  $('isBulkPrev').addEventListener('click', function () {
+    var p = isParse($('isBulkIn').value); isBulkList = p.list;
+    var box = $('isBulkRes'); box.classList.add('on');
+    box.innerHTML = '<div class="cnt"><span class="a">' + cnt(p.list.length) + '장 발권 처리 예정</span>' + (p.bad.length ? '<span class="b">' + cnt(p.bad.length) + '개 항목은 발권 번호가 아님</span>' : '') + '</div>'
+      + (p.list.length ? '<div>처리 예정 (이미 기록된 번호는 건너뜀)</div><div class="ls">' + esc(isComp(p.list)) + '</div>' : '') + (p.bad.length ? '<div>발권 번호가 아님</div><div class="ls">' + esc(p.bad.join(', ')) + '</div>' : '');
+    $('isBulkGo').disabled = !p.list.length; $('isBulkGo').textContent = p.list.length ? cnt(p.list.length) + '장 발권 처리' : '발권 처리';
+  });
+  $('isBulkIn').addEventListener('input', function () { $('isBulkGo').disabled = true; $('isBulkGo').textContent = '발권 처리'; });
+  $('isBulkGo').addEventListener('click', function () {
+    if (!isBulkList.length) return; var btn = this, list = isBulkList.slice(), tot = { ok: 0, already: 0, invalid: 0 }; btn.disabled = true;
+    var step = function (i) {
+      if (i >= list.length) return Promise.resolve();
+      btn.textContent = cnt(i) + ' / ' + cnt(list.length) + ' 처리 중';
+      return rpc('ticket_issue_many', { p_codes: list.slice(i, i + 5000), p_note: '이전분' }).then(function (r) { tot.ok += r.ok; tot.already += r.already; tot.invalid += r.invalid; return step(i + 5000); });
+    };
+    step(0).then(function () {
+      $('isBulkRes').innerHTML = '<div class="cnt"><span class="a">' + cnt(tot.ok) + '장 발권 처리됨</span>' + (tot.already ? '<span class="b">' + cnt(tot.already) + '장 이미 기록됨</span>' : '') + (tot.invalid ? '<span class="c">' + cnt(tot.invalid) + '장 발권 번호 아님</span>' : '') + '</div>';
+      isBulkList = []; btn.textContent = '발권 처리'; $('isBulkIn').value = ''; return isLoad();
+    }).catch(function (x) { alert(x.message); btn.disabled = false; btn.textContent = '발권 처리'; isLoad(); });
+  });
 
   // ── 모바일 초대권(두나무 DU 코드): 판정은 서버 du_check (형식 · 발급 범위 · 검증 숫자 · 사용 여부)
   var DU = { issued: 0, uses: [] }, DUWHO = '두나무(업비트)', DUC = ['#E4ECF5', '#2F5F8F'], gridMode = 'paper';
