@@ -538,7 +538,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
           <div class="main">
             <div class="h"><h2>현장 발권 · 티켓 교환</h2></div>
             <form class="big" id="isF" autocomplete="off">
-              <input id="isIn" inputmode="numeric" enterkeyhint="go" maxlength="7" placeholder="M000000" aria-label="일반티켓 번호">
+              <input id="isIn" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="10" placeholder="M000000" aria-label="일반티켓 번호">
               <button type="submit">확인</button>
             </form>
             <div class="opts">
@@ -548,7 +548,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
             <div class="flash" id="isFlash" role="status" aria-live="assertive"></div>
             <details class="bulk" id="isBulk">
               <summary>여러 장 한꺼번에 처리</summary>
-              <p class="h">번호는 줄바꿈·띄어쓰기·쉼표로 나누고, 연속된 번호는 M000001-M004800처럼 범위로 적습니다. M 번호는 숫자만 적어도 됩니다. 미리 보기로 확인한 뒤 처리합니다.</p>
+              <p class="h">번호는 줄바꿈·띄어쓰기·쉼표로 나누고, 연속된 번호는 M000001-M004800처럼 범위로 적습니다. M 번호는 M을 붙여 적습니다. 미리 보기로 확인한 뒤 처리합니다.</p>
               <textarea id="isBulkIn" placeholder="M000001-M004800&#10;018451-022950"></textarea>
               <div class="row"><button type="button" class="ghost" id="isBulkPrev">미리 보기</button><button type="button" id="isBulkGo" disabled>발권 처리</button></div>
               <div class="prev" id="isBulkRes"></div>
@@ -854,7 +854,11 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     show(j); var i = $('chkIn'); i.value = ''; i.focus();
   }
   $('chkF').addEventListener('submit', function (e) {
-    e.preventDefault(); var n = num($('chkIn').value);
+    e.preventDefault(); var raw = $('chkIn').value, rs = raw.toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (/^DU/.test(rs)) { flash('bad', '<div class="st">모바일 초대권 코드입니다</div><p>모바일 초대권 탭에서 처리해 주세요.</p>'); $('chkIn').select(); return; }
+    if (/[A-Z]/.test(rs)) { flash('bad', '<div class="st">일반티켓 번호입니다</div><p>M 번호는 현장 발권 · 티켓 교환 탭에서 처리해 주세요.</p>'); $('chkIn').select(); return; }
+    var n = num(raw);
+    if (n >= 18451 && n <= 22950) { flash('bad', '<div class="st"><span class="no">' + n6(n) + '</span>일반티켓 번호입니다</div><p>M 없이 나간 일반티켓(018451~022950)입니다. 현장 발권 · 티켓 교환 탭에서 처리해 주세요.</p>'); $('chkIn').select(); return; }
     if (!n) { flash('mute', '<div class="st">번호를 입력해 주세요</div>'); return; }
     var p = $('auto').checked ? rpc('ticket_use', { p_serial: n }) : rpc('ticket_lookup', { p_serial: n });
     p.then(after).catch(function (err) { flash('bad', '<div class="st">처리하지 못했습니다</div><p>' + esc(err.message) + '</p>'); });
@@ -1203,17 +1207,24 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   //   숫자만 넣으면 15000 이하는 M 번호, 018451~022950 은 M 없이 나간 번호. 서버도 같은 규칙으로 한 번 더
   var ISEG = [
     { k: 'M', who: '일반티켓', lb: 'M 번호', a: 1, b: 15000, c: ['#E5F0E9', '#2E7350'] },
-    { k: 'N', who: '일반티켓', lb: 'M 누락분', a: 18451, b: 22950, c: ['#F5EED8', '#9A7A1C'] }
+    { k: 'N', who: '일반티켓', lb: '숫자 번호', a: 18451, b: 22950, c: ['#F5EED8', '#9A7A1C'] }
   ];
   var IS = { m: [], n: [], recent: [], today: 0 }, ISET = { M: new Set(), N: new Set() }, isBusy = false, isGridK = null;
   var isC = function (k, n) { return (k === 'M' ? 'M' : '') + String(n).padStart(6, '0'); };
   var isSegOf = function (k) { return ISEG.filter(function (g) { return g.k === k; })[0]; };
+  // M 번호는 M 을 붙여야 함(숫자만이면 종이 초대권 번호와 겹침: 초대권 000001~018450)
   function isParseCode(tok) {
-    var s = String(tok || '').toUpperCase().replace(/[^0-9M]/g, ''), m = /^M\d{1,6}$/.test(s), d = s.replace(/^M/, '');
+    var s = String(tok || '').toUpperCase().replace(/[^0-9A-Z]/g, ''), m = /^M\d{1,6}$/.test(s), d = s.replace(/^M/, '');
     if (!/^\d{1,6}$/.test(d)) return null; var n = parseInt(d, 10);
-    if (n >= 1 && n <= 15000) return { k: 'M', n: n, code: isC('M', n) };
-    if (!m && n >= 18451 && n <= 22950) return { k: 'N', n: n, code: isC('N', n) };
+    if (m) return n >= 1 && n <= 15000 ? { k: 'M', n: n, code: isC('M', n) } : null;
+    if (n >= 18451 && n <= 22950) return { k: 'N', n: n, code: isC('N', n) };
     return null;
+  }
+  function isOther(raw) {   // 다른 탭 번호면 어느 탭인지
+    var s = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (/^DU/.test(s) || /^\d{8}$/.test(s)) return '모바일 초대권';
+    if (/^\d{1,6}$/.test(s) && +s >= 1 && +s <= 18450) return '종이 초대권';
+    return '';
   }
   function isLoad() { return rpc('ticket_issue_state').then(function (j) { IS = j; ISET = { M: new Set(j.m), N: new Set(j.n) }; isRender(); }); }
   function isRender() {
@@ -1263,7 +1274,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   }
   function isSubmit(raw, use) {
     if (isBusy) return Promise.resolve(); var p = isParseCode(raw);
-    if (!p) { isFlashSet('mute', '<div class="st">일반티켓 번호가 아닙니다</div><p>M000001~M015000 또는 018451~022950만 받습니다. 초대권은 종이 초대권 탭에서 확인해 주세요.</p>'); $('isIn').select(); return Promise.resolve(); }
+    if (!p) { var ot = isOther(raw); isFlashSet('bad', ot ? '<div class="st">' + ot + ' 번호입니다</div><p>' + ot + ' 탭에서 처리해 주세요. 이 탭은 일반티켓(M000001~M015000, M 없이 나간 018451~022950)만 받습니다.</p>' : '<div class="st">일반티켓 번호가 아닙니다</div><p>M000001~M015000 또는 018451~022950만 받습니다. M 번호는 M을 붙여 입력해 주세요.</p>'); $('isIn').select(); return Promise.resolve(); }
     if (!(use == null ? $('isAuto').checked : use)) { isShow({ status: ISET[p.k].has(p.n) ? 'already' : 'unused' }, p); $('isIn').value = ''; $('isIn').focus(); return Promise.resolve(); }
     isBusy = true;
     return rpc('ticket_issue_one', { p_code: p.code }).then(function (j) {
@@ -1273,7 +1284,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     }).catch(function (x) { isFlashSet('bad', '<div class="st">처리하지 못했습니다</div><p>' + esc(x.message) + '</p>'); }).finally(function () { isBusy = false; });
   }
   $('isF').addEventListener('submit', function (e) { e.preventDefault(); if (!$('isIn').value.trim()) { isFlashSet('mute', '<div class="st">번호를 입력해 주세요</div>'); return; } isSubmit($('isIn').value); });
-  $('isIn').addEventListener('input', function () { var v = this.value.toUpperCase().replace(/[^0-9M]/g, ''); if (this.value !== v) this.value = v; });
+  $('isIn').addEventListener('input', function () { var v = this.value.toUpperCase().replace(/[^0-9A-Z]/g, ''); if (this.value !== v) this.value = v; });
   $('isAuto').addEventListener('change', function () { try { localStorage.setItem('is_auto', this.checked ? '1' : '0'); } catch (e) {} $('isAutoHint').textContent = this.checked ? '확인과 동시에 발권 처리합니다' : '조회만 합니다. 결과에서 발권 처리를 누르세요'; $('isIn').focus(); });
   try { if (localStorage.getItem('is_auto') === '0') { $('isAuto').checked = false; $('isAutoHint').textContent = '조회만 합니다. 결과에서 발권 처리를 누르세요'; } } catch (e) {}
   function isUndo(code) {
@@ -1385,6 +1396,9 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   var duBusy = false;
   function duSubmit(raw, use) {
     var d = duNorm(raw); if (duBusy) return Promise.resolve();
+    var rs = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (/^M/.test(rs)) { duFlash('bad', '<div class="st">일반티켓 번호입니다</div><p>M 번호는 현장 발권 · 티켓 교환 탭에서 처리해 주세요.</p>'); return Promise.resolve(); }
+    if (/^\d{6}$/.test(rs)) { var n6v = +rs; duFlash('bad', n6v >= 18451 && n6v <= 22950 ? '<div class="st">일반티켓 번호입니다</div><p>현장 발권 · 티켓 교환 탭에서 처리해 주세요.</p>' : '<div class="st">종이 초대권 번호입니다</div><p>종이 초대권 탭에서 처리해 주세요.</p>'); $('duIn').value = ''; return Promise.resolve(); }
     if (d.length !== 8) { duFlash('mute', '<div class="st">DU 뒤 숫자 8자리를 입력해 주세요</div>'); return Promise.resolve(); }
     duBusy = true;
     return rpc('du_check', { p_code: 'DU' + d, p_use: use == null ? $('duAuto').checked : use }).then(function (j) {
@@ -1394,7 +1408,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     }).catch(function (x) { duFlash('bad', '<div class="st">처리하지 못했습니다</div><p>' + esc(x.message) + '</p>'); }).finally(function () { duBusy = false; });
   }
   $('duF').addEventListener('submit', function (e) { e.preventDefault(); if (!duNorm($('duIn').value)) { $('duIn').focus(); return; } duSubmit($('duIn').value); });
-  $('duIn').addEventListener('input', function () { var d = duNorm(this.value); if (this.value !== d) this.value = d; if (d.length === 8) duSubmit(d); });
+  $('duIn').addEventListener('input', function () { if (/^\s*M/i.test(this.value)) { duSubmit(this.value); return; } var d = duNorm(this.value); if (this.value !== d) this.value = d; if (d.length === 8) duSubmit(d); });
   $('duAuto').addEventListener('change', function () { try { localStorage.setItem('du_auto', this.checked ? '1' : '0'); } catch (e) {} $('duAutoHint').textContent = this.checked ? '확인과 동시에 사용 처리합니다' : '조회만 합니다. 결과에서 사용 처리를 누르세요'; });
   try { if (localStorage.getItem('du_auto') === '0') { $('duAuto').checked = false; $('duAutoHint').textContent = '조회만 합니다. 결과에서 사용 처리를 누르세요'; } } catch (e) {}
   function duUnuse(seq) {
