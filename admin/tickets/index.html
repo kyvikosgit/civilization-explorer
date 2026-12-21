@@ -873,13 +873,18 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   // ── 여러 번호 한 번에
   var bulkList = [];
   function parseBulk(t) {
-    var out = [], bad = [];
-    String(t).replace(/\s*[-~–]\s*/g, '-').split(/[\s,;]+/).forEach(function (tok) {
-      if (!tok) return; var m = tok.match(/^(\d{1,6})-(\d{1,6})$/);
+    var out = [], bad = [], gen = [], du = [];
+    String(t).toUpperCase().replace(/(^|[\s,;])(M|DU)\s+(?=\d)/g, '$1$2').replace(/\s*[-~–]\s*/g, '-').split(/[\s,;]+/).forEach(function (tok) {
+      if (!tok) return;
+      if (/^DU/.test(tok) || /^\d{8}$/.test(tok)) { du.push(tok); return; }
+      if (/^M\d/.test(tok)) { gen.push(tok); return; }
+      var m = tok.match(/^(\d{1,6})-(\d{1,6})$/);
       if (m) { var a = +m[1], b = +m[2]; if (a > b) { var x = a; a = b; b = x; } if (b - a > 20000) { bad.push(tok); return; } for (var i = a; i <= b; i++) out.push(i); }
       else if (/^\d{1,6}$/.test(tok)) out.push(+tok); else bad.push(tok);
     });
-    return { list: Array.from(new Set(out)).filter(function (n) { return n > 0; }).sort(function (a, b) { return a - b; }), bad: bad };
+    var all = Array.from(new Set(out)).filter(function (n) { return n > 0; }).sort(function (a, b) { return a - b; });
+    var genN = all.filter(function (n) { return n >= 18451 && n <= 22950; });
+    return { list: all.filter(function (n) { return n < 18451 || n > 22950; }), bad: bad, gen: gen, genN: genN, du: du };
   }
   function compress(arr) { var r = [], i = 0; while (i < arr.length) { var j = i; while (j + 1 < arr.length && arr[j + 1] === arr[j] + 1) j++; r.push(i === j ? n6(arr[i]) : n6(arr[i]) + '–' + n6(arr[j])); i = j + 1; } return r.join(', '); }
   function inBatch(n) { return S.batches.some(function (b) { return n >= b.s && n <= b.e; }); }
@@ -890,8 +895,8 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     p.list.forEach(function (n) { if (!inBatch(n)) no.push(n); else if (USET.has(n)) al.push(n); else if (offPeriod(n)) off.push(n); else go.push(n); });
     bulkList = go;
     var box = $('bulkRes'); box.classList.add('on');
-    box.innerHTML = '<div class="cnt"><span class="a">' + cnt(go.length) + '장 사용 처리 예정</span><span class="b">' + cnt(al.length) + '장 이미 사용</span><span class="c">' + cnt(no.length) + '장 등록 안 됨</span>' + (off.length ? '<span class="c">' + cnt(off.length) + '장 사용 기간 아님</span>' : '') + (p.bad.length ? '<span class="c">읽지 못한 ' + p.bad.length + '개</span>' : '') + '</div>'
-      + (go.length ? '<div>처리 예정</div><div class="ls">' + compress(go) + '</div>' : '') + (al.length ? '<div>이미 사용</div><div class="ls">' + compress(al) + '</div>' : '') + (no.length ? '<div>등록 안 됨</div><div class="ls">' + compress(no) + '</div>' : '') + (off.length ? '<div>사용 기간이 아니라 처리하지 않음</div><div class="ls">' + compress(off) + '</div>' : '') + (p.bad.length ? '<div>읽지 못함</div><div class="ls">' + esc(p.bad.join(' ')) + '</div>' : '');
+    box.innerHTML = '<div class="cnt"><span class="a">' + cnt(go.length) + '장 사용 처리 예정</span><span class="b">' + cnt(al.length) + '장 이미 사용</span><span class="c">' + cnt(no.length) + '장 등록 안 됨</span>' + (off.length ? '<span class="c">' + cnt(off.length) + '장 사용 기간 아님</span>' : '') + (p.gen.length + p.genN.length ? '<span class="c">일반티켓 번호 · 처리 안 함</span>' : '') + (p.du.length ? '<span class="c">모바일 초대권 · 처리 안 함</span>' : '') + (p.bad.length ? '<span class="c">읽지 못한 ' + p.bad.length + '개</span>' : '') + '</div>'
+      + (go.length ? '<div>처리 예정</div><div class="ls">' + compress(go) + '</div>' : '') + (al.length ? '<div>이미 사용</div><div class="ls">' + compress(al) + '</div>' : '') + (no.length ? '<div>등록 안 됨</div><div class="ls">' + compress(no) + '</div>' : '') + (off.length ? '<div>사용 기간이 아니라 처리하지 않음</div><div class="ls">' + compress(off) + '</div>' : '') + (p.gen.length + p.genN.length ? '<div>일반티켓 번호 · 현장 발권 · 티켓 교환 탭에서 처리해 주세요</div><div class="ls">' + esc([compress(p.genN)].concat(p.gen).filter(Boolean).join(', ')) + '</div>' : '') + (p.du.length ? '<div>모바일 초대권 · 모바일 초대권 탭에서 처리해 주세요</div><div class="ls">' + esc(p.du.join(', ')) + '</div>' : '') + (p.bad.length ? '<div>읽지 못함</div><div class="ls">' + esc(p.bad.join(' ')) + '</div>' : '');
     $('bulkGo').disabled = !go.length; $('bulkGo').textContent = go.length ? cnt(go.length) + '장 사용 처리' : '사용 처리';
   });
   $('bulkIn').addEventListener('input', function () { $('bulkGo').disabled = true; $('bulkGo').textContent = '사용 처리'; });
@@ -994,6 +999,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     var s = num($('rS').value), en = num($('rE').value), co = $('rCo').value.trim(), f = $('rFrom').value, to = $('rTo').value;
     if (!s || !en) { err.textContent = '초대권 번호를 입력해 주세요.'; $(s ? 'rE' : 'rS').focus(); return; }
     if (s > en) { err.textContent = '앞 번호가 뒤 번호보다 큽니다.'; return; }
+    if (s <= 22950 && en >= 18451) { err.textContent = '018451~022950은 M 없이 나간 일반티켓 번호입니다. 초대권 번호로 등록할 수 없습니다.'; return; }
     if (!co) { err.textContent = '받은 곳을 입력해 주세요.'; $('rCo').focus(); return; }
     if (!f || !to) { err.textContent = '사용 가능 기간을 입력해 주세요.'; return; }
     if (f > to) { err.textContent = '사용 시작일이 종료일보다 늦습니다.'; return; }
@@ -1109,7 +1115,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   $('lgMore').addEventListener('click', function () { lgLoad(true); });
   $('lgCsv').addEventListener('click', function () {
     var btn = this; btn.disabled = true;
-    lgQuery(null, 5000).then(function (j) {
+    lgQuery(null, LG.kind === 'is' ? 20000 : 5000).then(function (j) {
       var rows = [['일시', '처리', LG.kind === 'du' ? '코드' : '번호', '받은 곳', '구분', '원래 사용 일시', '비고']];
       if (LG.kind === 'is') { rows = [['일시', '처리', '번호', '구분', '원래 발권 일시', '비고']]; j.rows.forEach(function (r) { rows.push([dfull(r.at), r.action === 'use' ? '발권' : '취소', r.code, lgWho(r), r.issued_at ? dfull(r.issued_at) : '', r.bulk ? '이전분 일괄' : '']); }); dl('현장발권_처리기록', rows); return; }
       j.rows.forEach(function (r) { rows.push([dfull(r.at), r.action === 'use' ? '사용' : '취소', LG.kind === 'du' ? (r.code || dus(r.serial)) : tx(r.serial), r.holder, r.label || '', r.used_at ? dfull(r.used_at) : '', r.action === 'use' ? (r.note || '') : '']); });
@@ -1302,7 +1308,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   var isBulkList = [];
   function isParse(t) {
     var out = [], bad = [];
-    String(t).toUpperCase().replace(/\s*[-~–]\s*/g, '-').split(/[\s,;]+/).forEach(function (tok) {
+    String(t).toUpperCase().replace(/(^|[\s,;])(M|DU)\s+(?=\d)/g, '$1$2').replace(/\s*[-~–]\s*/g, '-').split(/[\s,;]+/).forEach(function (tok) {
       if (!tok) return; var m = tok.match(/^(M?)(\d{1,6})-(M?)(\d{1,6})$/);
       if (m) { var mm = !!(m[1] || m[3]), a = +m[2], b = +m[4]; if (a > b) { var x = a; a = b; b = x; } if (b - a > 20000) { bad.push(tok); return; }
         var part = []; for (var i = a; i <= b; i++) { var p = isParseCode((mm ? 'M' : '') + i); if (!p) { bad.push(tok); return; } part.push(p); } out = out.concat(part); return; }
@@ -1318,10 +1324,12 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   $('isBulkPrev').addEventListener('click', function () {
     var p = isParse($('isBulkIn').value), go = [], al = [];
     p.list.forEach(function (x) { (ISET[x.k].has(x.n) ? al : go).push(x); });
+    var oth = { '종이 초대권': [], '모바일 초대권': [] }, bad = [];
+    p.bad.forEach(function (tok) { var o = isOther(tok.split('-')[0]); if (o && (tok.indexOf('-') < 0 || isOther(tok.split('-')[1]) === o)) oth[o].push(tok); else bad.push(tok); });
     isBulkList = go.map(function (x) { return x.code; });
     var box = $('isBulkRes'); box.classList.add('on');
-    box.innerHTML = '<div class="cnt"><span class="a">' + cnt(go.length) + '장 발권 처리 예정</span><span class="b">' + cnt(al.length) + '장 이미 발권</span><span class="c">' + cnt(p.bad.length) + '개 일반티켓 번호 아님</span></div>'
-      + (go.length ? '<div>처리 예정</div><div class="ls">' + esc(isComp(go)) + '</div>' : '') + (al.length ? '<div>이미 발권</div><div class="ls">' + esc(isComp(al)) + '</div>' : '') + (p.bad.length ? '<div>일반티켓 번호 아님</div><div class="ls">' + esc(p.bad.join(', ')) + '</div>' : '');
+    box.innerHTML = '<div class="cnt"><span class="a">' + cnt(go.length) + '장 발권 처리 예정</span><span class="b">' + cnt(al.length) + '장 이미 발권</span>' + (oth['종이 초대권'].length ? '<span class="c">종이 초대권 번호 · 처리 안 함</span>' : '') + (oth['모바일 초대권'].length ? '<span class="c">모바일 초대권 · 처리 안 함</span>' : '') + (bad.length ? '<span class="c">일반티켓 번호 아닌 것 · 처리 안 함</span>' : '') + '</div>'
+      + (go.length ? '<div>처리 예정</div><div class="ls">' + esc(isComp(go)) + '</div>' : '') + (al.length ? '<div>이미 발권</div><div class="ls">' + esc(isComp(al)) + '</div>' : '') + ['종이 초대권', '모바일 초대권'].map(function (o) { return oth[o].length ? '<div>' + o + ' 번호 · ' + o + ' 탭에서 처리해 주세요</div><div class="ls">' + esc(oth[o].join(', ')) + '</div>' : ''; }).join('') + (bad.length ? '<div>일반티켓 번호 아님(M 번호는 M을 붙여 주세요)</div><div class="ls">' + esc(bad.join(', ')) + '</div>' : '');
     $('isBulkGo').disabled = !go.length; $('isBulkGo').textContent = go.length ? cnt(go.length) + '장 발권 처리' : '발권 처리';
   });
   $('isBulkIn').addEventListener('input', function () { $('isBulkGo').disabled = true; $('isBulkGo').textContent = '발권 처리'; });
