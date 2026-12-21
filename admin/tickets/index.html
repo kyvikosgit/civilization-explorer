@@ -204,9 +204,6 @@ dialog .db{padding:22px 24px}
 #app.on-du .p-only,#app.on-st .p-only,#app.on-is .p-only,#app:not(.on-du) .d-only,#app:not(.on-st) .s-only,#app:not(.on-is) .i-only{display:none!important}
 #app.on-st .tabs,#app.on-st .n-st{display:none!important}
 #tabIs>.sec:first-child{border-top:0;padding-top:4px}
-.st td.ic{font-family:var(--mono);font-size:14px;font-weight:600;white-space:nowrap}
-.st td.it{white-space:nowrap;color:var(--ink2);font-size:13px}
-.st td.ik{color:var(--sub);font-size:13px;white-space:nowrap}
 .tabs button{min-width:0;white-space:normal;word-break:keep-all;line-height:1.2;padding:0 6px;overflow:hidden}
 @media (max-width:560px){.tabs button{font-size:15px;height:60px}#isIn{font-size:34px;letter-spacing:.04em}}
 #tabDu>.sec:first-child,#secCheck{border-top:0;padding-top:4px}
@@ -479,6 +476,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
       <div class="tools">
         <button type="button" id="btnReg" class="p-only">번호 등록</button>
         <button type="button" class="ghost d-only" id="duCsv">사용 내역 엑셀</button>
+        <button type="button" class="ghost i-only" id="isCsv">발권 내역 엑셀</button>
         <button type="button" class="ghost s-only" id="btnBack">← 관리 화면으로</button>
         <button type="button" class="ghost s-only" id="stCsv">일일 통계 엑셀</button>
         <button type="button" class="ghost n-st" id="btnSt">일일 통계</button>
@@ -538,31 +536,39 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
       <section class="sec pair" aria-label="현장 발권 · 티켓 교환">
         <div class="body ck">
           <div class="main">
-            <div class="h"><h2>현장 발권 · 티켓 교환</h2><p>NOL 예매 · 현장 구매 고객에게 내주는 일반티켓 번호를 입력합니다. M 번호(M000001~M015000)는 숫자만 넣어도 되고, M 없이 나간 018451~022950도 받습니다.</p></div>
+            <div class="h"><h2>현장 발권 · 티켓 교환</h2></div>
             <form class="big" id="isF" autocomplete="off">
-              <input id="isIn" inputmode="numeric" enterkeyhint="go" maxlength="7" placeholder="M000000" aria-label="발권한 티켓 번호">
-              <button type="submit">발권 기록</button>
+              <input id="isIn" inputmode="numeric" enterkeyhint="go" maxlength="7" placeholder="M000000" aria-label="일반티켓 번호">
+              <button type="submit">확인</button>
             </form>
+            <div class="opts">
+              <label class="sw"><input type="checkbox" id="isAuto" checked> 바로 발권 처리</label>
+              <small id="isAutoHint">확인과 동시에 발권 처리합니다</small>
+            </div>
             <div class="flash" id="isFlash" role="status" aria-live="assertive"></div>
             <details class="bulk" id="isBulk">
-              <summary>이전에 나간 티켓 한꺼번에 처리</summary>
-              <p class="h">이 화면을 쓰기 전에 이미 나간 티켓을 범위로 적습니다. 번호는 줄바꿈 · 띄어쓰기 · 쉼표로 나누고, 연속된 번호는 M000001-M004800처럼 적습니다. 미리 보기로 확인한 뒤 처리하며, 이미 기록된 번호는 건너뜁니다.</p>
+              <summary>여러 장 한꺼번에 처리</summary>
+              <p class="h">번호는 줄바꿈·띄어쓰기·쉼표로 나누고, 연속된 번호는 M000001-M004800처럼 범위로 적습니다. M 번호는 숫자만 적어도 됩니다. 미리 보기로 확인한 뒤 처리합니다.</p>
               <textarea id="isBulkIn" placeholder="M000001-M004800&#10;018451-022950"></textarea>
               <div class="row"><button type="button" class="ghost" id="isBulkPrev">미리 보기</button><button type="button" id="isBulkGo" disabled>발권 처리</button></div>
               <div class="prev" id="isBulkRes"></div>
             </details>
           </div>
           <div class="side recent">
-            <h3>최근 발권 <small id="isRecentN"></small></h3>
+            <h3>최근 처리 <small id="isRecentN"></small></h3>
             <ol id="isRecent"></ol>
+            <button type="button" class="ghost logbtn" data-log="is">전체 기록</button>
           </div>
         </div>
       </section>
-      <section class="sec" aria-label="발권 목록">
-        <div class="h"><h2>발권 목록</h2><p>현장에서 나간 일반티켓 번호입니다. 초대권은 들어가지 않습니다.</p></div>
-        <div class="body"><div class="kpis" id="isKpis"></div>
-          <div class="tablebox"><table class="st"><thead><tr><th>일시</th><th>번호</th><th>구분</th><th class="act0"></th></tr></thead><tbody id="isTb"></tbody></table></div>
-          <div class="row" style="margin-top:16px"><button type="button" class="ghost" id="isMore" hidden>더 보기</button></div>
+      <section class="sec" aria-label="일반티켓 번호 지도">
+        <div class="h"><h2>번호 지도</h2></div>
+        <div class="body"><div class="kpis" id="isKpis"></div><div id="isMap"></div></div>
+      </section>
+      <section class="sec" aria-label="일반티켓 현황표">
+        <div class="h"><h2>현황표</h2></div>
+        <div class="body tablebox">
+          <table class="st"><thead><tr><th>구분</th><th>사용 기간</th><th>번호</th><th class="r">수량</th><th class="r">발권</th><th class="act0"></th></tr></thead><tbody id="isTb"></tbody></table>
         </div>
       </section>
     </main>
@@ -678,11 +684,11 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   <div class="dh" style="flex-wrap:wrap">
     <h2 id="dGridT">번호판</h2>
     <span class="gstat" id="gStat"></span>
-    <div class="seg3" role="group" aria-label="보기"><button type="button" class="on" data-f="">전체</button><button type="button" data-f="u">사용</button><button type="button" data-f="n">미사용</button></div>
+    <div class="seg3" role="group" aria-label="보기"><button type="button" class="on" data-f="">전체</button><button type="button" data-f="u" class="gw1">사용</button><button type="button" data-f="n" class="gw2">미사용</button></div>
     <button type="button" class="link" data-close>닫기</button>
   </div>
   <div class="db">
-    <div class="glegend" style="margin:6px 0 4px"><span><i class="u" id="gLu"></i>사용</span><span><i id="gLn"></i>미사용</span><span>· 칸을 누르면 사용 처리, 사용된 칸은 한 번 더 확인 후 취소</span></div>
+    <div class="glegend" style="margin:6px 0 4px"><span><i class="u" id="gLu"></i><b class="gw1" style="font-weight:inherit">사용</b></span><span><i id="gLn"></i><b class="gw2" style="font-weight:inherit">미사용</b></span><span>· 칸을 누르면 사용 처리, 사용된 칸은 한 번 더 확인 후 취소</span></div>
     <div class="gwrap" id="gWrap"></div>
   </div>
 </dialog>
@@ -930,7 +936,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
       rpc('ticket_use_many', { p_serials: [n] }).then(function (r) { if (r && !r.ok && r.out_of_period) { delUsed(n); c.classList.remove('u'); alert(n6(n) + ' · 사용 기간이 아니라 처리되지 않았습니다.'); } renderAll(); loadRecent(); }).catch(function (err) { delUsed(n); c.classList.remove('u'); alert(err.message); });
     }
   });
-  $('dGrid').addEventListener('close', function () { gridSeg = null; gridMode = 'paper'; });
+  $('dGrid').addEventListener('close', function () { gridSeg = null; gridMode = 'paper'; isGridK = null; gWords('사용', '미사용'); });
 
   // ── 번호 등록 · 수정: 번호 몇~몇 · 받은 곳 · 사용 가능 기간 · 비고 (나누고 합치는 건 서버 ticket_range_save 가 함)
   var SHOW0 = '2026-12-05', SHOW1 = '2027-02-28', regSeg = null;
@@ -1040,7 +1046,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     }).catch(function (err) { alert(err.message); }).finally(function () { btn.disabled = false; });
   });
   $('print').addEventListener('click', function () { load().finally(function () { window.print(); }); });
-  $('reload').addEventListener('click', function () { load().then(function () { if (tab === 'st') return stLoad(); }).catch(function (err) { alert(err.message); }); });
+  $('reload').addEventListener('click', function () { load().then(function () { if (tab === 'st') return stLoad(); if (tab === 'is') return isLoad(); if (tab === 'du') return duLoad(); }).catch(function (err) { alert(err.message); }); });
   var rT; addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(renderMap, 120); });
 
   // ── 처리 기록(12/5): 사용 처리 · 취소가 언제 있었는지 전부(서버 ticket_log, 트리거가 기록)
@@ -1050,22 +1056,24 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   var lgT = function (t) { var d = new Date(new Date(t).getTime() + 9 * 3600e3); return String(d.getUTCFullYear()).slice(2) + '.' + p2(d.getUTCMonth() + 1) + '.' + p2(d.getUTCDate()) + ' ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds()); };
   function lgNum(v) {
     var d = String(v || '').replace(/[^0-9]/g, ''); if (!d) return null;
+    if (LG.kind === 'is') { var ip = isParseCode(v); return ip ? ip.code : NaN; }
     if (LG.kind === 'du') return parseInt(d.length >= 8 ? d.slice(0, 4) : d, 10);
     return d.length <= 6 ? parseInt(d, 10) : NaN;
   }
   function lgQuery(before, limit) {
+    if (LG.kind === 'is') return rpc('ticket_issue_log_list', { p_action: LG.act || null, p_code: LG.no, p_day: LG.day, p_before: before || null, p_limit: limit || 100 });
     return rpc('ticket_log_list', { p_kind: LG.kind, p_action: LG.act || null, p_serial: LG.no, p_day: LG.day, p_before: before || null, p_limit: limit || 100 });
   }
-  function lgNoText(r) { return LG.kind === 'du' ? (r.code || dus(r.serial)) : n6(r.serial); }
-  function lgWho(r) { var l = r.label || ''; if (l.indexOf(r.holder + '_') === 0) l = l.slice(r.holder.length + 1); l = l.replace(/_/g, ' '); return l && l !== r.holder ? r.holder + ' · ' + l : r.holder; }
-  function lgNote(r) { return r.action === 'unuse' ? (r.used_at ? lgT(r.used_at) + ' 사용분 취소' : '사용 취소') : (r.note || ''); }
+  function lgNoText(r) { if (LG.kind === 'is') return r.code; return LG.kind === 'du' ? (r.code || dus(r.serial)) : n6(r.serial); }
+  function lgWho(r) { if (LG.kind === 'is') { var g = isSegOf(r.series); return g.who + ' ' + g.lb; } var l = r.label || ''; if (l.indexOf(r.holder + '_') === 0) l = l.slice(r.holder.length + 1); l = l.replace(/_/g, ' '); return l && l !== r.holder ? r.holder + ' · ' + l : r.holder; }
+  function lgNote(r) { if (LG.kind === 'is') return r.action === 'unuse' ? (r.issued_at ? lgT(r.issued_at) + ' 발권분 취소' : '발권 취소') : (r.bulk ? '이전분 일괄' : ''); return r.action === 'unuse' ? (r.used_at ? lgT(r.used_at) + ' 사용분 취소' : '사용 취소') : (r.note || ''); }
   function lgRender(j, more) {
     if (!more) LG.rows = [];
     LG.rows = LG.rows.concat(j.rows); LG.last = j.rows.length ? j.rows[j.rows.length - 1].id : LG.last;
-    $('lgSum').textContent = '사용 처리 ' + cnt(j.n_use) + '건 · 취소 ' + cnt(j.n_unuse) + '건' + (LG.no != null ? ' · ' + (LG.kind === 'du' ? dus(LG.no) : n6(LG.no)) + '번' : '') + (LG.day ? ' · ' + LG.day.replace(/-/g, '.') : '');
+    $('lgSum').textContent = (LG.kind === 'is' ? '발권 처리 ' : '사용 처리 ') + cnt(j.n_use) + '건 · 취소 ' + cnt(j.n_unuse) + '건' + (LG.no != null ? ' · ' + (LG.kind === 'is' ? LG.no : LG.kind === 'du' ? dus(LG.no) : n6(LG.no)) + '번' : '') + (LG.day ? ' · ' + LG.day.replace(/-/g, '.') : '');
     $('lgTb').innerHTML = LG.rows.length ? LG.rows.map(function (r) {
       var u = r.action === 'use';
-      return '<tr><td class="tm">' + lgT(r.at) + '</td><td class="ac ' + (u ? 'u' : 'x') + '">' + (u ? '사용' : '취소') + '</td><td class="n">' + esc(lgNoText(r)) + '</td><td class="wh">' + esc(lgWho(r)) + '</td><td class="nt">' + esc(lgNote(r)) + '</td></tr>';
+      return '<tr><td class="tm">' + lgT(r.at) + '</td><td class="ac ' + (u ? 'u' : 'x') + '">' + (u ? (LG.kind === 'is' ? '발권' : '사용') : '취소') + '</td><td class="n">' + esc(lgNoText(r)) + '</td><td class="wh">' + esc(lgWho(r)) + '</td><td class="nt">' + esc(lgNote(r)) + '</td></tr>';
     }).join('') : '<tr class="empty"><td colspan="5">기록이 없습니다.</td></tr>';
     $('lgMore').hidden = j.rows.length < 100;
   }
@@ -1074,8 +1082,10 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   }
   function openLog(kind) {
     LG.kind = kind; LG.act = ''; LG.no = null; LG.day = null; $('lgNo').value = ''; $('lgDay').value = '';
-    $('dLogT').textContent = (kind === 'du' ? '모바일' : '종이') + ' 초대권 처리 기록';
-    $('lgNo').placeholder = kind === 'du' ? '코드 · 순번으로 찾기' : '번호로 찾기';
+    $('dLogT').textContent = kind === 'is' ? '현장 발권 처리 기록' : (kind === 'du' ? '모바일' : '종이') + ' 초대권 처리 기록';
+    $('dLog').querySelector('[data-lf="use"]').textContent = kind === 'is' ? '발권' : '사용';
+    $('dLog').querySelector('.lg thead th:nth-child(2)').textContent = '처리'; $('dLog').querySelector('.lg thead th:nth-child(4)').textContent = kind === 'is' ? '구분' : '받은 곳';
+    $('lgNo').placeholder = kind === 'du' ? '코드 · 순번으로 찾기' : '번호로 찾기'; $('lgNo').inputMode = kind === 'is' ? 'text' : 'numeric';
     $('dLog').querySelectorAll('[data-lf]').forEach(function (b) { b.classList.toggle('on', b.dataset.lf === ''); });
     $('lgTb').innerHTML = ''; $('lgSum').textContent = '불러오는 중…'; $('lgMore').hidden = true;
     if (!$('dLog').open) $('dLog').showModal();
@@ -1097,6 +1107,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     var btn = this; btn.disabled = true;
     lgQuery(null, 5000).then(function (j) {
       var rows = [['일시', '처리', LG.kind === 'du' ? '코드' : '번호', '받은 곳', '구분', '원래 사용 일시', '비고']];
+      if (LG.kind === 'is') { rows = [['일시', '처리', '번호', '구분', '원래 발권 일시', '비고']]; j.rows.forEach(function (r) { rows.push([dfull(r.at), r.action === 'use' ? '발권' : '취소', r.code, lgWho(r), r.issued_at ? dfull(r.issued_at) : '', r.bulk ? '이전분 일괄' : '']); }); dl('현장발권_처리기록', rows); return; }
       j.rows.forEach(function (r) { rows.push([dfull(r.at), r.action === 'use' ? '사용' : '취소', LG.kind === 'du' ? (r.code || dus(r.serial)) : tx(r.serial), r.holder, r.label || '', r.used_at ? dfull(r.used_at) : '', r.action === 'use' ? (r.note || '') : '']); });
       dl((LG.kind === 'du' ? '모바일' : '종이') + '_처리기록', rows);
     }).catch(function (x) { alert(x.message); }).finally(function () { btn.disabled = false; });
@@ -1188,79 +1199,119 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   $('btnBack').addEventListener('click', function () { setTab(lastTab); });
 
   // ── 현장 발권 · 티켓 교환(12/21): NOL 예매 · 현장 구매 고객에게 내준 일반티켓 번호 기록 — 초대권과 따로(서버 ticket_issue_*)
-  //   숫자만 넣으면 15000 이하는 M 번호, 018451~022950 은 M 없이 나간 번호. 판정은 서버도 같은 규칙으로 한 번 더
-  var IS = { rows: [], total: 0, m: 0, n: 0, bulk: 0, today: 0 }, isBusy = false;
-  function isCode(tok) {
+  //   화면은 모바일 초대권과 같은 부품(확인 칸 · 최근 처리 · 번호 지도 · 현황표 · 번호판 · 처리 기록). 구간만 다름
+  //   숫자만 넣으면 15000 이하는 M 번호, 018451~022950 은 M 없이 나간 번호. 서버도 같은 규칙으로 한 번 더
+  var ISEG = [
+    { k: 'M', who: '일반티켓', lb: 'M 번호', a: 1, b: 15000, c: ['#E5F0E9', '#2E7350'] },
+    { k: 'N', who: '일반티켓', lb: 'M 누락분', a: 18451, b: 22950, c: ['#F5EED8', '#9A7A1C'] }
+  ];
+  var IS = { m: [], n: [], recent: [], today: 0 }, ISET = { M: new Set(), N: new Set() }, isBusy = false, isGridK = null;
+  var isC = function (k, n) { return (k === 'M' ? 'M' : '') + String(n).padStart(6, '0'); };
+  var isSegOf = function (k) { return ISEG.filter(function (g) { return g.k === k; })[0]; };
+  function isParseCode(tok) {
     var s = String(tok || '').toUpperCase().replace(/[^0-9M]/g, ''), m = /^M\d{1,6}$/.test(s), d = s.replace(/^M/, '');
     if (!/^\d{1,6}$/.test(d)) return null; var n = parseInt(d, 10);
-    if (n >= 1 && n <= 15000) return 'M' + String(n).padStart(6, '0');
-    if (!m && n >= 18451 && n <= 22950) return String(n).padStart(6, '0');
+    if (n >= 1 && n <= 15000) return { k: 'M', n: n, code: isC('M', n) };
+    if (!m && n >= 18451 && n <= 22950) return { k: 'N', n: n, code: isC('N', n) };
     return null;
   }
-  var isDf = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
-  function isDt(t) { var p = {}; isDf.formatToParts(new Date(t)).forEach(function (x) { p[x.type] = x.value; }); return p.month + '.' + p.day + ' ' + p.hour + ':' + p.minute; }
-  function isFlashSet(cls, html) { var f = $('isFlash'); f.className = 'flash on ' + cls; f.innerHTML = html; }
-  function isKind(r) { return r.bulk ? '이전분 일괄' : (r.series === 'N' ? 'M 없는 번호' : '현장 발권'); }
-  function isRender(append) {
-    $('isKpis').innerHTML = '<div class="kpi"><b>' + cnt(IS.total) + '</b><span>발권 전체 · M ' + cnt(IS.m) + ' · M 없는 번호 ' + cnt(IS.n) + '</span></div>'
-      + '<div class="kpi"><b>' + cnt(IS.today) + '</b><span>오늘 현장 발권</span></div>'
-      + (IS.bulk ? '<div class="kpi"><b>' + cnt(IS.bulk) + '</b><span>이전분 일괄 처리</span></div>' : '');
-    var row = function (r) { return '<tr><td class="it">' + isDt(r.issued_at) + '</td><td class="ic">' + esc(r.code) + '</td><td class="ik">' + isKind(r) + '</td><td class="act0"><button type="button" class="rowbtn" data-isun="' + esc(r.code) + '">취소</button></td></tr>'; };
-    $('isTb').innerHTML = IS.rows.length ? IS.rows.map(row).join('') : '<tr><td colspan="4" style="color:var(--sub)">아직 기록된 발권이 없습니다.</td></tr>';
-    $('isMore').hidden = !(IS.rows.length && IS.rows.length < IS.total && IS.more);
-    var rec = IS.rows.filter(function (r) { return !r.bulk; }).slice(0, 10);
+  function isLoad() { return rpc('ticket_issue_state').then(function (j) { IS = j; ISET = { M: new Set(j.m), N: new Set(j.n) }; isRender(); }); }
+  function isRender() {
+    var tot = 0, used = 0, map = '', tb = '', per = SHOW0.replace(/-/g, '.') + ' ~ ' + SHOW1.replace(/-/g, '.');
+    ISEG.forEach(function (g) {
+      var q = g.b - g.a + 1, n = ISET[g.k].size, cv = '--fill:' + g.c[0] + ';--edge:' + g.c[1] + ';--c:' + g.c[1] + ';--tx:#fff;--ud:rgba(0,0,0,.32)';
+      tot += q; used += n;
+      map += '<div class="crow" style="' + cv + '"><div class="cn"><i></i>' + esc(g.who + ' ' + g.lb) + '</div><div class="ctrack"><div class="cbar"><button type="button" class="cs" data-isgrid="' + g.k + '" style="flex:1 1 0" aria-label="' + esc(g.lb) + ' 번호판 열기"><span class="uf" style="width:' + (n / q * 100) + '%"></span><span class="pl">' + esc(g.lb) + ' ' + cnt(q) + '</span></button></div></div><div class="cv">' + cnt(n) + ' / ' + cnt(q) + '<small>' + pctS(n, q) + '</small></div></div>';
+      tb += '<tr class="seg-row" style="' + cv + '"><td class="who"><i></i>' + esc(g.who + ' ' + g.lb) + '</td><td class="per">' + esc(per) + '</td><td class="rg">' + isC(g.k, g.a) + ' – ' + isC(g.k, g.b) + '</td><td class="r qn">' + cnt(q) + '</td><td class="r use">' + cnt(n) + '<small>' + pctS(n, q) + '</small></td><td class="act0"><button type="button" class="rowbtn" data-isgrid="' + g.k + '">번호 보기</button></td></tr>';
+    });
+    tb += '<tr class="sum"><td colspan="2">합계</td><td class="rg"></td><td class="r">' + cnt(tot) + '</td><td class="r use">' + cnt(used) + '<small>' + pctS(used, tot) + '</small></td><td class="act0"></td></tr>';
+    $('isKpis').innerHTML = '<div class="kpi"><b>' + cnt(used) + '<em> / ' + cnt(tot) + '</em></b><span>발권 전체 · ' + pctS(used, tot) + '</span></div><div class="kpi"><b>' + cnt(IS.today) + '</b><span>오늘 현장 발권</span></div>';
+    $('isMap').innerHTML = '<div class="cmap">' + map + '</div>';
+    $('isTb').innerHTML = tb;
+    if (gridMode === 'is' && $('dGrid').open) isGrid(isGridK);
+    var rec = IS.recent || [];
     $('isRecentN').textContent = rec.length ? '최근 ' + rec.length + '건' : '';
-    $('isRecent').innerHTML = rec.length ? rec.map(function (r) { return '<li><span class="tm">' + tfmt.format(new Date(r.issued_at)) + '</span><span class="num"><b>' + esc(r.code) + '</b></span><span class="hd">' + (r.series === 'N' ? 'M 없는 번호' : '현장 발권') + '</span><button type="button" class="link" data-isun="' + esc(r.code) + '">취소</button></li>'; }).join('')
-      : '<li class="empty" style="display:block">아직 현장 발권 기록이 없습니다.</li>';
+    $('isRecent').innerHTML = rec.length ? rec.map(function (r) { return '<li><span class="tm">' + tfmt.format(new Date(r.issued_at)) + '</span><span class="num"><b>' + esc(r.code) + '</b></span><span class="hd">' + esc(isSegOf(r.series).lb) + '</span><button type="button" class="link" data-isun="' + esc(r.code) + '">취소</button></li>'; }).join('')
+      : '<li class="empty" style="display:block">아직 발권 처리한 티켓이 없습니다.</li>';
   }
-  function isLoad() { return rpc('ticket_issue_list', { p_limit: 100 }).then(function (j) { IS = j; IS.more = j.rows.length >= 100; isRender(); }); }
-  $('isMore').addEventListener('click', function () {
-    var last = IS.rows[IS.rows.length - 1]; if (!last) return;
-    rpc('ticket_issue_list', { p_limit: 200, p_before: last.issued_at }).then(function (j) { IS.rows = IS.rows.concat(j.rows); IS.more = j.rows.length >= 200; isRender(); }).catch(function (x) { alert(x.message); });
-  });
-  function isSubmit(raw) {
-    if (isBusy) return; var code = isCode(raw);
-    if (!code) { isFlashSet('mute', '<div class="st">현장 발권 번호가 아닙니다</div><p>M000001~M015000 또는 018451~022950만 받습니다. 초대권은 종이 초대권 탭에서 확인해 주세요.</p>'); $('isIn').select(); return; }
+  // 번호판: 칸을 누르면 발권 처리, 발권된 칸은 한 번 더 확인 후 취소
+  function gWords(a, b) { $('dGrid').querySelectorAll('.gw1').forEach(function (x) { x.textContent = a; }); $('dGrid').querySelectorAll('.gw2').forEach(function (x) { x.textContent = b; }); }
+  function isGrid(k) {
+    var g = isSegOf(k); if (!g) return; gridMode = 'is'; isGridK = k; gWords('발권', '미발권');
+    var set = ISET[k], q = g.b - g.a + 1, n = set.size;
+    $('dGrid').style.setProperty('--edge', g.c[1]); $('dGrid').style.setProperty('--fill', g.c[0]);
+    $('dGridT').textContent = g.who + ' ' + g.lb + ' · ' + isC(k, g.a) + ' – ' + isC(k, g.b);
+    $('gStat').innerHTML = '<b>' + cnt(q) + '</b>장 · 발권 <b>' + cnt(n) + '</b> (' + pctS(n, q) + ') · 미발권 <b>' + cnt(q - n) + '</b>';
+    var h = '';
+    for (var a = g.a; a <= g.b; a += 100) {
+      var b = Math.min(a + 99, g.b), cells = '', uu = 0;
+      for (var x = a; x <= b; x++) { var u = set.has(x); if (u) uu++; cells += '<button type="button" class="' + (u ? 'u' : '') + '" data-iscell="' + isC(k, x) + '" title="' + isC(k, x) + (u ? ' · 발권' : ' · 미발권') + '">' + String(x % 10000).padStart(4, '0') + '</button>'; }
+      h += '<div class="hund' + (uu ? '' : ' none-u') + (uu === b - a + 1 ? ' none-n' : '') + '"><b>' + isC(k, a) + '<br>– ' + isC(k, b) + '</b><div class="cells">' + cells + '</div></div>';
+    }
+    $('gWrap').innerHTML = h;
+    $('dGrid').querySelector('.glegend span:last-child').textContent = '· 칸을 누르면 발권 처리, 발권된 칸은 한 번 더 확인 후 취소';
+    if (!$('dGrid').open) $('dGrid').showModal();
+  }
+  function isFlashSet(cls, html) { var f = $('isFlash'); f.className = 'flash on ' + cls; f.innerHTML = html; }
+  function isDl(k, at) { return '<dl><dt>구분</dt><dd>' + esc(isSegOf(k).who + ' ' + isSegOf(k).lb) + '</dd>' + (at ? '<dt>발권 일시</dt><dd>' + dtfmt.format(new Date(at)) + '</dd>' : '') + '</dl>'; }
+  function isShow(j, p) {
+    var no = '<span class="no">' + esc(p.code) + '</span>', un = '<div class="acts"><button type="button" class="ghost" data-isun="' + esc(p.code) + '">발권 취소</button></div>';
+    if (j.status === 'ok') return isFlashSet('ok', '<div class="st">' + no + '발권 처리됨</div>' + isDl(p.k, j.issued_at) + un);
+    if (j.status === 'already') return isFlashSet('bad', '<div class="st">' + no + '이미 발권된 티켓</div>' + isDl(p.k, j.issued_at) + un);
+    if (j.status === 'unused') return isFlashSet('info', '<div class="st" style="color:var(--ok)">' + no + '미발권</div>' + isDl(p.k) + '<div class="acts"><button type="button" class="go" data-isuse="' + esc(p.code) + '">발권 처리</button></div>');
+    isFlashSet('mute', '<div class="st">' + no + '일반티켓 번호가 아닙니다</div>');
+  }
+  function isSubmit(raw, use) {
+    if (isBusy) return Promise.resolve(); var p = isParseCode(raw);
+    if (!p) { isFlashSet('mute', '<div class="st">일반티켓 번호가 아닙니다</div><p>M000001~M015000 또는 018451~022950만 받습니다. 초대권은 종이 초대권 탭에서 확인해 주세요.</p>'); $('isIn').select(); return Promise.resolve(); }
+    if (!(use == null ? $('isAuto').checked : use)) { isShow({ status: ISET[p.k].has(p.n) ? 'already' : 'unused' }, p); $('isIn').value = ''; $('isIn').focus(); return Promise.resolve(); }
     isBusy = true;
-    rpc('ticket_issue_one', { p_code: code }).then(function (j) {
-      var no = '<span class="no">' + esc(j.code || code) + '</span>';
-      if (j.status === 'ok') isFlashSet('ok', '<div class="st">' + no + '발권 기록됨</div><div class="acts"><button type="button" class="ghost" data-isun="' + esc(j.code) + '">기록 취소</button></div>');
-      else if (j.status === 'already') isFlashSet('bad', '<div class="st">' + no + '이미 발권된 번호</div><dl><dt>발권 일시</dt><dd>' + dtfmt.format(new Date(j.issued_at)) + (j.bulk ? ' · 이전분 일괄 처리' : '') + '</dd></dl><div class="acts"><button type="button" class="ghost" data-isun="' + esc(j.code) + '">기록 취소</button></div>');
-      else isFlashSet('mute', '<div class="st">현장 발권 번호가 아닙니다</div>');
-      if (navigator.vibrate) navigator.vibrate(j.status === 'ok' ? 60 : [80, 60, 80]);
+    return rpc('ticket_issue_one', { p_code: p.code }).then(function (j) {
+      isShow(j, p); if (navigator.vibrate) navigator.vibrate(j.status === 'ok' ? 60 : [80, 60, 80]);
       $('isIn').value = ''; $('isIn').focus();
       if (j.status === 'ok') return isLoad();
     }).catch(function (x) { isFlashSet('bad', '<div class="st">처리하지 못했습니다</div><p>' + esc(x.message) + '</p>'); }).finally(function () { isBusy = false; });
   }
-  $('isF').addEventListener('submit', function (e) { e.preventDefault(); if (!$('isIn').value.trim()) { $('isIn').focus(); return; } isSubmit($('isIn').value); });
-  $('isIn').addEventListener('input', function () { var v = this.value.toUpperCase().replace(/[^0-9M]/g, ''); if (this.value !== v) this.value = v; if (v.replace(/^M/, '').length === 6 && /^M?\d{6}$/.test(v)) isSubmit(v); });
+  $('isF').addEventListener('submit', function (e) { e.preventDefault(); if (!$('isIn').value.trim()) { isFlashSet('mute', '<div class="st">번호를 입력해 주세요</div>'); return; } isSubmit($('isIn').value); });
+  $('isIn').addEventListener('input', function () { var v = this.value.toUpperCase().replace(/[^0-9M]/g, ''); if (this.value !== v) this.value = v; });
+  $('isAuto').addEventListener('change', function () { try { localStorage.setItem('is_auto', this.checked ? '1' : '0'); } catch (e) {} $('isAutoHint').textContent = this.checked ? '확인과 동시에 발권 처리합니다' : '조회만 합니다. 결과에서 발권 처리를 누르세요'; $('isIn').focus(); });
+  try { if (localStorage.getItem('is_auto') === '0') { $('isAuto').checked = false; $('isAutoHint').textContent = '조회만 합니다. 결과에서 발권 처리를 누르세요'; } } catch (e) {}
   function isUndo(code) {
-    if (!confirm(code + ' 발권 기록을 취소할까요?')) return;
-    rpc('ticket_issue_undo', { p_code: code }).then(function () { isFlashSet('mute', '<div class="st"><span class="no">' + esc(code) + '</span>발권 기록 취소됨</div>'); return isLoad(); }).catch(function (x) { alert(x.message); });
+    if (!confirm(code + ' 발권을 취소할까요?')) return;
+    rpc('ticket_issue_undo', { p_code: code }).then(function () { isFlashSet('mute', '<div class="st"><span class="no">' + esc(code) + '</span>발권 취소됨</div>'); return isLoad(); }).catch(function (x) { alert(x.message); });
   }
-  document.addEventListener('click', function (e) { var t = e.target.closest('[data-isun]'); if (t) isUndo(t.dataset.isun); });
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-isgrid]'); if (g) { isGrid(g.dataset.isgrid); return; }
+    var c = e.target.closest('[data-iscell]');
+    if (c) { if (c.classList.contains('u')) isUndo(c.dataset.iscell); else isSubmit(c.dataset.iscell, true); return; }
+    var t = e.target.closest('[data-isun],[data-isuse]'); if (!t) return;
+    if (t.dataset.isun) isUndo(t.dataset.isun); else isSubmit(t.dataset.isuse, true);
+  });
+  // 여러 장 한꺼번에(이전에 나간 것 일괄 처리 포함): 미리 보기 → 처리
   var isBulkList = [];
   function isParse(t) {
     var out = [], bad = [];
     String(t).toUpperCase().replace(/\s*[-~–]\s*/g, '-').split(/[\s,;]+/).forEach(function (tok) {
       if (!tok) return; var m = tok.match(/^(M?)(\d{1,6})-(M?)(\d{1,6})$/);
       if (m) { var mm = !!(m[1] || m[3]), a = +m[2], b = +m[4]; if (a > b) { var x = a; a = b; b = x; } if (b - a > 20000) { bad.push(tok); return; }
-        for (var i = a; i <= b; i++) { var c = isCode((mm ? 'M' : '') + i); if (c) out.push(c); else { bad.push(tok); return; } } return; }
-      var c = isCode(tok); if (c) out.push(c); else bad.push(tok);
+        var part = []; for (var i = a; i <= b; i++) { var p = isParseCode((mm ? 'M' : '') + i); if (!p) { bad.push(tok); return; } part.push(p); } out = out.concat(part); return; }
+      var p1 = isParseCode(tok); if (p1) out.push(p1); else bad.push(tok);
     });
-    return { list: Array.from(new Set(out)), bad: bad };
+    var seen = {}; return { list: out.filter(function (p) { if (seen[p.code]) return false; seen[p.code] = 1; return true; }), bad: bad };
   }
   function isComp(arr) {
-    var key = function (c) { return (c[0] === 'M' ? 0 : 1e7) + parseInt(c.replace(/^M/, ''), 10); }, a = arr.slice().sort(function (x, y) { return key(x) - key(y); }), r = [], i = 0;
-    while (i < a.length) { var j = i; while (j + 1 < a.length && key(a[j + 1]) === key(a[j]) + 1) j++; r.push(i === j ? a[i] : a[i] + '–' + a[j]); i = j + 1; }
+    var key = function (p) { return (p.k === 'M' ? 0 : 1e7) + p.n; }, a = arr.slice().sort(function (x, y) { return key(x) - key(y); }), r = [], i = 0;
+    while (i < a.length) { var j = i; while (j + 1 < a.length && key(a[j + 1]) === key(a[j]) + 1) j++; r.push(i === j ? a[i].code : a[i].code + '–' + a[j].code); i = j + 1; }
     return r.join(', ');
   }
   $('isBulkPrev').addEventListener('click', function () {
-    var p = isParse($('isBulkIn').value); isBulkList = p.list;
+    var p = isParse($('isBulkIn').value), go = [], al = [];
+    p.list.forEach(function (x) { (ISET[x.k].has(x.n) ? al : go).push(x); });
+    isBulkList = go.map(function (x) { return x.code; });
     var box = $('isBulkRes'); box.classList.add('on');
-    box.innerHTML = '<div class="cnt"><span class="a">' + cnt(p.list.length) + '장 발권 처리 예정</span>' + (p.bad.length ? '<span class="b">' + cnt(p.bad.length) + '개 항목은 발권 번호가 아님</span>' : '') + '</div>'
-      + (p.list.length ? '<div>처리 예정 (이미 기록된 번호는 건너뜀)</div><div class="ls">' + esc(isComp(p.list)) + '</div>' : '') + (p.bad.length ? '<div>발권 번호가 아님</div><div class="ls">' + esc(p.bad.join(', ')) + '</div>' : '');
-    $('isBulkGo').disabled = !p.list.length; $('isBulkGo').textContent = p.list.length ? cnt(p.list.length) + '장 발권 처리' : '발권 처리';
+    box.innerHTML = '<div class="cnt"><span class="a">' + cnt(go.length) + '장 발권 처리 예정</span><span class="b">' + cnt(al.length) + '장 이미 발권</span><span class="c">' + cnt(p.bad.length) + '개 일반티켓 번호 아님</span></div>'
+      + (go.length ? '<div>처리 예정</div><div class="ls">' + esc(isComp(go)) + '</div>' : '') + (al.length ? '<div>이미 발권</div><div class="ls">' + esc(isComp(al)) + '</div>' : '') + (p.bad.length ? '<div>일반티켓 번호 아님</div><div class="ls">' + esc(p.bad.join(', ')) + '</div>' : '');
+    $('isBulkGo').disabled = !go.length; $('isBulkGo').textContent = go.length ? cnt(go.length) + '장 발권 처리' : '발권 처리';
   });
   $('isBulkIn').addEventListener('input', function () { $('isBulkGo').disabled = true; $('isBulkGo').textContent = '발권 처리'; });
   $('isBulkGo').addEventListener('click', function () {
@@ -1268,12 +1319,19 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     var step = function (i) {
       if (i >= list.length) return Promise.resolve();
       btn.textContent = cnt(i) + ' / ' + cnt(list.length) + ' 처리 중';
-      return rpc('ticket_issue_many', { p_codes: list.slice(i, i + 5000), p_note: '이전분' }).then(function (r) { tot.ok += r.ok; tot.already += r.already; tot.invalid += r.invalid; return step(i + 5000); });
+      return rpc('ticket_issue_many', { p_codes: list.slice(i, i + 5000), p_note: '이전분 일괄' }).then(function (r) { tot.ok += r.ok; tot.already += r.already; tot.invalid += r.invalid; return step(i + 5000); });
     };
     step(0).then(function () {
-      $('isBulkRes').innerHTML = '<div class="cnt"><span class="a">' + cnt(tot.ok) + '장 발권 처리됨</span>' + (tot.already ? '<span class="b">' + cnt(tot.already) + '장 이미 기록됨</span>' : '') + (tot.invalid ? '<span class="c">' + cnt(tot.invalid) + '장 발권 번호 아님</span>' : '') + '</div>';
+      $('isBulkRes').innerHTML = '<div class="cnt"><span class="a">' + cnt(tot.ok) + '장 발권 처리됨</span>' + (tot.already ? '<span class="b">' + cnt(tot.already) + '장 이미 발권</span>' : '') + (tot.invalid ? '<span class="c">' + cnt(tot.invalid) + '장 일반티켓 번호 아님</span>' : '') + '</div>';
       isBulkList = []; btn.textContent = '발권 처리'; $('isBulkIn').value = ''; return isLoad();
     }).catch(function (x) { alert(x.message); btn.disabled = false; btn.textContent = '발권 처리'; isLoad(); });
+  });
+  $('isCsv').addEventListener('click', function () {
+    var btn = this; btn.disabled = true;
+    rpc('ticket_issue_list', { p_limit: 20000 }).then(function (j) {
+      var rows = [['번호', '구분', '발권 일시', '비고']].concat(j.rows.slice().sort(function (a, b) { return a.series === b.series ? (a.code < b.code ? -1 : 1) : (a.series === 'M' ? -1 : 1); }).map(function (r) { return [r.code, isSegOf(r.series).who + ' ' + isSegOf(r.series).lb, dtfmt.format(new Date(r.issued_at)), r.bulk ? '이전분 일괄' : '']; }));
+      dl('일반티켓_발권내역', rows);
+    }).catch(function (x) { alert(x.message); }).finally(function () { btn.disabled = false; });
   });
 
   // ── 모바일 초대권(두나무 DU 코드): 판정은 서버 du_check (형식 · 발급 범위 · 검증 숫자 · 사용 여부)
