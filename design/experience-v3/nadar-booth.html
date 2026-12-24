@@ -204,16 +204,16 @@ async function shoot(ev) {
   try {
   try { await aiPhoto(comp, id); }
   catch (e) {
-    console.warn('[ai]', e); how = '기기'; stage = 'local'; beat();
-    let w = comp, card; try { w = N.cropTo34(comp); } catch {}
-    try { card = N.renderPhoto19(w, null); } catch { try { card = N.quickPhoto(w); } catch { card = w; } }
-    try { res = await cap(KEY ? localPhoto(card, id) : link.sendBig('photo', { id, img: jpeg(card, Math.min(card.width, 1000), 0.9) }, 'img'), 15000); } catch { res = 'error'; }
+    /* 12/24 사용자: 황색(기기) 사진은 없앰 — AI 사진이 안 나가면 무조건 액자에 '다시 촬영해 주세요'(서버가 오류면 이미 한 번 더 보낸 뒤) */
+    console.warn('[ai]', e); how = '실패'; res = 'fail';
+    link.send('fail', { id }).catch(() => {});
   }
   console.log('[time]', how, lastModel, sec() + '초', id);
-  if (res === 'ok') { if (DEBUG || how !== 'AI') status(how === 'AI' ? `액자로 보냄 · AI 사진 · ${sec()}초` : `액자로 보냄 · 기기 사진(AI 실패) · ${sec()}초`); } else status('액자로 보내지 못함 · 인터넷(와이파이) 확인');
+  if (res === 'fail') status(`AI 사진 실패 · 액자에 다시 촬영 안내 · ${sec()}초`);
+  else if (DEBUG) status(`액자로 보냄 · AI 사진 · ${sec()}초`);
   try { localStorage.setItem('m100-booth-last', JSON.stringify({ id, how, sec: sec(), at: new Date().toISOString() })); } catch {}
-  } catch (e) { console.warn('[shoot]', e); status('사진을 보내지 못함 · 다시 찍어 주세요'); }
-  finally { clearInterval(hb); const L = res === 'ok' ? 10000 : 3000; lockUntil = Date.now() + L; busy = false; }
+  } catch (e) { console.warn('[shoot]', e); res = 'fail'; link.send('fail', { id }).catch(() => {}); status('사진을 보내지 못함 · 다시 찍어 주세요'); }
+  finally { clearInterval(hb); const L = res === 'ok' ? 10000 : res === 'fail' ? 1000 : 3000;   /* 12/24: 실패 안내가 뜨면 바로 다시 찍게 1초만(만드는 동안 눌린 입력만 걸러냄) */ lockUntil = Date.now() + L; busy = false; }
 }
 // 화면 손짓: 두 손가락 벌리기 · 오므리기 = 줌(1~10배, 이 기기에 기억). 11/20: 한 손가락 누름으로는 찍지 않음 — 촬영은 3키 패드(엔터)나 디버그 판 [촬영]만
 const pts = new Map(); let pinch = null, zBusy = false, zWant = 0, zlT = 0;

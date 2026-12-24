@@ -114,6 +114,25 @@ html.guide .gd{display:block}
 /* 잉크 대기 화면 위의 글자 · 막대는 양피지에 쓴 잉크색 */
 .prog{color:#3A2A1C}.prog small{opacity:.75}.prog .bar{background:rgba(70,48,30,.14)}.prog .bar i{background:#6B4A2B}
 .prog .bar u{background:linear-gradient(90deg,transparent,rgba(255,250,235,.7),transparent)}.prog.stall b{color:#A0452E}
+.fail{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.fail::before{content:"";position:absolute;left:0;right:0;top:50%;height:min(46vh,92vw);transform:translateY(-50%);background:linear-gradient(180deg,rgba(244,236,218,0),rgba(244,236,218,.95) 24%,rgba(244,236,218,.95) 76%,rgba(244,236,218,0))}
+.fail.on{opacity:1}
+/* 12/24 사용자: 잉크 그림은 그대로, 가운데 양피지 띠에 '현상 안 됨 + 다시 촬영' 한 번에 · 전체 약 7초(뜨자마자 다시 누를 수 있음) */
+.fail .nt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4.4vmin;width:min(84vw,62vh)}
+.fail svg{width:100%;height:auto;transform:scaleX(0);opacity:0;transition:transform .9s cubic-bezier(.3,.6,.2,1),opacity .6s}
+.fail.p svg{transform:none;opacity:1}
+.fail svg *{fill:none;stroke:#4A3422;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fail .ms{display:grid;place-items:center;font-size:max(22px,5.6vmin)}
+.fail .ms b{grid-area:1/1;font-family:Freesentation,sans-serif;font-weight:800;font-size:1em;line-height:1.2;color:#3A2A1C;letter-spacing:-.02em;text-align:center;opacity:0;transition:opacity .45s ease;
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 var(--m,0%),transparent calc(var(--m,0%) + 24%));mask:radial-gradient(circle at 50% 50%,#000 var(--m,0%),transparent calc(var(--m,0%) + 24%))}
+@property --m{syntax:'<percentage>';inherits:false;initial-value:0%}
+@keyframes spread{from{--m:0%}to{--m:130%}}
+.fail.p .ms b{opacity:1;animation:spread 1.3s cubic-bezier(.3,.6,.2,1) forwards}
+.fail .ln{width:46%;height:2px;background:rgba(58,42,28,.14);overflow:hidden;opacity:0;transition:opacity .5s}
+.fail.p .ln{opacity:1}
+.fail .ln i{display:block;height:100%;background:#6B4A2B;transform-origin:center}
+.fail.p .ln i{animation:dr 6s linear forwards}
+@keyframes dr{to{transform:scaleX(0)}}
 .icap{position:fixed;left:6vw;right:6vw;top:81.5vh;text-align:center;font-family:Freesentation,sans-serif;color:#3A2A1C;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
 .icap.on{opacity:1}
 .icap b{display:block;font-size:max(15px,2.4vmin);font-weight:600;letter-spacing:.01em}
@@ -134,6 +153,7 @@ html.guide .gd{display:block}
 <canvas class="ink" id="ink"></canvas>
 <div class="icap" id="icap"><b id="icapT"></b><small id="icapS"></small></div>
 <div class="flash" id="flash"></div>
+<div class="fail" id="fail" role="alert"><div class="nt"><svg viewBox='0 0 400 24' aria-hidden='true'><path d='M8 12 H168 M232 12 H392'/><path d='M200 2 L210 12 L200 22 L190 12 Z'/><path d='M176 12 C182 6,186 6,190 12 M224 12 C218 6,214 6,210 12'/><circle cx='4' cy='12' r='2.2'/><circle cx='396' cy='12' r='2.2'/></svg><div class="ms"><b>사진이 현상되지 않았습니다<br>버튼을 눌러 다시 촬영해 주세요</b></div><svg viewBox='0 0 400 24' aria-hidden='true'><path d='M8 12 H168 M232 12 H392'/><path d='M200 2 L210 12 L200 22 L190 12 Z'/><path d='M176 12 C182 6,186 6,190 12 M224 12 C218 6,214 6,210 12'/><circle cx='4' cy='12' r='2.2'/><circle cx='396' cy='12' r='2.2'/></svg><div class="ln"><i></i></div></div></div>
 <div class="prog" id="prog" role="status" aria-live="polite"><b id="pgT">사진을 현상하고 있습니다</b><small id="pgS"></small><div class="bar"><i id="pgI"></i><u></u></div></div>
 <div class="qr" id="qr"><canvas id="qrc"></canvas><span><b>앱으로 QR을 찍어<br>사진을 받으세요</b><small>폰 카메라로 찍어도 받을 수 있습니다</small></span></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -176,8 +196,8 @@ function develop(preview) {   // 은빛 음화 → 가운데부터 세피아 양
 }
 // 진행 표시(11/13): 폰이 1초마다 보내는 신호로 경과 시간 · 막대. 10초 넘게 신호가 없으면 '응답 없음'
 const EXPECT = 22;                           // 보통 걸리는 시간(초) — 막대 · 액자 선이 여기까지 90%
-let pgOn = false, pgId = null, lastBeat = 0, pgT = 0;
-function progShow(id) { pgOn = true; pgId = id; lastBeat = Date.now(); pgT = 0; $('prog').classList.add('on'); $('prog').classList.remove('stall'); progDraw(); }
+let pgOn = false, pgId = null, lastBeat = 0, pgT = 0, failT = 0;
+function progShow(id) { clearTimeout(failT); $('fail').classList.remove('on', 'p'); pgOn = true; pgId = id; lastBeat = Date.now(); pgT = 0; $('prog').classList.add('on'); $('prog').classList.remove('stall'); progDraw(); }
 function progHide() { pgOn = false; $('prog').classList.remove('on', 'stall'); }
 function progDraw(stage) {
   const t = pgT, pct = t <= EXPECT ? t / EXPECT * 90 : 90 + 8 * (1 - Math.exp(-(t - EXPECT) / 40));
@@ -198,7 +218,7 @@ let capK = -1;
 ink.onTick = (t) => {
   const c = t % (2 * SCENE_SEC), k = Math.floor(c / SCENE_SEC), lt = c - k * SCENE_SEC, show = lt > 3 && lt < 9.3;
   if (k !== capK) { capK = k; $('icapT').textContent = CAPS[k][0]; $('icapS').textContent = CAPS[k][1]; }
-  $('icap').classList.toggle('on', show && ink.on);
+  $('icap').classList.toggle('on', show && ink.on && !$('fail').classList.contains('on'));
 };
 function waitStart() { if (!ink.on) ink.start(); clearTimeout(devT); devT = setTimeout(() => { ink.stop(); progHide(); $('icap').classList.remove('on'); }, 45000); }   // 촬영기가 아예 죽으면 45초 뒤 평소 화면
 function showSrc(src) {
@@ -224,6 +244,14 @@ const H = {
       via.send('ack', { id: p.id });
     };
     const im = new Image(); im.onload = show; im.onerror = show; im.src = src;   // 다 받은 뒤에 바꿈(반쯤 그려진 사진이 안 보이게)
+  },
+  fail: (p) => {   // 12/24 사용자: AI 실패면 황색 사진 대신 — 잉크 화면 위 사진관 카드 '다시 촬영해 주세요' 8초(아래 선이 줄어듦) → 평소 화면
+    if (p?.id && KEEP.has(p.id)) return;   // 사진이 이미 왔으면(응답만 끊긴 경우) 무시
+    clearTimeout(devT); clearTimeout(failT); if (!ink.on) ink.start(); progHide(); $('icap').classList.remove('on');
+    const fb = $('fail'); fb.classList.remove('on', 'p'); void fb.offsetWidth; fb.classList.add('on');
+    const step = (ms, fn) => { failT = setTimeout(fn, ms); };
+    step(150, () => { fb.classList.add('p');                                     // 사진이 현상되지 않았습니다 / 버튼을 눌러 다시 촬영해 주세요 — 한 번에(선 6초)
+      step(6400, () => { fb.classList.remove('on'); setTimeout(() => fb.classList.remove('p'), 600); ink.stop(); }); });
   },
   dev: () => {},   // 11/13: 찍은 사진을 미리 보여 주지 않음 — 잉크 대기 화면
   prog: (p) => { if (!pgOn) { progShow(p?.id); waitStart(); } lastBeat = Date.now(); pgT = p?.t ?? pgT; $('prog').classList.remove('stall'); progDraw(p?.stage); ink.progress(pgT / EXPECT); },
