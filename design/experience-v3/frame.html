@@ -231,12 +231,14 @@ showSrc(IDLE);
 const FKEY = (() => { const k = new URLSearchParams(location.search).get('k'); try { if (k) localStorage.setItem('m100-frame-k', k); return k || localStorage.getItem('m100-frame-k'); } catch { return k; } })();
 /* 12/31 사용자: 찍힐 때 셔터음 — 처음 A3(플래시 가루)는 '폭탄 소리 같다' → C3 찰칵 더 중후하게(Freesound 155385 CC0, 낮추고 저음 · 울림).
    TV 브라우저는 화면을 한 번 누르기 전엔 소리를 막을 수 있음 → 첫 터치 때 소리 잠금을 풀어 둠. 실패해도 화면 연출은 그대로 */
-const SHUT = new Audio('audio/nadar-shutter.mp3?v=c3'); SHUT.preload = 'auto';
+/* 12/31 사용자 '소리 일단 빼봐' → 셔터음 끔. 다시 켤 때 SHUT_ON = true 로 */
+const SHUT_ON = false;
+const SHUT = SHUT_ON ? new Audio('audio/nadar-shutter.mp3?v=c3') : null; if (SHUT) SHUT.preload = 'auto';
 let shutOk = false;
 const shutter = () => { try { SHUT.currentTime = 0; const p = SHUT.play(); if (p) p.catch(() => {}); } catch {} };
 const shutUnlock = () => { if (shutOk) return; SHUT.muted = true; const p = SHUT.play(); if (p) p.then(() => { SHUT.pause(); SHUT.currentTime = 0; SHUT.muted = false; shutOk = true; }).catch(() => { SHUT.muted = false; }); };
 /* 마우스 클릭 · TV 리모컨 확인 키 · 키보드 어느 것이든 한 번이면 풀림(전체 화면 켤 때 누르는 것으로 충분) */
-['pointerdown', 'keydown', 'click'].forEach((ev) => addEventListener(ev, shutUnlock, true));
+if (SHUT_ON) ['pointerdown', 'keydown', 'click'].forEach((ev) => addEventListener(ev, shutUnlock, true));
 const H = {
   ping: () => { link.send('pong', {}).catch(() => {}); },   // 11/20: 촬영기 폰이 '액자 화면 켜져 있나' 확인
   photo: (p, via = link) => {
@@ -263,7 +265,7 @@ const H = {
   },
   dev: () => {},   // 11/13: 찍은 사진을 미리 보여 주지 않음 — 잉크 대기 화면
   prog: (p) => { if (!pgOn) { progShow(p?.id); waitStart(); } lastBeat = Date.now(); pgT = p?.t ?? pgT; $('prog').classList.remove('stall'); progDraw(p?.stage); ink.progress(pgT / EXPECT); },
-  count: (p) => { if (p?.n === 0) { magnesium(); shutter(); setTimeout(waitStart, 450); } },   // 찰칵: 섬광 → 잉크 대기 화면
+  count: (p) => { if (p?.n === 0) { magnesium(); if (SHUT_ON) shutter(); setTimeout(waitStart, 450); } },   // 찰칵: 섬광 → 잉크 대기 화면
   get: (p, via = link) => { const v = KEEP.get(p?.id); if (!v) via.send('img', { id: p?.id, missing: true }); else if (v.startsWith('http')) via.send('img', { id: p.id, url: v }); else via.sendBig('img', { id: p.id, img: v }, 'img'); },
 };
 const link = joinRoom(H, FKEY);
