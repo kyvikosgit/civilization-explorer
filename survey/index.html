@@ -123,6 +123,7 @@ body.sent .form{display:none}body.sent .done{display:block}
   });
   function goBack() {
     try { if (window.ReactNativeWebView) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'close' })); return; } } catch (e) {}
+    try { if (window.parent !== window) { window.parent.postMessage(JSON.stringify({ type: 'close' }), '*'); return; } } catch (e) {}   /* 12/31 웹앱(app.it-ta.com) 안 iframe */
     if (history.length > 1) history.back(); else location.href = '/';
   }
   $('back').addEventListener('click', goBack);
