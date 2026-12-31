@@ -229,6 +229,12 @@ function showSrc(src) {
 showSrc(IDLE);
 // 11/20: 액자 키(?k=, 이 기기에 기억) — 촬영기 · 서버와 같은 키여야 촬영기 사진이 온다. 키 없이 열면 아래 글자로 알림
 const FKEY = (() => { const k = new URLSearchParams(location.search).get('k'); try { if (k) localStorage.setItem('m100-frame-k', k); return k || localStorage.getItem('m100-frame-k'); } catch { return k; } })();
+/* 12/31 사용자: 찍힐 때 옛 사진관 셔터음(플래시 가루+셔터 · Freesound 232130 CC0 · 저음 덜어 낸 A3).
+   TV 브라우저는 화면을 한 번 누르기 전엔 소리를 막을 수 있음 → 첫 터치 때 소리 잠금을 풀어 둠. 실패해도 화면 연출은 그대로 */
+const SHUT = new Audio('audio/nadar-shutter.mp3'); SHUT.preload = 'auto';
+let shutOk = false;
+const shutter = () => { try { SHUT.currentTime = 0; const p = SHUT.play(); if (p) p.catch(() => {}); } catch {} };
+addEventListener('pointerdown', () => { if (shutOk) return; SHUT.muted = true; const p = SHUT.play(); if (p) p.then(() => { SHUT.pause(); SHUT.currentTime = 0; SHUT.muted = false; shutOk = true; }).catch(() => { SHUT.muted = false; }); }, true);
 const H = {
   ping: () => { link.send('pong', {}).catch(() => {}); },   // 11/20: 촬영기 폰이 '액자 화면 켜져 있나' 확인
   photo: (p, via = link) => {
@@ -255,7 +261,7 @@ const H = {
   },
   dev: () => {},   // 11/13: 찍은 사진을 미리 보여 주지 않음 — 잉크 대기 화면
   prog: (p) => { if (!pgOn) { progShow(p?.id); waitStart(); } lastBeat = Date.now(); pgT = p?.t ?? pgT; $('prog').classList.remove('stall'); progDraw(p?.stage); ink.progress(pgT / EXPECT); },
-  count: (p) => { if (p?.n === 0) { magnesium(); setTimeout(waitStart, 450); } },   // 찰칵: 섬광 → 잉크 대기 화면
+  count: (p) => { if (p?.n === 0) { magnesium(); shutter(); setTimeout(waitStart, 450); } },   // 찰칵: 섬광 → 잉크 대기 화면
   get: (p, via = link) => { const v = KEEP.get(p?.id); if (!v) via.send('img', { id: p?.id, missing: true }); else if (v.startsWith('http')) via.send('img', { id: p.id, url: v }); else via.sendBig('img', { id: p.id, img: v }, 'img'); },
 };
 const link = joinRoom(H, FKEY);
