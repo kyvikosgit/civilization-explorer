@@ -229,9 +229,9 @@ function showSrc(src) {
 showSrc(IDLE);
 // 11/20: 액자 키(?k=, 이 기기에 기억) — 촬영기 · 서버와 같은 키여야 촬영기 사진이 온다. 키 없이 열면 아래 글자로 알림
 const FKEY = (() => { const k = new URLSearchParams(location.search).get('k'); try { if (k) localStorage.setItem('m100-frame-k', k); return k || localStorage.getItem('m100-frame-k'); } catch { return k; } })();
-/* 12/31 사용자: 찍힐 때 옛 사진관 셔터음(플래시 가루+셔터 · Freesound 232130 CC0 · 저음 덜어 낸 A3).
+/* 12/31 사용자: 찍힐 때 셔터음 — 처음 A3(플래시 가루)는 '폭탄 소리 같다' → C3 찰칵 더 중후하게(Freesound 155385 CC0, 낮추고 저음 · 울림).
    TV 브라우저는 화면을 한 번 누르기 전엔 소리를 막을 수 있음 → 첫 터치 때 소리 잠금을 풀어 둠. 실패해도 화면 연출은 그대로 */
-const SHUT = new Audio('audio/nadar-shutter.mp3'); SHUT.preload = 'auto';
+const SHUT = new Audio('audio/nadar-shutter.mp3?v=c3'); SHUT.preload = 'auto';
 let shutOk = false;
 const shutter = () => { try { SHUT.currentTime = 0; const p = SHUT.play(); if (p) p.catch(() => {}); } catch {} };
 const shutUnlock = () => { if (shutOk) return; SHUT.muted = true; const p = SHUT.play(); if (p) p.then(() => { SHUT.pause(); SHUT.currentTime = 0; SHUT.muted = false; shutOk = true; }).catch(() => { SHUT.muted = false; }); };
