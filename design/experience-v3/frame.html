@@ -234,7 +234,9 @@ const FKEY = (() => { const k = new URLSearchParams(location.search).get('k'); t
 const SHUT = new Audio('audio/nadar-shutter.mp3'); SHUT.preload = 'auto';
 let shutOk = false;
 const shutter = () => { try { SHUT.currentTime = 0; const p = SHUT.play(); if (p) p.catch(() => {}); } catch {} };
-addEventListener('pointerdown', () => { if (shutOk) return; SHUT.muted = true; const p = SHUT.play(); if (p) p.then(() => { SHUT.pause(); SHUT.currentTime = 0; SHUT.muted = false; shutOk = true; }).catch(() => { SHUT.muted = false; }); }, true);
+const shutUnlock = () => { if (shutOk) return; SHUT.muted = true; const p = SHUT.play(); if (p) p.then(() => { SHUT.pause(); SHUT.currentTime = 0; SHUT.muted = false; shutOk = true; }).catch(() => { SHUT.muted = false; }); };
+/* 마우스 클릭 · TV 리모컨 확인 키 · 키보드 어느 것이든 한 번이면 풀림(전체 화면 켤 때 누르는 것으로 충분) */
+['pointerdown', 'keydown', 'click'].forEach((ev) => addEventListener(ev, shutUnlock, true));
 const H = {
   ping: () => { link.send('pong', {}).catch(() => {}); },   // 11/20: 촬영기 폰이 '액자 화면 켜져 있나' 확인
   photo: (p, via = link) => {
