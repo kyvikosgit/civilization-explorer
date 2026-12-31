@@ -255,6 +255,7 @@ dialog.grid .db{max-height:calc(100vh - 180px);overflow:auto;padding-top:10px}
 .cells button{font:500 11.5px/1 var(--mono);padding:8px 0;border-radius:3px;border:1px solid var(--line2);background:#fff;color:var(--ink2)}
 .cells button:hover{border-color:var(--ink)}
 .cells button.u{background:var(--edge);border-color:var(--edge);color:#fff}
+.cells.c8{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}
 .gwrap.f-u .cells button:not(.u),.gwrap.f-n .cells button.u{display:none}
 .gwrap.f-u .hund.none-u,.gwrap.f-n .hund.none-n{display:none}
 .glegend{display:flex;gap:16px;font-size:12.5px;color:var(--sub);align-items:center;flex-wrap:wrap}
@@ -1074,7 +1075,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     if (LG.kind === 'is') return rpc('ticket_issue_log_list', { p_action: LG.act || null, p_code: LG.no, p_day: LG.day, p_before: before || null, p_limit: limit || 100 });
     return rpc('ticket_log_list', { p_kind: LG.kind, p_action: LG.act || null, p_serial: LG.no, p_day: LG.day, p_before: before || null, p_limit: limit || 100 });
   }
-  function lgNoText(r) { if (LG.kind === 'is') return r.code; return LG.kind === 'du' ? (r.code || dus(r.serial)) : n6(r.serial); }
+  function lgNoText(r) { if (LG.kind === 'is') return r.code; return LG.kind === 'du' ? (r.code || duCode(r.serial)) : n6(r.serial); }
   function lgWho(r) { if (LG.kind === 'is') { var g = isSegOf(r.series); return g.who + ' ' + g.lb; } var l = r.label || ''; if (l.indexOf(r.holder + '_') === 0) l = l.slice(r.holder.length + 1); l = l.replace(/_/g, ' '); return l && l !== r.holder ? r.holder + ' · ' + l : r.holder; }
   function lgNote(r) { if (LG.kind === 'is') return r.action === 'unuse' ? (r.issued_at ? lgT(r.issued_at) + ' 발권분 취소' : '발권 취소') : (r.bulk ? '이전분 일괄' : ''); return r.action === 'unuse' ? (r.used_at ? lgT(r.used_at) + ' 사용분 취소' : '사용 취소') : (r.note || ''); }
   function lgRender(j, more) {
@@ -1355,7 +1356,9 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
 
   // ── 모바일 초대권(두나무 DU 코드): 판정은 서버 du_check (형식 · 발급 범위 · 검증 숫자 · 사용 여부)
   var DU = { issued: 0, uses: [] }, DUWHO = '두나무(업비트)', DUC = ['#E4ECF5', '#2F5F8F'], gridMode = 'paper';
-  var duCode = function (n) { return 'DU' + String(n).padStart(4, '0'); };
+  /* 검증 4자리: 서버 du_check_digits 와 같은 공식(순번 ABCD, S=합): D×D+1 · S×3+8 · C×D+4 · 앞 셋+B 의 끝자리 */
+  var duChk = function (n) { var a = Math.floor(n / 1000) % 10, b = Math.floor(n / 100) % 10, c = Math.floor(n / 10) % 10, d = n % 10, x1 = (d * d + 1) % 10, x2 = ((a + b + c + d) * 3 + 8) % 10, x3 = (c * d + 4) % 10; return '' + x1 + x2 + x3 + (x1 + x2 + x3 + b) % 10; };
+  var duCode = function (n) { return 'DU' + String(n).padStart(4, '0') + duChk(n); };
   // 모바일 초대권 번호판: 칸 = 순번(코드 앞 4자리). 사용된 칸을 누르면 사용 취소. 사용 처리는 QR · 코드 확인으로만(검증 숫자가 필요해서)
   function duGrid() {
     gridMode = 'du'; var used = new Set(DU.uses.map(function (u) { return u.seq; })), q = DU.issued, n = used.size;
@@ -1365,8 +1368,8 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     var h = '';
     for (var a = 1; a <= q; a += 100) {
       var b = Math.min(a + 99, q), cells = '', uu = 0;
-      for (var k = a; k <= b; k++) { var u = used.has(k); if (u) uu++; cells += '<button type="button" class="' + (u ? 'u' : '') + '" data-ducell="' + k + '" title="' + duCode(k) + (u ? ' · 사용' : ' · 미사용') + '">' + String(k).padStart(4, '0') + '</button>'; }
-      h += '<div class="hund' + (uu ? '' : ' none-u') + (uu === b - a + 1 ? ' none-n' : '') + '"><b>' + duCode(a) + '<br>– ' + duCode(b) + '</b><div class="cells">' + cells + '</div></div>';
+      for (var k = a; k <= b; k++) { var u = used.has(k); if (u) uu++; cells += '<button type="button" class="' + (u ? 'u' : '') + '" data-ducell="' + k + '" title="' + duCode(k) + (u ? ' · 사용' : ' · 미사용') + '">' + duCode(k).slice(2) + '</button>'; }
+      h += '<div class="hund' + (uu ? '' : ' none-u') + (uu === b - a + 1 ? ' none-n' : '') + '"><b>' + duCode(a) + '<br>– ' + duCode(b) + '</b><div class="cells c8">' + cells + '</div></div>';
     }
     $('gWrap').innerHTML = h;
     $('dGrid').querySelector('.glegend span:last-child').textContent = '· 사용된 칸을 누르면 사용 취소 · 사용 처리는 위 확인 칸에서 QR이나 코드로';
@@ -1388,7 +1391,7 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     $('duTb').innerHTML = q ? '<tr class="seg-row" data-durow="1" style="' + cv + '"><td class="who"><i></i>' + esc(dname) + '</td><td class="per">' + esc(M.start_date ? dper(M.start_date) + ' ~ ' + dper(M.end_date) : '') + '</td><td class="rg">' + duCode(1) + ' – ' + duCode(q) + '</td><td class="r qn">' + cnt(q) + '</td><td class="r use">' + cnt(n) + '<small>' + pctS(n, q) + '</small></td><td class="act0"><button type="button" class="rowbtn" data-dugrid="1">번호 보기</button></td></tr>' : '';
     if (gridMode === 'du' && $('dGrid').open) duGrid();
     $('duRecentN').textContent = n ? '최근 ' + Math.min(n, 10) + '건' : '';
-    $('duRecent').innerHTML = n ? DU.uses.slice(0, 10).map(function (u) { return '<li><span class="tm">' + tfmt.format(new Date(u.used_at)) + '</span><span class="num"><b>' + dus(u.seq) + '</b></span><span class="hd">' + esc(u.code) + '</span><button type="button" class="link" data-duun="' + u.seq + '">취소</button></li>'; }).join('')
+    $('duRecent').innerHTML = n ? DU.uses.slice(0, 10).map(function (u) { return '<li><span class="tm">' + tfmt.format(new Date(u.used_at)) + '</span><span class="num"><b>' + esc(u.code || duCode(u.seq)) + '</b></span><button type="button" class="link" data-duun="' + u.seq + '">취소</button></li>'; }).join('')
       : '<li class="empty" style="display:block">아직 사용 처리한 모바일 초대권이 없습니다.</li>';
   }
   function duFlash(cls, html) { var f = $('duFlash'); f.className = 'flash on ' + cls; f.innerHTML = html; }
@@ -1420,8 +1423,8 @@ table.lg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   $('duAuto').addEventListener('change', function () { try { localStorage.setItem('du_auto', this.checked ? '1' : '0'); } catch (e) {} $('duAutoHint').textContent = this.checked ? '확인과 동시에 사용 처리합니다' : '조회만 합니다. 결과에서 사용 처리를 누르세요'; });
   try { if (localStorage.getItem('du_auto') === '0') { $('duAuto').checked = false; $('duAutoHint').textContent = '조회만 합니다. 결과에서 사용 처리를 누르세요'; } } catch (e) {}
   function duUnuse(seq) {
-    if (!confirm(dus(seq) + '번 모바일 초대권 사용을 취소할까요?')) return;
-    rpc('du_unuse', { p_seq: seq }).then(function () { duFlash('mute', '<div class="st">' + dus(seq) + '번 모바일 초대권 사용 취소됨</div>'); return duLoad(); }).catch(function (x) { alert(x.message); });
+    if (!confirm(duCode(seq) + ' 모바일 초대권 사용을 취소할까요?')) return;
+    rpc('du_unuse', { p_seq: seq }).then(function () { duFlash('mute', '<div class="st">' + duCode(seq) + ' 모바일 초대권 사용 취소됨</div>'); return duLoad(); }).catch(function (x) { alert(x.message); });
   }
   document.addEventListener('click', function (e) {
     var g = e.target.closest('[data-dugrid]'); if (g) { duGrid(); return; }
