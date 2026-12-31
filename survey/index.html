@@ -58,8 +58,8 @@ body.sent .form{display:none}body.sent .done{display:block}
 
   <div class="card done" role="status">
     <svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="#739071" stroke-width="1.5"/><path d="M21 33l8 8 15-17" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <h2>소중한 의견<br>감사합니다</h2>
-    <p>보내 주신 의견은 전시 운영에 반영하겠습니다.</p>
+    <h2 id="doneH">소중한 의견<br>감사합니다</h2>
+    <p id="doneP">보내 주신 의견은 전시 운영에 반영하겠습니다.</p>
   </div>
 </div>
 
@@ -103,20 +103,30 @@ body.sent .form{display:none}body.sent .done{display:block}
     $('send').textContent = n < Q.length ? '제출하기 (' + n + ' / ' + Q.length + ')' : '제출하기';
   }
   upd();
+  /* 12/31 사용자: 한 번 내면 다시 못 내게 — 이 기기에서 낸 적 있으면 처음부터 완료 화면(서버도 기기당 한 번만 저장) */
+  var DONE_K = 'm100_survey_done';
+  function sentBefore() { try { return localStorage.getItem(DONE_K) === '1'; } catch (e) { return false; } }
+  function showDone(again) {
+    try { localStorage.setItem(DONE_K, '1'); } catch (e) {}
+    if (again) { $('doneH').innerHTML = '이미 설문에<br>참여하셨습니다'; $('doneP').textContent = '참여해 주셔서 감사합니다. 설문은 한 번만 참여할 수 있습니다.'; }
+    document.body.classList.add('sent'); window.scrollTo(0, 0);
+    var b = $('send'); b.disabled = false; b.textContent = '돌아가기'; b.onclick = goBack; b.dataset.done = '1';
+  }
+  if (sentBefore()) showDone(true);
   $('memo').addEventListener('input', function () { $('len').textContent = this.value.length; });
   function dev() {
     try { var d = localStorage.getItem('m100_survey_dev'); if (!d) { d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('m100_survey_dev', d); } return d; }
     catch (e) { return null; }
   }
   $('send').addEventListener('click', function () {
+    if (this.dataset.done) return;
     var b = this; b.disabled = true; b.textContent = '보내는 중입니다'; $('err').hidden = true;
     fetch(SB + '/rest/v1/rpc/survey_add', {
       method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_device: dev(), p_scores: ans, p_comment: $('memo').value })
     }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function () {
-        document.body.classList.add('sent'); window.scrollTo(0, 0);
-        b.disabled = false; b.textContent = '돌아가기'; b.onclick = goBack;
+      .then(function (ok) {
+        showDone(ok === false);
         try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'survey-done' })); } catch (e) {}
       })
       .catch(function () { $('err').textContent = '보내지 못했습니다. 잠시 후 다시 눌러 주세요.'; $('err').hidden = false; upd(); });
